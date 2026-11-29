@@ -263,10 +263,13 @@ def test_report_has_research_section():
     hist, nifty = make_long_history(years=3, n_stocks=40)
     rep = bt_report.run(hist, nifty, CFG, demo=True)
     r = rep["research_all"][1]
-    assert r["id"] == "a2_momentum_market_filter" and len(rep["research_all"]) == 3
+    assert r["id"] == "a2_momentum_market_filter" and len(rep["research_all"]) == 4
     assert "time_in_market_pct" in r["out_of_sample"]["strategy"] and r["idle_cash_variant"]["all"]
-    b = rep["research"]
+    b = rep["research_all"][2]
     assert b["id"] == "b_breakout_only" and set(b["variants"]) == {"baseline", "adaptive"}
+    c = rep["research"]
+    assert c["id"] == "c_wide_trail_sma50" and set(c["variants"]) == {"baseline", "adaptive"}
+    assert "cagr_pct" in c["variants"]["baseline"]["out_of_sample"]["nifty"]
     assert "cagr_pct" in b["variants"]["adaptive"]["out_of_sample"]["nifty"]
     assert r["in_sample"]["strategy"]["cagr_pct"] is not None and "cagr_pct" in r["out_of_sample"]["nifty"]
     s = json.dumps(rep, default=str)

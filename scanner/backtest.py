@@ -238,11 +238,14 @@ def run_backtest(P: dict, f: dict, cfg: dict, strategy: str, start=None, end=Non
     i0 = max(int(np.searchsorted(dates, pd.Timestamp(start))) if start is not None else 0, cfg["bt_warmup"])
     i1 = int(np.searchsorted(dates, pd.Timestamp(end), side="right")) if end is not None else len(dates)
     sim = PortfolioSim(cfg, strategy)
+    # Trailing-exit level (active once a trade is +1R): the prior 20-day low by default. Research (c),
+    # backtest only, swaps in the 50-day average – cfg "trail_exit" is never set in config.json.
+    trail = f["sma50"] if cfg.get("trail_exit") == "sma50" else f["ll20_prev"]
     eq, expo, regs = [], [], []
     for i in range(i0, i1):
         d = dates[i].date().isoformat()
         reg = f["regime"].iloc[i]
-        sim.step(d, O.iloc[i], H.iloc[i], L.iloc[i], C.iloc[i], f["ll20_prev"].iloc[i], f["atr14"].iloc[i], reg)
+        sim.step(d, O.iloc[i], H.iloc[i], L.iloc[i], C.iloc[i], trail.iloc[i], f["atr14"].iloc[i], reg)
         eq.append(sim.equity); expo.append(len(sim.pos)); regs.append(reg)
         mult = sim.risk_multiplier()
         if i + 1 >= i1 or len(sim.pos) >= cfg["max_positions"] or mult == 0:

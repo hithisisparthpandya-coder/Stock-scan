@@ -43,6 +43,9 @@ Every ~15 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update*
 - **Your watchlist**: today's picks, paper orders and paper positions with live P&L and distance to the stop.
 - Telegram pings only for big moves: a watched stock ±3% on the day, or touching its stop or target (once per day each).
 
+If GitHub starts a run only after the close (it often runs hours late), the job saves one closing snapshot of the
+last session instead of skipping, with no Telegram pings.
+
 Prices come from NSE's own website snapshot (Yahoo Finance as fallback, ~15 min delayed). This isn't a licensed
 real-time feed, and GitHub's scheduler can start runs 5–20 minutes late. It never places orders.
 
@@ -86,7 +89,8 @@ One idea a week is added to the backtest report: the latest under `research`, al
 - [x] (a2) Same portfolio with a market filter: at each month end, if Nifty is below its 200-day average, sell all and hold a liquid fund (assumed 6%/yr; idle-cash run shown too) — added 2026-11-15
 - [x] (b) Breakouts only, no pullbacks (baseline and adaptive funnels, all other settings unchanged) — added 2026-11-22
 - Paper test of (b) approved 2026-11-22: each scan also runs the adaptive funnel with breakouts only and paper-trades it in `docs/data/ledger_breakout.json` (shown in **Paper record**). The live picks are unchanged.
-- [ ] (c) Wider trailing exit (close below the 50-day average) to let winners run
+- [x] (c) Wider trailing exit: once +1R, exit on a close below the 50-day average instead of the prior 20-day low (baseline and adaptive funnels, all else unchanged) — added 2026-11-29
+- Queue empty: new ideas need your go-ahead.
 
 ## Your settings
 Edit `scanner/config.json`: `capital` (update as your account grows), `risk_pct` (0.01 = 1%),

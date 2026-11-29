@@ -177,6 +177,49 @@ def research_breakout_only(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> 
     return out
 
 
+# Research c: same funnels and entries; once a trade is +1R it exits on a close below the 50-day average
+# instead of below the prior 20-day low (a wider trail to let winners run). Every other setting unchanged.
+def research_wide_trail(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> dict:
+    t1 = time.time()
+    c2 = dict(cfg, trail_exit="sma50")
+    out = {"id": "c_wide_trail_sma50", "label": "Wider trailing exit: close below the 50-day average (baseline and adaptive funnels)",
+           "status": "test only – not used live",
+           "settings": {"trail_exit": "close below 50-day average (was: close below prior 20-day low)",
+                        "trail_starts": "after +1R, unchanged", "other_settings": "unchanged"},
+           "variants": {}}
+    for name in ("baseline", "adaptive"):
+        res = run_backtest(P, f, c2, name)
+        e = res.equity
+        ne = n.reindex(e.index).ffill() / n.reindex(e.index).ffill().iloc[0] * cfg["bt_capital"]
+        def nif(a=None, b=None):
+            m = pd.Series(True, index=ne.index)
+            if a is not None:
+                m &= ne.index >= pd.Timestamp(a)
+            if b is not None:
+                m &= ne.index < pd.Timestamp(b)
+            nm = metrics(ne[m], None)
+            nm.pop("trades", None)
+            return nm
+        ins, oos = slice_metrics(res, end=split), slice_metrics(res, start=split)
+        out["variants"][name] = {
+            "label": LABELS[name] + " – 50-day trail",
+            "all": metrics(e, res.trades),
+            "in_sample": {"strategy": ins, "nifty": nif(None, split)},
+            "out_of_sample": {"strategy": oos, "nifty": nif(split, None)},
+            "has_edge": has_edge(oos, ins, cfg),
+            "yearly": yearly_returns(e),
+            "by_exit": group_stats(res.trades, "reason"),
+        }
+        print(f"research c {name}: IS {ins} | OOS {oos}")
+    out["in_sample"] = out["variants"]["baseline"]["in_sample"]
+    out["out_of_sample"] = out["variants"]["baseline"]["out_of_sample"]
+    out["notes"] = ["The 50-day level was taken from the research queue as written, not searched for; "
+                    "no other trail length was tried.",
+                    "Holding winners longer ties up position slots, so the funnel takes fewer new trades."]
+    print(f"research c done ({time.time() - t1:.0f}s)")
+    return out
+
+
 def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: set | None = None) -> dict:
     t0 = time.time()
     if exclude:
@@ -239,7 +282,8 @@ def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: se
 
     rep["research_all"] = [research_momentum_portfolio(P, f, cfg, n, split),
                            research_market_filter(P, f, cfg, n, split),
-                           research_breakout_only(P, f, cfg, n, split)]
+                           research_breakout_only(P, f, cfg, n, split),
+                           research_wide_trail(P, f, cfg, n, split)]
     rep["research"] = rep["research_all"][-1]          # the latest idea
     t2 = time.time()
     from bt_factors import factor_study

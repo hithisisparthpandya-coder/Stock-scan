@@ -160,6 +160,23 @@ def test_live_and_evening_demo_end_to_end():
     assert "NaN" not in (tmp / "docs/data/live.json").read_text()
 
 
+def test_live_late_run_saves_one_closing_snapshot():
+    from live import last_close, needs_closing_snapshot
+    fri_late = dt.datetime(2026, 11, 27, 18, 30, tzinfo=IST)      # Friday after the close
+    sat_4am = dt.datetime(2026, 11, 28, 4, 0, tzinfo=IST)
+    mon_8am = dt.datetime(2026, 11, 30, 8, 0, tzinfo=IST)
+    fri_noon = dt.datetime(2026, 11, 27, 12, 0, tzinfo=IST)
+    assert last_close(fri_late) == dt.date(2026, 11, 27)
+    assert last_close(sat_4am) == dt.date(2026, 11, 27)
+    assert last_close(mon_8am) == dt.date(2026, 11, 27)
+    assert last_close(fri_noon) == dt.date(2026, 11, 26)
+    assert needs_closing_snapshot("2026-11-14T09:20+05:30", sat_4am)
+    assert needs_closing_snapshot("", sat_4am)
+    assert needs_closing_snapshot("2026-11-27T15:10+05:30", fri_late)
+    assert not needs_closing_snapshot("2026-11-27T15:35+05:30", sat_4am)
+    assert not needs_closing_snapshot("2026-11-28T04:00+05:30", mon_8am)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

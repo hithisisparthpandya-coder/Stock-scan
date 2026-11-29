@@ -47,6 +47,25 @@ def in_session(now: dt.datetime) -> bool:
     return t.weekday() < 5 and 9 * 60 + 5 <= m <= 15 * 60 + 50
 
 
+def last_close(now: dt.datetime) -> dt.date:
+    """Date of the most recent weekday session that has already closed (15:30 IST). Ignores NSE holidays."""
+    t = now.astimezone(IST)
+    d = t.date()
+    if t.weekday() < 5 and t.hour * 60 + t.minute >= 15 * 60 + 30:
+        return d
+    d -= dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def needs_closing_snapshot(prev_generated_at: str, now: dt.datetime) -> bool:
+    """True when the saved snapshot is older than the last session's close.
+    GitHub's scheduler often starts these runs hours late (after the market shuts), which left the Live tab
+    frozen for days; a late run now saves one closing snapshot instead of doing nothing."""
+    return (prev_generated_at or "")[:16] < f"{last_close(now).isoformat()}T15:30"
+
+
 def watchlist(picks: list[dict], ledger: dict, sent_list: list[dict], quotes: pd.DataFrame) -> list[dict]:
     rows = {}
 
@@ -155,9 +174,14 @@ def main():
     now = dt.datetime.now(IST)
     utc_now = now.astimezone(dt.timezone.utc)
     prev = load_json(OUT, {}) or {}
+    catch_up = False
     if not args.demo and not os.environ.get("FORCE") and not in_session(now):
-        print("Outside market hours; nothing to do.")
-        return
+        if not needs_closing_snapshot(prev.get("generated_at", ""), now):
+            print("Outside market hours; nothing to do.")
+            return
+        catch_up = True
+        print(f"Outside market hours, but the last snapshot ({prev.get('generated_at', 'none')}) predates the "
+              f"{last_close(now)} close; saving a closing snapshot (no Telegram alerts).")
 
     cfg = json.loads((ROOT / "scanner" / "config.json").read_text())
     app_url = os.environ.get("APP_URL", cfg.get("app_url", ""))
@@ -263,13 +287,14 @@ def main():
     today = now.date().isoformat()
     sent = set(prev.get("alerts_sent", [])) if prev.get("generated_at", "")[:10] == today else set()
     new = alerts_for(watch, sent, today)
-    if new and not args.demo and not args.no_telegram:
+    if new and not args.demo and not args.no_telegram and not catch_up:
         send_alerts([t for _, t in new], app_url)
     sent |= {k for k, _ in new}
 
     out = {
         "generated_at": now.isoformat(timespec="minutes"), "demo": bool(args.demo),
         "market_status": status.get("status") or ("Open" if in_session(now) else "Closed"),
+        "snapshot": f"closing snapshot of {last_close(now)} (saved late)" if catch_up else "",
         "delay_note": "NSE website snapshot, refreshed about every 15 minutes in market hours (GitHub's scheduler can run late)."
                       if sources.get("prices", "").startswith("NSE") else "Prices ~15 min delayed (Yahoo), refreshed about every 15 minutes.",
         "sources": sources,
