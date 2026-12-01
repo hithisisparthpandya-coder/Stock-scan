@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-11-27",
+ "last_date": "2026-11-30",
  "capital": 35000,
- "equity": 34380.76,
- "return_pct": -1.77,
+ "equity": 34477.76,
+ "return_pct": -1.49,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-11-27",
-  "total_return_pct": -1.8,
-  "cagr_pct": -35.3,
+  "end": "2026-11-30",
+  "total_return_pct": -1.5,
+  "cagr_pct": -26.3,
   "max_drawdown_pct": -2.0,
-  "sharpe": -4.58,
+  "sharpe": -3.6,
   "trades": 3,
-  "trades_per_year": 73.0,
+  "trades_per_year": 60.9,
   "win_rate_pct": 0.0,
   "avg_r": -1.261,
   "avg_win_r": 0.0,
@@ -29,36 +29,36 @@
    "qty": 2,
    "entry": 1526.1,
    "stop": 1402.45,
-   "last": 1550.6,
+   "last": 1559.9,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 43.0,
-   "r": 0.17
+   "unrealized": 61.0,
+   "r": 0.25
   },
   {
    "symbol": "LGEINDIA",
    "qty": 4,
    "entry": 1703.98,
    "stop": 1703.98,
-   "last": 1770.9,
+   "last": 1760.5,
    "entry_date": "2026-11-23",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 254.0,
-   "r": 0.83
+   "unrealized": 212.0,
+   "r": 0.69
   },
   {
    "symbol": "LODHA",
    "qty": 3,
    "entry": 1265.0,
    "stop": 1168.63,
-   "last": 1251.8,
+   "last": 1291.8,
    "entry_date": "2026-11-27",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -47.0,
-   "r": -0.16
+   "unrealized": 73.0,
+   "r": 0.25
   }
  ],
  "queued": [],
@@ -106,9 +106,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-11-27: BOUGHT LODHA 3 @ ₹1,265.00, stop ₹1,168.63"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -132,14 +130,15 @@
   "2026-11-24": 34596.06,
   "2026-11-25": 34779.06,
   "2026-11-26": 34337.95,
-  "2026-11-27": 34380.76
+  "2026-11-27": 34380.76,
+  "2026-11-30": 34477.76
  },
  "sim": {
   "cash": 20440.56,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 10,
-  "equity": 34380.76,
+  "n": 11,
+  "equity": 34477.76,
   "positions": {
    "GESHIP": {
     "sym": "GESHIP",
@@ -158,7 +157,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.45208249090174,
-    "last_close": 1550.6,
+    "last_close": 1559.9,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -178,10 +177,10 @@
     "partial_R": 2.0,
     "partial_done": false,
     "trail_on": true,
-    "be_next": true,
+    "be_next": false,
     "exit_next": null,
     "mfe": 1.732083255705101,
-    "last_close": 1770.9,
+    "last_close": 1760.5,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -203,8 +202,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.34969388813946334,
-    "last_close": 1251.8,
+    "mfe": 0.44619694925806835,
+    "last_close": 1291.8,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,

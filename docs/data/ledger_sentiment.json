@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-11-27",
+ "last_date": "2026-11-30",
  "capital": 35000,
- "equity": 34842.21,
- "return_pct": -0.45,
+ "equity": 34812.81,
+ "return_pct": -0.53,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-11-27",
+  "end": "2026-11-30",
   "total_return_pct": -0.5,
-  "cagr_pct": -11.1,
+  "cagr_pct": -10.9,
   "max_drawdown_pct": -1.1,
-  "sharpe": -1.85,
+  "sharpe": -2.1,
   "trades": 1,
-  "trades_per_year": 26.1,
+  "trades_per_year": 21.5,
   "win_rate_pct": 0.0,
   "avg_r": -1.218,
   "avg_win_r": 0.0,
@@ -29,36 +29,41 @@
    "qty": 2,
    "entry": 1526.1,
    "stop": 1402.45,
-   "last": 1550.6,
+   "last": 1559.9,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 43.0,
-   "r": 0.17
+   "unrealized": 61.0,
+   "r": 0.25
   },
   {
    "symbol": "ITDC",
    "qty": 10,
    "entry": 665.0,
    "stop": 631.08,
-   "last": 674.0,
+   "last": 669.2,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 77.0,
-   "r": 0.23
+   "unrealized": 29.0,
+   "r": 0.08
   }
  ],
  "queued": [
   {
-   "symbol": "HAL",
-   "limit": 5124.74,
-   "stop": 4767.74
+   "symbol": "GROWW",
+   "limit": 226.68,
+   "stop": 216.91
   },
   {
-   "symbol": "CDSL",
-   "limit": 1467.53,
-   "stop": 1391.81
+   "symbol": "PETRONET",
+   "limit": 338.35,
+   "stop": 319.69
+  },
+  {
+   "symbol": "NYKAA",
+   "limit": 365.57,
+   "stop": 347.55
   }
  ],
  "recent_trades": [
@@ -95,14 +100,15 @@
   "2026-11-24": 34702.11,
   "2026-11-25": 34739.01,
   "2026-11-26": 34616.41,
-  "2026-11-27": 34842.21
+  "2026-11-27": 34842.21,
+  "2026-11-30": 34812.81
  },
  "sim": {
   "cash": 25001.01,
   "peak": 35005.56,
   "halt_until": -1,
-  "n": 9,
-  "equity": 34842.21,
+  "n": 10,
+  "equity": 34812.81,
   "positions": {
    "GESHIP": {
     "sym": "GESHIP",
@@ -121,7 +127,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.45208249090174,
-    "last_close": 1550.6,
+    "last_close": 1559.9,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -144,7 +150,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.884433962264152,
-    "last_close": 674.0,
+    "last_close": 669.2,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -153,19 +159,28 @@
   },
   "pending": [
    {
-    "symbol": "HAL",
-    "stop": 4767.74,
+    "symbol": "GROWW",
+    "stop": 216.91,
     "setup": "Pullback to support",
-    "limit": 5124.74,
+    "limit": 226.6844,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "CDSL",
-    "stop": 1391.81,
+    "symbol": "PETRONET",
+    "stop": 319.69,
     "setup": "Pullback to support",
-    "limit": 1467.53,
+    "limit": 338.35,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "NYKAA",
+    "stop": 347.55,
+    "setup": "Pullback to support",
+    "limit": 365.5695,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
