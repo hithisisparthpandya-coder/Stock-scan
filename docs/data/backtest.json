@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-11-29T19:11+05:30",
+ "generated_at": "2026-12-02T04:29+05:30",
  "demo": false,
  "data": {
   "start": "2015-01-01",
-  "end": "2026-11-27",
-  "symbols": 1496,
-  "trading_days": 3027
+  "end": "2026-12-01",
+  "symbols": 1497,
+  "trading_days": 3029
  },
  "oos_start": "2021-01-01",
  "capital": 35000,
@@ -24,17 +24,17 @@
    "label": "Current funnel (baseline)",
    "all": {
     "start": "2016-01-20",
-    "end": "2026-11-27",
-    "total_return_pct": -14.2,
-    "cagr_pct": -1.4,
+    "end": "2026-12-01",
+    "total_return_pct": -13.7,
+    "cagr_pct": -1.3,
     "max_drawdown_pct": -30.1,
     "sharpe": -0.08,
     "trades": 267,
     "trades_per_year": 24.6,
-    "win_rate_pct": 30.7,
-    "avg_r": -0.098,
-    "avg_win_r": 2.01,
-    "avg_loss_r": -1.03,
+    "win_rate_pct": 31.1,
+    "avg_r": -0.095,
+    "avg_win_r": 1.99,
+    "avg_loss_r": -1.04,
     "profit_factor": 0.9,
     "max_losing_streak": 13,
     "avg_days_held": 22.6
@@ -58,17 +58,17 @@
    },
    "out_of_sample": {
     "start": "2021-01-01",
-    "end": "2026-11-27",
-    "total_return_pct": -0.4,
-    "cagr_pct": -0.1,
+    "end": "2026-12-01",
+    "total_return_pct": 0.2,
+    "cagr_pct": 0.0,
     "max_drawdown_pct": -20.8,
-    "sharpe": 0.05,
+    "sharpe": 0.06,
     "trades": 155,
-    "trades_per_year": 26.3,
-    "win_rate_pct": 30.3,
-    "avg_r": -0.037,
-    "avg_win_r": 1.95,
-    "avg_loss_r": -0.9,
+    "trades_per_year": 26.2,
+    "win_rate_pct": 31.0,
+    "avg_r": -0.033,
+    "avg_win_r": 1.92,
+    "avg_loss_r": -0.91,
     "profit_factor": 0.95,
     "max_losing_streak": 13,
     "avg_days_held": 20.8
@@ -84,14 +84,14 @@
     "2023": 10.2,
     "2024": 3.5,
     "2025": -5.7,
-    "2026": -7.9
+    "2026": -7.4
    },
    "by_regime": {
     "amber": {
      "trades": 121,
-     "win_rate_pct": 24.0,
-     "avg_r": -0.332,
-     "pnl": -10999.0
+     "win_rate_pct": 24.8,
+     "avg_r": -0.327,
+     "pnl": -10833.0
     },
     "green": {
      "trades": 116,
@@ -115,9 +115,9 @@
     },
     "Pullback to support": {
      "trades": 241,
-     "win_rate_pct": 29.9,
-     "avg_r": -0.134,
-     "pnl": -6600.0
+     "win_rate_pct": 30.3,
+     "avg_r": -0.131,
+     "pnl": -6434.0
     }
    },
    "by_exit": {
@@ -129,9 +129,9 @@
     },
     "end of test": {
      "trades": 3,
-     "win_rate_pct": 33.3,
-     "avg_r": 0.176,
-     "pnl": 42.0
+     "win_rate_pct": 66.7,
+     "avg_r": 0.403,
+     "pnl": 208.0
     },
     "no data": {
      "trades": 2,
@@ -731,7 +731,8 @@
     "2026-11-08": 31344,
     "2026-11-15": 31065,
     "2026-11-22": 30664,
-    "2026-11-29": 30042
+    "2026-11-29": 30110,
+    "2026-12-06": 30208
    },
    "recent_trades": [
     {
@@ -1045,44 +1046,44 @@
     {
      "symbol": "BEML",
      "entry_date": "2026-11-12",
-     "exit_date": "2026-11-27",
+     "exit_date": "2026-12-01",
      "entry": 2158.59,
-     "exit": 2346.1,
+     "exit": 2388.4,
      "qty": 1,
-     "pnl": 162.5,
-     "r": 0.987,
+     "pnl": 204.71,
+     "r": 1.244,
      "reason": "end of test",
      "setup": "Pullback to support",
      "regime": "amber",
-     "days": 11
+     "days": 13
     },
     {
      "symbol": "LGEINDIA",
      "entry_date": "2026-11-25",
-     "exit_date": "2026-11-27",
+     "exit_date": "2026-12-01",
      "entry": 1777.5,
-     "exit": 1770.9,
+     "exit": 1765.4,
      "qty": 2,
-     "pnl": -43.39,
-     "r": -0.188,
+     "pnl": -54.37,
+     "r": -0.236,
      "reason": "end of test",
      "setup": "Pullback to support",
      "regime": "amber",
-     "days": 2
+     "days": 4
     },
     {
      "symbol": "BSE",
      "entry_date": "2026-11-27",
-     "exit_date": "2026-11-27",
+     "exit_date": "2026-12-01",
      "entry": 3990.4,
-     "exit": 3945.0,
+     "exit": 4080.0,
      "qty": 1,
-     "pnl": -77.27,
-     "r": -0.27,
+     "pnl": 57.46,
+     "r": 0.201,
      "reason": "end of test",
      "setup": "Pullback to support",
      "regime": "amber",
-     "days": 0
+     "days": 2
     }
    ]
   },
@@ -1090,20 +1091,20 @@
    "label": "Regime-adaptive momentum",
    "all": {
     "start": "2016-01-20",
-    "end": "2026-11-27",
+    "end": "2026-12-01",
     "total_return_pct": -23.4,
     "cagr_pct": -2.4,
     "max_drawdown_pct": -32.9,
     "sharpe": -0.25,
-    "trades": 340,
-    "trades_per_year": 31.3,
-    "win_rate_pct": 30.0,
-    "avg_r": -0.097,
+    "trades": 341,
+    "trades_per_year": 31.4,
+    "win_rate_pct": 29.9,
+    "avg_r": -0.096,
     "avg_win_r": 1.93,
     "avg_loss_r": -0.96,
     "profit_factor": 0.76,
     "max_losing_streak": 15,
-    "avg_days_held": 17.4
+    "avg_days_held": 17.3
    },
    "in_sample": {
     "start": "2016-01-20",
@@ -1124,17 +1125,17 @@
    },
    "out_of_sample": {
     "start": "2021-01-01",
-    "end": "2026-11-27",
+    "end": "2026-12-01",
     "total_return_pct": -12.1,
     "cagr_pct": -2.2,
     "max_drawdown_pct": -18.0,
     "sharpe": -0.38,
-    "trades": 212,
-    "trades_per_year": 35.9,
-    "win_rate_pct": 26.4,
-    "avg_r": -0.1,
+    "trades": 213,
+    "trades_per_year": 36.0,
+    "win_rate_pct": 26.3,
+    "avg_r": -0.099,
     "avg_win_r": 2.04,
-    "avg_loss_r": -0.87,
+    "avg_loss_r": -0.86,
     "profit_factor": 0.76,
     "max_losing_streak": 13,
     "avg_days_held": 14.9
@@ -1154,10 +1155,10 @@
    },
    "by_regime": {
     "amber": {
-     "trades": 222,
-     "win_rate_pct": 30.6,
-     "avg_r": -0.076,
-     "pnl": -2042.0
+     "trades": 223,
+     "win_rate_pct": 30.5,
+     "avg_r": -0.075,
+     "pnl": -2046.0
     },
     "green": {
      "trades": 118,
@@ -1174,24 +1175,24 @@
      "pnl": -7712.0
     },
     "Pullback to support": {
-     "trades": 313,
-     "win_rate_pct": 30.0,
+     "trades": 314,
+     "win_rate_pct": 29.9,
      "avg_r": -0.028,
-     "pnl": -490.0
+     "pnl": -493.0
     }
    },
    "by_exit": {
     "breakeven/trail stop": {
-     "trades": 135,
-     "win_rate_pct": 47.4,
-     "avg_r": 0.48,
-     "pnl": 9808.0
+     "trades": 136,
+     "win_rate_pct": 47.1,
+     "avg_r": 0.476,
+     "pnl": 9802.0
     },
     "end of test": {
      "trades": 2,
      "win_rate_pct": 50.0,
-     "avg_r": 0.391,
-     "pnl": 39.0
+     "avg_r": 0.435,
+     "pnl": 41.0
     },
     "no data": {
      "trades": 2,
@@ -1791,23 +1792,10 @@
     "2026-11-08": 26810,
     "2026-11-15": 26897,
     "2026-11-22": 26908,
-    "2026-11-29": 26799
+    "2026-11-29": 26834,
+    "2026-12-06": 26795
    },
    "recent_trades": [
-    {
-     "symbol": "MBAPL",
-     "entry_date": "2026-05-05",
-     "exit_date": "2026-05-14",
-     "entry": 602.06,
-     "exit": 576.91,
-     "qty": 1,
-     "pnl": -43.51,
-     "r": -1.091,
-     "reason": "stop",
-     "setup": "Pullback to support",
-     "regime": "amber",
-     "days": 7
-    },
     {
      "symbol": "GAEL",
      "entry_date": "2026-04-22",
@@ -2117,32 +2105,46 @@
      "days": 14
     },
     {
-     "symbol": "HONASA",
-     "entry_date": "2026-11-06",
-     "exit_date": "2026-11-27",
-     "entry": 451.83,
-     "exit": 495.22,
-     "qty": 2,
-     "pnl": 50.98,
-     "r": 0.978,
-     "reason": "end of test",
-     "setup": "Pullback to support",
-     "regime": "amber",
-     "days": 15
-    },
-    {
      "symbol": "FILATEX",
      "entry_date": "2026-11-26",
-     "exit_date": "2026-11-27",
+     "exit_date": "2026-12-01",
      "entry": 111.73,
-     "exit": 112.57,
+     "exit": 114.81,
      "qty": 10,
-     "pnl": -12.09,
-     "r": -0.196,
+     "pnl": -5.76,
+     "r": -0.094,
+     "reason": "breakeven/trail stop",
+     "setup": "Pullback to support",
+     "regime": "amber",
+     "days": 3
+    },
+    {
+     "symbol": "HONASA",
+     "entry_date": "2026-11-06",
+     "exit_date": "2026-12-01",
+     "entry": 451.83,
+     "exit": 500.97,
+     "qty": 2,
+     "pnl": 62.46,
+     "r": 1.199,
      "reason": "end of test",
      "setup": "Pullback to support",
      "regime": "amber",
-     "days": 1
+     "days": 17
+    },
+    {
+     "symbol": "TFCILTD",
+     "entry_date": "2026-12-01",
+     "exit_date": "2026-12-01",
+     "entry": 174.53,
+     "exit": 174.87,
+     "qty": 16,
+     "pnl": -21.74,
+     "r": -0.329,
+     "reason": "end of test",
+     "setup": "Pullback to support",
+     "regime": "amber",
+     "days": 0
     }
    ]
   }
@@ -2720,15 +2722,16 @@
    "2026-11-08": 119856,
    "2026-11-15": 120401,
    "2026-11-22": 123544,
-   "2026-11-29": 122618
+   "2026-11-29": 122618,
+   "2026-12-06": 123988
   },
   "all": {
    "start": "2016-01-20",
-   "end": "2026-11-27",
-   "total_return_pct": 250.3,
-   "cagr_pct": 12.2,
+   "end": "2026-12-01",
+   "total_return_pct": 254.3,
+   "cagr_pct": 12.3,
    "max_drawdown_pct": -38.4,
-   "sharpe": 0.8,
+   "sharpe": 0.81,
    "trades": null
   },
   "yearly": {
@@ -2742,7 +2745,7 @@
    "2023": 20.0,
    "2024": 8.8,
    "2025": 10.5,
-   "2026": -2.0
+   "2026": -0.9
   }
  },
  "research_all": [
@@ -2760,26 +2763,26 @@
    "all": {
     "strategy": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": 625.4,
-     "cagr_pct": 20.0,
+     "end": "2026-12-01",
+     "total_return_pct": 640.3,
+     "cagr_pct": 20.2,
      "max_drawdown_pct": -41.7,
      "sharpe": 0.82,
-     "holdings_closed": 881,
-     "closed_per_year": 81.2,
-     "win_rate_pct": 47.1,
+     "holdings_closed": 890,
+     "closed_per_year": 81.9,
+     "win_rate_pct": 47.2,
      "avg_ret_pct": 4.48,
-     "profit_factor": 1.51,
-     "avg_days_held": 45.8,
+     "profit_factor": 1.52,
+     "avg_days_held": 45.4,
      "time_in_market_pct": 99.7
     },
     "nifty": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": 250.3,
-     "cagr_pct": 12.2,
+     "end": "2026-12-01",
+     "total_return_pct": 254.3,
+     "cagr_pct": 12.3,
      "max_drawdown_pct": -38.4,
-     "sharpe": 0.8
+     "sharpe": 0.81
     }
    },
    "in_sample": {
@@ -2810,26 +2813,26 @@
    "out_of_sample": {
     "strategy": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 233.3,
-     "cagr_pct": 22.6,
+     "end": "2026-12-01",
+     "total_return_pct": 240.1,
+     "cagr_pct": 23.0,
      "max_drawdown_pct": -37.7,
-     "sharpe": 0.87,
-     "holdings_closed": 513,
-     "closed_per_year": 86.9,
-     "win_rate_pct": 47.4,
-     "avg_ret_pct": 5.99,
-     "profit_factor": 1.55,
-     "avg_days_held": 45.4,
+     "sharpe": 0.88,
+     "holdings_closed": 522,
+     "closed_per_year": 88.3,
+     "win_rate_pct": 47.5,
+     "avg_ret_pct": 5.97,
+     "profit_factor": 1.56,
+     "avg_days_held": 44.6,
      "time_in_market_pct": 100.0
     },
     "nifty": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 82.7,
-     "cagr_pct": 10.7,
+     "end": "2026-12-01",
+     "total_return_pct": 84.7,
+     "cagr_pct": 10.9,
      "max_drawdown_pct": -17.2,
-     "sharpe": 0.79
+     "sharpe": 0.8
     }
    },
    "beats_nifty_in_sample": true,
@@ -2845,7 +2848,7 @@
     "2023": 54.8,
     "2024": 34.2,
     "2025": -22.8,
-    "2026": 9.7
+    "2026": 12.0
    },
    "nifty_yearly": {
     "2016": 12.0,
@@ -2858,7 +2861,7 @@
     "2023": 20.0,
     "2024": 8.8,
     "2025": 10.5,
-    "2026": -2.0
+    "2026": -0.9
    },
    "equity": {
     "2016-01-24": 35000,
@@ -3427,7 +3430,8 @@
     "2026-11-08": 247921,
     "2026-11-15": 255026,
     "2026-11-22": 249361,
-    "2026-11-29": 253886
+    "2026-11-29": 254635,
+    "2026-12-06": 259088
    },
    "notes": [
     "Nifty here is the price index (no dividends), which understates buy-and-hold by about 1–1.5% a year.",
@@ -3450,26 +3454,26 @@
    "all": {
     "strategy": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": 528.3,
-     "cagr_pct": 18.5,
+     "end": "2026-12-01",
+     "total_return_pct": 529.1,
+     "cagr_pct": 18.4,
      "max_drawdown_pct": -32.6,
      "sharpe": 0.89,
-     "holdings_closed": 761,
-     "closed_per_year": 70.1,
-     "win_rate_pct": 47.0,
-     "avg_ret_pct": 4.71,
-     "profit_factor": 1.7,
-     "avg_days_held": 40.8,
+     "holdings_closed": 776,
+     "closed_per_year": 71.4,
+     "win_rate_pct": 46.9,
+     "avg_ret_pct": 4.62,
+     "profit_factor": 1.69,
+     "avg_days_held": 40.1,
      "time_in_market_pct": 76.1
     },
     "nifty": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": 250.3,
-     "cagr_pct": 12.2,
+     "end": "2026-12-01",
+     "total_return_pct": 254.3,
+     "cagr_pct": 12.3,
      "max_drawdown_pct": -38.4,
-     "sharpe": 0.8
+     "sharpe": 0.81
     }
    },
    "in_sample": {
@@ -3500,26 +3504,26 @@
    "out_of_sample": {
     "strategy": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 284.4,
+     "end": "2026-12-01",
+     "total_return_pct": 284.9,
      "cagr_pct": 25.6,
      "max_drawdown_pct": -22.5,
      "sharpe": 1.12,
-     "holdings_closed": 414,
-     "closed_per_year": 70.1,
-     "win_rate_pct": 50.0,
-     "avg_ret_pct": 7.36,
-     "profit_factor": 1.87,
-     "avg_days_held": 42.0,
+     "holdings_closed": 429,
+     "closed_per_year": 72.5,
+     "win_rate_pct": 49.7,
+     "avg_ret_pct": 7.11,
+     "profit_factor": 1.86,
+     "avg_days_held": 40.5,
      "time_in_market_pct": 73.4
     },
     "nifty": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 82.7,
-     "cagr_pct": 10.7,
+     "end": "2026-12-01",
+     "total_return_pct": 84.7,
+     "cagr_pct": 10.9,
      "max_drawdown_pct": -17.2,
-     "sharpe": 0.79
+     "sharpe": 0.8
     }
    },
    "beats_nifty_in_sample": false,
@@ -3535,7 +3539,7 @@
     "2023": 33.3,
     "2024": 29.9,
     "2025": 1.5,
-    "2026": 7.2
+    "2026": 7.4
    },
    "nifty_yearly": {
     "2016": 12.0,
@@ -3548,7 +3552,7 @@
     "2023": 20.0,
     "2024": 8.8,
     "2025": 10.5,
-    "2026": -2.0
+    "2026": -0.9
    },
    "equity": {
     "2016-01-24": 35000,
@@ -4117,7 +4121,8 @@
     "2026-11-08": 219144,
     "2026-11-15": 219398,
     "2026-11-22": 219652,
-    "2026-11-29": 219906
+    "2026-11-29": 219906,
+    "2026-12-06": 220202
    },
    "notes": [
     "Nifty here is the price index (no dividends), which understates buy-and-hold by about 1–1.5% a year.",
@@ -4127,17 +4132,17 @@
    "idle_cash_variant": {
     "all": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": 436.8,
+     "end": "2026-12-01",
+     "total_return_pct": 436.5,
      "cagr_pct": 16.7,
      "max_drawdown_pct": -34.2,
      "sharpe": 0.82,
-     "holdings_closed": 764,
-     "closed_per_year": 70.4,
-     "win_rate_pct": 46.9,
-     "avg_ret_pct": 4.56,
-     "profit_factor": 1.69,
-     "avg_days_held": 40.7,
+     "holdings_closed": 779,
+     "closed_per_year": 71.7,
+     "win_rate_pct": 46.6,
+     "avg_ret_pct": 4.47,
+     "profit_factor": 1.68,
+     "avg_days_held": 39.9,
      "time_in_market_pct": 76.1
     },
     "in_sample": {
@@ -4157,17 +4162,17 @@
     },
     "out_of_sample": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 244.8,
+     "end": "2026-12-01",
+     "total_return_pct": 244.6,
      "cagr_pct": 23.3,
      "max_drawdown_pct": -22.9,
      "sharpe": 1.04,
-     "holdings_closed": 417,
-     "closed_per_year": 70.6,
-     "win_rate_pct": 49.6,
-     "avg_ret_pct": 7.08,
-     "profit_factor": 1.86,
-     "avg_days_held": 41.6,
+     "holdings_closed": 432,
+     "closed_per_year": 73.0,
+     "win_rate_pct": 49.1,
+     "avg_ret_pct": 6.83,
+     "profit_factor": 1.85,
+     "avg_days_held": 40.2,
      "time_in_market_pct": 73.4
     }
    }
@@ -4185,16 +4190,16 @@
      "label": "Current funnel (baseline) – breakouts only",
      "all": {
       "start": "2016-01-20",
-      "end": "2026-11-27",
-      "total_return_pct": 7.5,
+      "end": "2026-12-01",
+      "total_return_pct": 8.0,
       "cagr_pct": 0.7,
       "max_drawdown_pct": -33.0,
       "sharpe": 0.13,
       "trades": 151,
       "trades_per_year": 13.9,
       "win_rate_pct": 32.5,
-      "avg_r": 0.052,
-      "avg_win_r": 2.29,
+      "avg_r": 0.055,
+      "avg_win_r": 2.3,
       "avg_loss_r": -1.02,
       "profit_factor": 1.09,
       "max_losing_streak": 13,
@@ -4230,28 +4235,28 @@
      "out_of_sample": {
       "strategy": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": 29.1,
-       "cagr_pct": 4.4,
+       "end": "2026-12-01",
+       "total_return_pct": 29.7,
+       "cagr_pct": 4.5,
        "max_drawdown_pct": -14.0,
-       "sharpe": 0.77,
+       "sharpe": 0.78,
        "trades": 88,
        "trades_per_year": 14.9,
        "win_rate_pct": 36.4,
-       "avg_r": 0.321,
-       "avg_win_r": 2.27,
+       "avg_r": 0.326,
+       "avg_win_r": 2.28,
        "avg_loss_r": -0.79,
-       "profit_factor": 1.68,
+       "profit_factor": 1.69,
        "max_losing_streak": 13,
-       "avg_days_held": 34.2
+       "avg_days_held": 34.3
       },
       "nifty": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": 82.7,
-       "cagr_pct": 10.7,
+       "end": "2026-12-01",
+       "total_return_pct": 84.7,
+       "cagr_pct": 10.9,
        "max_drawdown_pct": -17.2,
-       "sharpe": 0.79
+       "sharpe": 0.8
       }
      },
      "has_edge": false,
@@ -4266,7 +4271,7 @@
       "2023": 10.2,
       "2024": 15.5,
       "2025": 1.3,
-      "2026": 7.1
+      "2026": 7.6
      },
      "by_exit": {
       "breakeven/trail stop": {
@@ -4278,8 +4283,8 @@
       "end of test": {
        "trades": 3,
        "win_rate_pct": 100.0,
-       "avg_r": 3.846,
-       "pnl": 3236.0
+       "avg_r": 4.009,
+       "pnl": 3403.0
       },
       "no data": {
        "trades": 2,
@@ -4317,18 +4322,18 @@
      "label": "Regime-adaptive momentum – breakouts only",
      "all": {
       "start": "2016-01-20",
-      "end": "2026-11-27",
-      "total_return_pct": 22.5,
+      "end": "2026-12-01",
+      "total_return_pct": 22.8,
       "cagr_pct": 1.9,
       "max_drawdown_pct": -9.9,
       "sharpe": 0.46,
       "trades": 158,
-      "trades_per_year": 14.6,
-      "win_rate_pct": 37.3,
-      "avg_r": 0.162,
-      "avg_win_r": 1.54,
+      "trades_per_year": 14.5,
+      "win_rate_pct": 38.0,
+      "avg_r": 0.168,
+      "avg_win_r": 1.52,
       "avg_loss_r": -0.66,
-      "profit_factor": 1.66,
+      "profit_factor": 1.67,
       "max_losing_streak": 8,
       "avg_days_held": 28.3
      },
@@ -4362,28 +4367,28 @@
      "out_of_sample": {
       "strategy": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": 19.9,
-       "cagr_pct": 3.1,
+       "end": "2026-12-01",
+       "total_return_pct": 20.3,
+       "cagr_pct": 3.2,
        "max_drawdown_pct": -6.5,
-       "sharpe": 0.83,
+       "sharpe": 0.84,
        "trades": 91,
        "trades_per_year": 15.4,
-       "win_rate_pct": 38.5,
-       "avg_r": 0.309,
-       "avg_win_r": 1.85,
-       "avg_loss_r": -0.66,
-       "profit_factor": 1.88,
+       "win_rate_pct": 39.6,
+       "avg_r": 0.319,
+       "avg_win_r": 1.81,
+       "avg_loss_r": -0.65,
+       "profit_factor": 1.91,
        "max_losing_streak": 8,
-       "avg_days_held": 26.5
+       "avg_days_held": 26.6
       },
       "nifty": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": 82.7,
-       "cagr_pct": 10.7,
+       "end": "2026-12-01",
+       "total_return_pct": 84.7,
+       "cagr_pct": 10.9,
        "max_drawdown_pct": -17.2,
-       "sharpe": 0.79
+       "sharpe": 0.8
       }
      },
      "has_edge": true,
@@ -4398,7 +4403,7 @@
       "2023": 5.3,
       "2024": -0.7,
       "2025": 11.6,
-      "2026": -0.4
+      "2026": -0.2
      },
      "by_exit": {
       "breakeven/trail stop": {
@@ -4409,9 +4414,9 @@
       },
       "end of test": {
        "trades": 2,
-       "win_rate_pct": 0.0,
-       "avg_r": -0.395,
-       "pnl": -96.0
+       "win_rate_pct": 50.0,
+       "avg_r": 0.053,
+       "pnl": 17.0
       },
       "no data": {
        "trades": 1,
@@ -4476,28 +4481,28 @@
    "out_of_sample": {
     "strategy": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 29.1,
-     "cagr_pct": 4.4,
+     "end": "2026-12-01",
+     "total_return_pct": 29.7,
+     "cagr_pct": 4.5,
      "max_drawdown_pct": -14.0,
-     "sharpe": 0.77,
+     "sharpe": 0.78,
      "trades": 88,
      "trades_per_year": 14.9,
      "win_rate_pct": 36.4,
-     "avg_r": 0.321,
-     "avg_win_r": 2.27,
+     "avg_r": 0.326,
+     "avg_win_r": 2.28,
      "avg_loss_r": -0.79,
-     "profit_factor": 1.68,
+     "profit_factor": 1.69,
      "max_losing_streak": 13,
-     "avg_days_held": 34.2
+     "avg_days_held": 34.3
     },
     "nifty": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 82.7,
-     "cagr_pct": 10.7,
+     "end": "2026-12-01",
+     "total_return_pct": 84.7,
+     "cagr_pct": 10.9,
      "max_drawdown_pct": -17.2,
-     "sharpe": 0.79
+     "sharpe": 0.8
     }
    },
    "notes": [
@@ -4519,20 +4524,20 @@
      "label": "Current funnel (baseline) – 50-day trail",
      "all": {
       "start": "2016-01-20",
-      "end": "2026-11-27",
-      "total_return_pct": -33.7,
-      "cagr_pct": -3.7,
+      "end": "2026-12-01",
+      "total_return_pct": -32.8,
+      "cagr_pct": -3.6,
       "max_drawdown_pct": -38.4,
-      "sharpe": -0.27,
-      "trades": 284,
+      "sharpe": -0.25,
+      "trades": 285,
       "trades_per_year": 26.2,
-      "win_rate_pct": 30.6,
-      "avg_r": -0.184,
-      "avg_win_r": 1.94,
+      "win_rate_pct": 30.9,
+      "avg_r": -0.179,
+      "avg_win_r": 1.93,
       "avg_loss_r": -1.12,
-      "profit_factor": 0.77,
+      "profit_factor": 0.78,
       "max_losing_streak": 11,
-      "avg_days_held": 20.5
+      "avg_days_held": 20.4
      },
      "in_sample": {
       "strategy": {
@@ -4564,28 +4569,28 @@
      "out_of_sample": {
       "strategy": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": -17.2,
-       "cagr_pct": -3.1,
+       "end": "2026-12-01",
+       "total_return_pct": -16.1,
+       "cagr_pct": -2.9,
        "max_drawdown_pct": -30.5,
-       "sharpe": -0.26,
-       "trades": 172,
-       "trades_per_year": 29.1,
-       "win_rate_pct": 29.1,
-       "avg_r": -0.196,
+       "sharpe": -0.23,
+       "trades": 173,
+       "trades_per_year": 29.3,
+       "win_rate_pct": 29.5,
+       "avg_r": -0.187,
        "avg_win_r": 1.61,
        "avg_loss_r": -0.94,
-       "profit_factor": 0.72,
+       "profit_factor": 0.73,
        "max_losing_streak": 11,
        "avg_days_held": 17.4
       },
       "nifty": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": 82.7,
-       "cagr_pct": 10.7,
+       "end": "2026-12-01",
+       "total_return_pct": 84.7,
+       "cagr_pct": 10.9,
        "max_drawdown_pct": -17.2,
-       "sharpe": 0.79
+       "sharpe": 0.8
       }
      },
      "has_edge": false,
@@ -4600,7 +4605,7 @@
       "2023": -2.1,
       "2024": -9.3,
       "2025": -6.9,
-      "2026": -5.2
+      "2026": -4.0
      },
      "by_exit": {
       "breakeven/trail stop": {
@@ -4610,10 +4615,10 @@
        "pnl": 1049.0
       },
       "end of test": {
-       "trades": 2,
+       "trades": 3,
        "win_rate_pct": 100.0,
-       "avg_r": 0.571,
-       "pnl": 194.0
+       "avg_r": 0.854,
+       "pnl": 493.0
       },
       "no data": {
        "trades": 3,
@@ -4651,14 +4656,14 @@
      "label": "Regime-adaptive momentum – 50-day trail",
      "all": {
       "start": "2016-01-20",
-      "end": "2026-11-27",
-      "total_return_pct": -32.3,
+      "end": "2026-12-01",
+      "total_return_pct": -32.4,
       "cagr_pct": -3.5,
       "max_drawdown_pct": -43.6,
       "sharpe": -0.3,
-      "trades": 356,
-      "trades_per_year": 32.8,
-      "win_rate_pct": 29.8,
+      "trades": 357,
+      "trades_per_year": 32.9,
+      "win_rate_pct": 29.7,
       "avg_r": -0.201,
       "avg_win_r": 1.88,
       "avg_loss_r": -1.08,
@@ -4696,14 +4701,14 @@
      "out_of_sample": {
       "strategy": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": -9.5,
+       "end": "2026-12-01",
+       "total_return_pct": -9.6,
        "cagr_pct": -1.7,
        "max_drawdown_pct": -19.1,
        "sharpe": -0.26,
-       "trades": 217,
-       "trades_per_year": 36.8,
-       "win_rate_pct": 25.8,
+       "trades": 218,
+       "trades_per_year": 36.9,
+       "win_rate_pct": 25.7,
        "avg_r": -0.123,
        "avg_win_r": 2.01,
        "avg_loss_r": -0.86,
@@ -4713,11 +4718,11 @@
       },
       "nifty": {
        "start": "2021-01-01",
-       "end": "2026-11-27",
-       "total_return_pct": 82.7,
-       "cagr_pct": 10.7,
+       "end": "2026-12-01",
+       "total_return_pct": 84.7,
+       "cagr_pct": 10.9,
        "max_drawdown_pct": -17.2,
-       "sharpe": 0.79
+       "sharpe": 0.8
       }
      },
      "has_edge": false,
@@ -4736,16 +4741,16 @@
      },
      "by_exit": {
       "breakeven/trail stop": {
-       "trades": 131,
-       "win_rate_pct": 43.5,
-       "avg_r": 0.36,
-       "pnl": 6526.0
+       "trades": 132,
+       "win_rate_pct": 43.2,
+       "avg_r": 0.356,
+       "pnl": 6514.0
       },
       "end of test": {
        "trades": 2,
        "win_rate_pct": 50.0,
-       "avg_r": 0.377,
-       "pnl": 38.0
+       "avg_r": 0.418,
+       "pnl": 41.0
       },
       "no data": {
        "trades": 1,
@@ -4810,28 +4815,28 @@
    "out_of_sample": {
     "strategy": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": -17.2,
-     "cagr_pct": -3.1,
+     "end": "2026-12-01",
+     "total_return_pct": -16.1,
+     "cagr_pct": -2.9,
      "max_drawdown_pct": -30.5,
-     "sharpe": -0.26,
-     "trades": 172,
-     "trades_per_year": 29.1,
-     "win_rate_pct": 29.1,
-     "avg_r": -0.196,
+     "sharpe": -0.23,
+     "trades": 173,
+     "trades_per_year": 29.3,
+     "win_rate_pct": 29.5,
+     "avg_r": -0.187,
      "avg_win_r": 1.61,
      "avg_loss_r": -0.94,
-     "profit_factor": 0.72,
+     "profit_factor": 0.73,
      "max_losing_streak": 11,
      "avg_days_held": 17.4
     },
     "nifty": {
      "start": "2021-01-01",
-     "end": "2026-11-27",
-     "total_return_pct": 82.7,
-     "cagr_pct": 10.7,
+     "end": "2026-12-01",
+     "total_return_pct": 84.7,
+     "cagr_pct": 10.9,
      "max_drawdown_pct": -17.2,
-     "sharpe": 0.79
+     "sharpe": 0.8
     }
    },
    "notes": [
@@ -4854,20 +4859,20 @@
     "label": "Current funnel (baseline) – 50-day trail",
     "all": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": -33.7,
-     "cagr_pct": -3.7,
+     "end": "2026-12-01",
+     "total_return_pct": -32.8,
+     "cagr_pct": -3.6,
      "max_drawdown_pct": -38.4,
-     "sharpe": -0.27,
-     "trades": 284,
+     "sharpe": -0.25,
+     "trades": 285,
      "trades_per_year": 26.2,
-     "win_rate_pct": 30.6,
-     "avg_r": -0.184,
-     "avg_win_r": 1.94,
+     "win_rate_pct": 30.9,
+     "avg_r": -0.179,
+     "avg_win_r": 1.93,
      "avg_loss_r": -1.12,
-     "profit_factor": 0.77,
+     "profit_factor": 0.78,
      "max_losing_streak": 11,
-     "avg_days_held": 20.5
+     "avg_days_held": 20.4
     },
     "in_sample": {
      "strategy": {
@@ -4899,28 +4904,28 @@
     "out_of_sample": {
      "strategy": {
       "start": "2021-01-01",
-      "end": "2026-11-27",
-      "total_return_pct": -17.2,
-      "cagr_pct": -3.1,
+      "end": "2026-12-01",
+      "total_return_pct": -16.1,
+      "cagr_pct": -2.9,
       "max_drawdown_pct": -30.5,
-      "sharpe": -0.26,
-      "trades": 172,
-      "trades_per_year": 29.1,
-      "win_rate_pct": 29.1,
-      "avg_r": -0.196,
+      "sharpe": -0.23,
+      "trades": 173,
+      "trades_per_year": 29.3,
+      "win_rate_pct": 29.5,
+      "avg_r": -0.187,
       "avg_win_r": 1.61,
       "avg_loss_r": -0.94,
-      "profit_factor": 0.72,
+      "profit_factor": 0.73,
       "max_losing_streak": 11,
       "avg_days_held": 17.4
      },
      "nifty": {
       "start": "2021-01-01",
-      "end": "2026-11-27",
-      "total_return_pct": 82.7,
-      "cagr_pct": 10.7,
+      "end": "2026-12-01",
+      "total_return_pct": 84.7,
+      "cagr_pct": 10.9,
       "max_drawdown_pct": -17.2,
-      "sharpe": 0.79
+      "sharpe": 0.8
      }
     },
     "has_edge": false,
@@ -4935,7 +4940,7 @@
      "2023": -2.1,
      "2024": -9.3,
      "2025": -6.9,
-     "2026": -5.2
+     "2026": -4.0
     },
     "by_exit": {
      "breakeven/trail stop": {
@@ -4945,10 +4950,10 @@
       "pnl": 1049.0
      },
      "end of test": {
-      "trades": 2,
+      "trades": 3,
       "win_rate_pct": 100.0,
-      "avg_r": 0.571,
-      "pnl": 194.0
+      "avg_r": 0.854,
+      "pnl": 493.0
      },
      "no data": {
       "trades": 3,
@@ -4986,14 +4991,14 @@
     "label": "Regime-adaptive momentum – 50-day trail",
     "all": {
      "start": "2016-01-20",
-     "end": "2026-11-27",
-     "total_return_pct": -32.3,
+     "end": "2026-12-01",
+     "total_return_pct": -32.4,
      "cagr_pct": -3.5,
      "max_drawdown_pct": -43.6,
      "sharpe": -0.3,
-     "trades": 356,
-     "trades_per_year": 32.8,
-     "win_rate_pct": 29.8,
+     "trades": 357,
+     "trades_per_year": 32.9,
+     "win_rate_pct": 29.7,
      "avg_r": -0.201,
      "avg_win_r": 1.88,
      "avg_loss_r": -1.08,
@@ -5031,14 +5036,14 @@
     "out_of_sample": {
      "strategy": {
       "start": "2021-01-01",
-      "end": "2026-11-27",
-      "total_return_pct": -9.5,
+      "end": "2026-12-01",
+      "total_return_pct": -9.6,
       "cagr_pct": -1.7,
       "max_drawdown_pct": -19.1,
       "sharpe": -0.26,
-      "trades": 217,
-      "trades_per_year": 36.8,
-      "win_rate_pct": 25.8,
+      "trades": 218,
+      "trades_per_year": 36.9,
+      "win_rate_pct": 25.7,
       "avg_r": -0.123,
       "avg_win_r": 2.01,
       "avg_loss_r": -0.86,
@@ -5048,11 +5053,11 @@
      },
      "nifty": {
       "start": "2021-01-01",
-      "end": "2026-11-27",
-      "total_return_pct": 82.7,
-      "cagr_pct": 10.7,
+      "end": "2026-12-01",
+      "total_return_pct": 84.7,
+      "cagr_pct": 10.9,
       "max_drawdown_pct": -17.2,
-      "sharpe": 0.79
+      "sharpe": 0.8
      }
     },
     "has_edge": false,
@@ -5071,16 +5076,16 @@
     },
     "by_exit": {
      "breakeven/trail stop": {
-      "trades": 131,
-      "win_rate_pct": 43.5,
-      "avg_r": 0.36,
-      "pnl": 6526.0
+      "trades": 132,
+      "win_rate_pct": 43.2,
+      "avg_r": 0.356,
+      "pnl": 6514.0
      },
      "end of test": {
       "trades": 2,
       "win_rate_pct": 50.0,
-      "avg_r": 0.377,
-      "pnl": 38.0
+      "avg_r": 0.418,
+      "pnl": 41.0
      },
      "no data": {
       "trades": 1,
@@ -5145,28 +5150,28 @@
   "out_of_sample": {
    "strategy": {
     "start": "2021-01-01",
-    "end": "2026-11-27",
-    "total_return_pct": -17.2,
-    "cagr_pct": -3.1,
+    "end": "2026-12-01",
+    "total_return_pct": -16.1,
+    "cagr_pct": -2.9,
     "max_drawdown_pct": -30.5,
-    "sharpe": -0.26,
-    "trades": 172,
-    "trades_per_year": 29.1,
-    "win_rate_pct": 29.1,
-    "avg_r": -0.196,
+    "sharpe": -0.23,
+    "trades": 173,
+    "trades_per_year": 29.3,
+    "win_rate_pct": 29.5,
+    "avg_r": -0.187,
     "avg_win_r": 1.61,
     "avg_loss_r": -0.94,
-    "profit_factor": 0.72,
+    "profit_factor": 0.73,
     "max_losing_streak": 11,
     "avg_days_held": 17.4
    },
    "nifty": {
     "start": "2021-01-01",
-    "end": "2026-11-27",
-    "total_return_pct": 82.7,
-    "cagr_pct": 10.7,
+    "end": "2026-12-01",
+    "total_return_pct": 84.7,
+    "cagr_pct": 10.9,
     "max_drawdown_pct": -17.2,
-    "sharpe": 0.79
+    "sharpe": 0.8
    }
   },
   "notes": [
@@ -5214,24 +5219,24 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 8791,
-      "days_with_picks": 942,
-      "hit_pct": 12.5,
+      "picks": 8811,
+      "days_with_picks": 944,
+      "hit_pct": 12.6,
       "bottom_pct": 11.8,
       "beat_median_pct": 49.1,
       "excess_pct": 0.25
      },
      "5d": {
-      "picks": 8769,
-      "days_with_picks": 938,
+      "picks": 8778,
+      "days_with_picks": 940,
       "hit_pct": 12.0,
       "bottom_pct": 11.6,
-      "beat_median_pct": 50.0,
-      "excess_pct": 0.61
+      "beat_median_pct": 50.1,
+      "excess_pct": 0.62
      },
      "20d": {
-      "picks": 8675,
-      "days_with_picks": 922,
+      "picks": 8686,
+      "days_with_picks": 924,
       "hit_pct": 10.6,
       "bottom_pct": 9.5,
       "beat_median_pct": 51.8,
@@ -5270,25 +5275,25 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 8719,
-      "days_with_picks": 941,
+      "picks": 8739,
+      "days_with_picks": 943,
       "hit_pct": 12.6,
       "bottom_pct": 11.6,
       "beat_median_pct": 49.2,
       "excess_pct": 0.27
      },
      "5d": {
-      "picks": 8697,
-      "days_with_picks": 937,
+      "picks": 8706,
+      "days_with_picks": 939,
       "hit_pct": 12.0,
       "bottom_pct": 11.3,
       "beat_median_pct": 50.6,
       "excess_pct": 0.63
      },
      "20d": {
-      "picks": 8602,
-      "days_with_picks": 921,
-      "hit_pct": 10.5,
+      "picks": 8613,
+      "days_with_picks": 923,
+      "hit_pct": 10.4,
       "bottom_pct": 9.5,
       "beat_median_pct": 52.1,
       "excess_pct": 1.57
@@ -5326,24 +5331,24 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 10308,
-      "days_with_picks": 942,
+      "picks": 10334,
+      "days_with_picks": 944,
       "hit_pct": 12.3,
       "bottom_pct": 11.2,
       "beat_median_pct": 49.4,
       "excess_pct": 0.27
      },
      "5d": {
-      "picks": 10286,
-      "days_with_picks": 938,
+      "picks": 10295,
+      "days_with_picks": 940,
       "hit_pct": 11.7,
       "bottom_pct": 11.0,
       "beat_median_pct": 50.6,
       "excess_pct": 0.65
      },
      "20d": {
-      "picks": 10186,
-      "days_with_picks": 922,
+      "picks": 10197,
+      "days_with_picks": 924,
       "hit_pct": 10.6,
       "bottom_pct": 9.3,
       "beat_median_pct": 51.8,
@@ -5382,24 +5387,24 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 22860,
-      "days_with_picks": 1528,
+      "picks": 22890,
+      "days_with_picks": 1530,
       "hit_pct": 15.2,
-      "bottom_pct": 17.4,
+      "bottom_pct": 17.3,
       "beat_median_pct": 49.4,
       "excess_pct": 0.14
      },
      "5d": {
-      "picks": 22567,
-      "days_with_picks": 1524,
+      "picks": 22597,
+      "days_with_picks": 1526,
       "hit_pct": 16.3,
-      "bottom_pct": 17.0,
+      "bottom_pct": 16.9,
       "beat_median_pct": 51.5,
-      "excess_pct": 0.6
+      "excess_pct": 0.61
      },
      "20d": {
-      "picks": 21697,
-      "days_with_picks": 1509,
+      "picks": 21727,
+      "days_with_picks": 1511,
       "hit_pct": 17.7,
       "bottom_pct": 17.5,
       "beat_median_pct": 51.7,
@@ -5438,24 +5443,24 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 22915,
-      "days_with_picks": 1528,
+      "picks": 22945,
+      "days_with_picks": 1530,
       "hit_pct": 14.4,
-      "bottom_pct": 15.6,
-      "beat_median_pct": 50.5,
+      "bottom_pct": 15.5,
+      "beat_median_pct": 50.6,
       "excess_pct": 0.23
      },
      "5d": {
-      "picks": 22787,
-      "days_with_picks": 1524,
+      "picks": 22817,
+      "days_with_picks": 1526,
       "hit_pct": 13.3,
       "bottom_pct": 15.0,
       "beat_median_pct": 50.3,
       "excess_pct": 0.43
      },
      "20d": {
-      "picks": 22397,
-      "days_with_picks": 1509,
+      "picks": 22427,
+      "days_with_picks": 1511,
       "hit_pct": 12.2,
       "bottom_pct": 13.0,
       "beat_median_pct": 51.3,
@@ -5494,24 +5499,24 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 22899,
-      "days_with_picks": 1528,
+      "picks": 22929,
+      "days_with_picks": 1530,
       "hit_pct": 15.3,
       "bottom_pct": 17.0,
       "beat_median_pct": 50.1,
       "excess_pct": 0.2
      },
      "5d": {
-      "picks": 22666,
-      "days_with_picks": 1524,
+      "picks": 22696,
+      "days_with_picks": 1526,
       "hit_pct": 15.1,
       "bottom_pct": 16.5,
-      "beat_median_pct": 50.8,
-      "excess_pct": 0.53
+      "beat_median_pct": 50.9,
+      "excess_pct": 0.54
      },
      "20d": {
-      "picks": 22052,
-      "days_with_picks": 1509,
+      "picks": 22082,
+      "days_with_picks": 1511,
       "hit_pct": 14.7,
       "bottom_pct": 15.0,
       "beat_median_pct": 52.9,
@@ -5550,24 +5555,24 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 22909,
-      "days_with_picks": 1528,
+      "picks": 22939,
+      "days_with_picks": 1530,
       "hit_pct": 19.1,
       "bottom_pct": 21.6,
       "beat_median_pct": 47.8,
       "excess_pct": 0.29
      },
      "5d": {
-      "picks": 22799,
-      "days_with_picks": 1524,
+      "picks": 22829,
+      "days_with_picks": 1526,
       "hit_pct": 14.8,
       "bottom_pct": 19.0,
       "beat_median_pct": 45.9,
-      "excess_pct": 0.27
+      "excess_pct": 0.26
      },
      "20d": {
-      "picks": 22407,
-      "days_with_picks": 1509,
+      "picks": 22437,
+      "days_with_picks": 1511,
       "hit_pct": 12.2,
       "bottom_pct": 14.6,
       "beat_median_pct": 47.2,
@@ -5606,26 +5611,26 @@
     },
     "out_of_sample": {
      "1d": {
-      "picks": 22885,
-      "days_with_picks": 1528,
+      "picks": 22915,
+      "days_with_picks": 1530,
       "hit_pct": 14.4,
       "bottom_pct": 17.5,
       "beat_median_pct": 47.1,
       "excess_pct": 0.06
      },
      "5d": {
-      "picks": 22730,
-      "days_with_picks": 1524,
+      "picks": 22760,
+      "days_with_picks": 1526,
       "hit_pct": 12.8,
       "bottom_pct": 15.4,
-      "beat_median_pct": 48.2,
+      "beat_median_pct": 48.3,
       "excess_pct": 0.18
      },
      "20d": {
-      "picks": 22370,
-      "days_with_picks": 1509,
+      "picks": 22400,
+      "days_with_picks": 1511,
       "hit_pct": 11.4,
-      "bottom_pct": 14.0,
+      "bottom_pct": 14.1,
       "beat_median_pct": 46.5,
       "excess_pct": 0.48
      }
@@ -5634,7 +5639,7 @@
   ],
   "best": null,
   "summary": [
-   "Current picks, 1 week later: 12.0% land in the top 10% (random ≈ 10%), 0.61% vs the median stock (unseen years).",
+   "Current picks, 1 week later: 12.0% land in the top 10% (random ≈ 10%), 0.62% vs the median stock (unseen years).",
    "No alternative ranking beat the current one on both design and unseen years.",
    "Next day: the best ranking put 19.1% of its picks in the top 10% (random ≈ 10%). One-day moves are mostly news and noise; the 1-week and 1-month columns matter for swing trades."
   ]
@@ -5644,46 +5649,46 @@
    "label": "Volume surge 1.3×",
    "cagr_pct": -3.5,
    "max_drawdown_pct": -41.0,
-   "win_rate_pct": 30.1,
+   "win_rate_pct": 30.0,
    "avg_r": -0.171,
    "profit_factor": 0.69,
-   "trades": 359
+   "trades": 360
   },
   {
    "label": "Volume surge 1.8×",
    "cagr_pct": -3.2,
    "max_drawdown_pct": -36.8,
-   "win_rate_pct": 31.0,
+   "win_rate_pct": 30.9,
    "avg_r": -0.092,
    "profit_factor": 0.7,
-   "trades": 339
+   "trades": 340
   },
   {
    "label": "Max stop 2 ATR",
    "cagr_pct": -4.1,
    "max_drawdown_pct": -42.4,
    "win_rate_pct": 30.4,
-   "avg_r": -0.278,
+   "avg_r": -0.277,
    "profit_factor": 0.64,
    "trades": 349
   },
   {
    "label": "Momentum top 30%",
-   "cagr_pct": -0.8,
+   "cagr_pct": -0.7,
    "max_drawdown_pct": -23.7,
-   "win_rate_pct": 31.3,
-   "avg_r": -0.055,
+   "win_rate_pct": 31.6,
+   "avg_r": -0.051,
    "profit_factor": 0.92,
    "trades": 348
   },
   {
    "label": "Risk 0.75% per trade",
-   "cagr_pct": -1.2,
+   "cagr_pct": -1.1,
    "max_drawdown_pct": -24.6,
-   "win_rate_pct": 28.6,
-   "avg_r": -0.119,
+   "win_rate_pct": 29.1,
+   "avg_r": -0.114,
    "profit_factor": 0.87,
-   "trades": 350
+   "trades": 351
   }
  ],
  "verdict": {
