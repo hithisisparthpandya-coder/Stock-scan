@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-11-30",
+ "last_date": "2026-12-02",
  "capital": 35000,
- "equity": 34812.81,
- "return_pct": -0.53,
+ "equity": 35010.91,
+ "return_pct": 0.03,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-11-30",
-  "total_return_pct": -0.5,
-  "cagr_pct": -10.9,
+  "end": "2026-12-02",
+  "total_return_pct": 0.0,
+  "cagr_pct": 0.6,
   "max_drawdown_pct": -1.1,
-  "sharpe": -2.1,
+  "sharpe": 0.13,
   "trades": 1,
-  "trades_per_year": 21.5,
+  "trades_per_year": 19.2,
   "win_rate_pct": 0.0,
   "avg_r": -1.218,
   "avg_win_r": 0.0,
@@ -29,41 +29,31 @@
    "qty": 2,
    "entry": 1526.1,
    "stop": 1402.45,
-   "last": 1559.9,
+   "last": 1662.2,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 61.0,
-   "r": 0.25
+   "unrealized": 266.0,
+   "r": 1.08
   },
   {
    "symbol": "ITDC",
    "qty": 10,
    "entry": 665.0,
    "stop": 631.08,
-   "last": 669.2,
+   "last": 668.55,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 29.0,
-   "r": 0.08
+   "unrealized": 22.0,
+   "r": 0.07
   }
  ],
  "queued": [
   {
-   "symbol": "GROWW",
-   "limit": 226.68,
-   "stop": 216.91
-  },
-  {
-   "symbol": "PETRONET",
-   "limit": 338.35,
-   "stop": 319.69
-  },
-  {
-   "symbol": "NYKAA",
-   "limit": 365.57,
-   "stop": 347.55
+   "symbol": "HATSUN",
+   "limit": 1121.1,
+   "stop": 1055.35
   }
  ],
  "recent_trades": [
@@ -101,14 +91,16 @@
   "2026-11-25": 34739.01,
   "2026-11-26": 34616.41,
   "2026-11-27": 34842.21,
-  "2026-11-30": 34812.81
+  "2026-11-30": 34812.81,
+  "2026-12-01": 34969.61,
+  "2026-12-02": 35010.91
  },
  "sim": {
   "cash": 25001.01,
-  "peak": 35005.56,
+  "peak": 35010.91,
   "halt_until": -1,
-  "n": 10,
-  "equity": 34812.81,
+  "n": 12,
+  "equity": 35010.91,
   "positions": {
    "GESHIP": {
     "sym": "GESHIP",
@@ -123,11 +115,11 @@
     "regime": "amber",
     "partial_R": 2.0,
     "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
+    "trail_on": true,
+    "be_next": true,
     "exit_next": null,
-    "mfe": 0.45208249090174,
-    "last_close": 1559.9,
+    "mfe": 1.3578649413667632,
+    "last_close": 1662.2,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -146,11 +138,11 @@
     "regime": "amber",
     "partial_R": 2.0,
     "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
+    "trail_on": true,
+    "be_next": true,
     "exit_next": null,
-    "mfe": 0.884433962264152,
-    "last_close": 669.2,
+    "mfe": 1.0274174528301905,
+    "last_close": 668.55,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -159,28 +151,10 @@
   },
   "pending": [
    {
-    "symbol": "GROWW",
-    "stop": 216.91,
+    "symbol": "HATSUN",
+    "stop": 1055.35,
     "setup": "Pullback to support",
-    "limit": 226.6844,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "PETRONET",
-    "stop": 319.69,
-    "setup": "Pullback to support",
-    "limit": 338.35,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "NYKAA",
-    "stop": 347.55,
-    "setup": "Pullback to support",
-    "limit": 365.5695,
+    "limit": 1121.1,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
