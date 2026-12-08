@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-04",
+ "last_date": "2026-12-07",
  "capital": 35000,
- "equity": 34890.18,
- "return_pct": -0.31,
+ "equity": 35285.07,
+ "return_pct": 0.81,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-04",
-  "total_return_pct": -0.3,
-  "cagr_pct": -5.3,
+  "end": "2026-12-07",
+  "total_return_pct": 0.8,
+  "cagr_pct": 13.1,
   "max_drawdown_pct": -1.1,
-  "sharpe": -0.94,
+  "sharpe": 1.86,
   "trades": 2,
-  "trades_per_year": 34.8,
+  "trades_per_year": 30.4,
   "win_rate_pct": 0.0,
   "avg_r": -0.672,
   "avg_win_r": 0.0,
@@ -29,33 +29,39 @@
    "qty": 2,
    "entry": 1526.1,
    "stop": 1526.1,
-   "last": 1683.7,
+   "last": 1722.7,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 309.0,
-   "r": 1.25
+   "unrealized": 387.0,
+   "r": 1.57
   },
   {
    "symbol": "UNOMINDA",
    "qty": 3,
    "entry": 1439.1,
    "stop": 1346.23,
-   "last": 1409.0,
+   "last": 1419.9,
    "entry_date": "2026-12-04",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -99.0,
-   "r": -0.36
-  }
- ],
- "queued": [
+   "unrealized": -66.0,
+   "r": -0.24
+  },
   {
    "symbol": "TINNARUBR",
-   "limit": 922.23,
-   "stop": 873.11
+   "qty": 8,
+   "entry": 913.0,
+   "stop": 873.11,
+   "last": 950.35,
+   "entry_date": "2026-12-07",
+   "setup": "Pullback to support",
+   "partial_done": false,
+   "unrealized": 284.0,
+   "r": 0.89
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "ITDC",
@@ -87,8 +93,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-04: BOUGHT UNOMINDA 3 @ ₹1,439.10, stop ₹1,346.23",
-  "2026-12-04: SOLD ITDC 10 @ ₹665.00 (breakeven/trail stop) → −₹43 (-0.13R)"
+  "2026-12-07: BOUGHT TINNARUBR 8 @ ₹913.00, stop ₹873.11"
  ],
  "events_log": [
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -96,7 +101,8 @@
   "2026-11-16: BOUGHT ITDC 10 @ ₹665.00, stop ₹631.08",
   "2026-11-17: SOLD IIFLCAPS 24 @ ₹345.51 (stop) → −₹277 (-1.22R)",
   "2026-12-04: BOUGHT UNOMINDA 3 @ ₹1,439.10, stop ₹1,346.23",
-  "2026-12-04: SOLD ITDC 10 @ ₹665.00 (breakeven/trail stop) → −₹43 (-0.13R)"
+  "2026-12-04: SOLD ITDC 10 @ ₹665.00 (breakeven/trail stop) → −₹43 (-0.13R)",
+  "2026-12-07: BOUGHT TINNARUBR 8 @ ₹913.00, stop ₹873.11"
  ],
  "equity_curve": {
   "2026-11-13": 35000.0,
@@ -114,14 +120,15 @@
   "2026-12-01": 34969.61,
   "2026-12-02": 35010.91,
   "2026-12-03": 35000.51,
-  "2026-12-04": 34890.18
+  "2026-12-04": 34890.18,
+  "2026-12-07": 35285.07
  },
  "sim": {
-  "cash": 27295.78,
-  "peak": 35010.91,
+  "cash": 19977.17,
+  "peak": 35285.07,
   "halt_until": -1,
-  "n": 14,
-  "equity": 34890.18,
+  "n": 15,
+  "equity": 35285.07,
   "positions": {
    "GESHIP": {
     "sym": "GESHIP",
@@ -139,8 +146,8 @@
     "trail_on": true,
     "be_next": true,
     "exit_next": null,
-    "mfe": 1.3578649413667632,
-    "last_close": 1683.7,
+    "mfe": 1.6085725839061893,
+    "last_close": 1722.7,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -163,24 +170,37 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.030149671583936527,
-    "last_close": 1409.0,
+    "last_close": 1419.9,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 8.634599999999999
+   },
+   "TINNARUBR": {
+    "sym": "TINNARUBR",
+    "qty": 8,
+    "entry": 913.0,
+    "stop": 873.11,
+    "R": 39.889999999999986,
+    "risk_amt": 319.1199999999999,
+    "entry_n": 15,
+    "entry_date": "2026-12-07",
+    "setup": "Pullback to support",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": true,
+    "be_next": true,
+    "exit_next": null,
+    "mfe": 1.1531712208573581,
+    "last_close": 950.35,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 14.608
    }
   },
-  "pending": [
-   {
-    "symbol": "TINNARUBR",
-    "stop": 873.11,
-    "setup": "Pullback to support",
-    "limit": 922.231,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "IIFLCAPS",
