@@ -275,6 +275,11 @@ def test_report_has_research_section():
     d = rep["research"]
     assert d["id"] == "d_order_block" and set(d["variants"]) == {"orderblock"}
     assert "cagr_pct" in d["variants"]["orderblock"]["out_of_sample"]["nifty"] and "zone_hold" in d
+    lib = rep.pop("_library")
+    assert lib and lib["n_strategies"] >= 25 and lib["selector"]["current"]["latest"]
+    assert {r["market"] for r in lib["strategies"]} >= {"Indian stocks – swing", "Indian stocks – rules",
+                                                         "Indian stocks – monthly", "Global assets (INR)", "Crypto", "Mutual funds"}
+    json.dumps(lib, default=str)
     s = json.dumps(rep, default=str)
     assert "NaN" not in s
 
@@ -387,6 +392,59 @@ def test_orderblock_paper_ledger_queues_and_fills(tmp=None):
         assert led["queued"] and led["queued"][0]["symbol"] == "AAA" and led["strategy"] == "orderblock"
         led = ledger.update(path, hist[hist["date"] <= idx[15]], feat, [], CFG, "orderblock")
         assert [p["symbol"] for p in led["open_positions"]] == ["AAA"] and led["open_positions"][0]["entry"] == 101.5
+
+
+# ---------------------------------------------------------------- strategy library + selector
+def test_selector_uses_only_past_data_and_prefers_steady_winner():
+    import library
+    idx = pd.date_range("2015-01-31", periods=80, freq="ME")
+    rng = np.random.default_rng(1)
+    good = 100 * np.cumprod(1 + 0.015 + rng.normal(0, 0.01, 80))
+    bad = 100 * np.cumprod(1 - 0.005 + rng.normal(0, 0.03, 80))
+    M = pd.DataFrame({"good": good, "bad": bad, "late": np.r_[[np.nan] * 40, 100 * np.cumprod(1 + rng.normal(0.01, 0.02, 40))]}, index=idx)
+    eq, log = library.walk_forward(M, set())
+    assert log[30]["chosen"][0] == "good" and "late" not in log[30]["chosen"]
+    M2 = M.copy()
+    M2.iloc[50:] = M2.iloc[50:] * 3            # change the future: choices up to month 49 must not move
+    _, log2 = library.walk_forward(M2, set())
+    assert [x["chosen"] for x in log[:50]] == [x["chosen"] for x in log2[:50]]
+    assert log[-1]["latest"] and len(eq) == len(M) - 1
+
+
+def test_selector_caps_crypto_and_holds_cash_when_nothing_beats_it():
+    import library
+    idx = pd.date_range("2015-01-31", periods=40, freq="ME")
+    up = lambda g: 100 * (1 + g) ** np.arange(40)
+    M = pd.DataFrame({"c1": up(0.05), "c2": up(0.04), "s1": up(0.01) * (1 + 0.001 * np.sin(np.arange(40)))}, index=idx)
+    _, log = library.walk_forward(M, {"c1", "c2"})
+    assert sum(c in ("c1", "c2") for c in log[-1]["chosen"]) <= 1
+    flat = pd.DataFrame({"x": 100 * (1 + 0.001 * np.sin(np.arange(40)))}, index=idx)
+    eq, log = library.walk_forward(flat, set())
+    assert log[-1]["chosen"] == [] and eq.iloc[-1] > 100       # all cash, earning the cash rate
+
+
+def test_signal_portfolio_accounting():
+    import library
+    P, _ = _panel([(100, 101, 99, 100)] * 5 + [(110, 111, 109, 110)] * 3)
+    T = len(P["C"])
+    entry = np.zeros((T, 1), bool); entry[2, 0] = True
+    exit_ = np.zeros((T, 1), bool); exit_[5, 0] = True
+    cfg = dict(ZERO, bt_capital=10000)
+    e = library.run_signal_portfolio(P, cfg, entry, exit_, np.zeros((T, 1)), np.ones((T, 1), bool), 0, k=1)
+    # bought 100 shares at day-3 open (100), sold at day-6 open (110): +1,000, no costs
+    assert abs(e.iloc[-1] - 11000) < 1e-6, e.tolist()
+
+
+def test_allocation_rules_on_demo_assets():
+    import library
+    from global_assets import demo_assets
+    A = demo_assets(years=6)
+    for sid, (_, _, _, fn) in library.allocation_rules().items():
+        e = library.run_allocation(A, fn)
+        assert e.notna().all() and (e > 0).all(), sid
+    M = library._monthly(A)
+    w = library.allocation_rules()["all_weather"][3](M, len(M) - 1)
+    assert abs(sum(w.values()) - 1) < 1e-9 and w["USBOND"] > w["NIFTY"]     # calmer asset gets more weight
 
 
 if __name__ == "__main__":  # noqa

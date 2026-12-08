@@ -172,7 +172,7 @@
     </div>
   </header>
   <nav class="tabs mode"><button id="mode-stocks" class="on">📈 Stocks</button><button id="mode-mf">🏦 Mutual funds</button></nav>
-  <nav class="tabs" id="stock-tabs"><button id="tab-live" class="on">⚡ Live</button><button id="tab-today">Today's picks</button><button id="tab-zones">🧱 Zones</button><button id="tab-paper">Paper record</button><button id="tab-lab">Strategy lab</button></nav>
+  <nav class="tabs" id="stock-tabs"><button id="tab-live" class="on">⚡ Live</button><button id="tab-today">Today's picks</button><button id="tab-zones">🧱 Zones</button><button id="tab-paper">Paper record</button><button id="tab-library">🧠 Library</button><button id="tab-lab">Strategy lab</button></nav>
   <div class="sub" id="asof">Loading…</div>
   <div id="app"></div>
   <footer>
@@ -219,7 +219,7 @@ async function getData(){
 
 async function load(){
   $("#asof").textContent = "Loading…";
-  for(const t of ["live","today","zones","paper","lab"]) $("#tab-"+t).classList.toggle("on", TAB===t);
+  for(const t of ["live","today","zones","paper","library","lab"]) $("#tab-"+t).classList.toggle("on", TAB===t);
   clearInterval(LIVE_TIMER); LIVE_TIMER = null;
   if(TAB === "live") return loadLive();
   $("#mode-stocks").classList.toggle("on", TAB!=="mf"); $("#mode-mf").classList.toggle("on", TAB==="mf");
@@ -228,6 +228,7 @@ async function load(){
   if(TAB === "lab") return loadLab();
   if(TAB === "paper") return loadPaper();
   if(TAB === "zones") return loadZones();
+  if(TAB === "library") return loadLibrary();
   try{
     const d = await getData();
     if(d.setup) return renderSetup();
@@ -859,6 +860,55 @@ function renderChart(){
   q.onchange = () => { const v = q.value.trim().toUpperCase(); if(C.stocks[v]){ if(!CHART_LIST.includes(v)) CHART_LIST.push(v); CHART_SYM = v; renderChart(); } };
 }
 
+// ---------------- Strategy library + walk-forward selector (research / paper only) ----------------
+let LIBF = "All";
+const ASSET_BUY = {NIFTY:"Nifty 50 index fund", SP500:"S&P 500 fund-of-fund", NASDAQ100:"Nasdaq 100 fund-of-fund", GOLD:"Gold ETF / FoF", USBOND:"US Treasury ETF (LRS)", BTC:"Bitcoin", ETH:"Ether", CASH:"Liquid fund"};
+async function loadLibrary(){
+  try{ renderLibrary(await getJSON("library.json")); }
+  catch(e){ $("#asof").textContent = "Strategy library";
+    $("#app").innerHTML = `<div class="card empty">The strategy library appears after the next <b>Strategy backtest</b> run.</div>`; }
+}
+function renderLibrary(d){
+  const S = d.selector || {}, N = d.nifty || {}, so = S.out_of_sample || {}, no = N.out_of_sample || {}, B = d.best_in_hindsight || {};
+  $("#asof").textContent = `${d.n_strategies} strategies · walk-forward selector · run ${new Date(d.generated_at).toLocaleDateString("en-IN")}`;
+  let h = d.demo ? `<div class="banner warn">Demo data – made-up prices. Real results appear after the next Strategy backtest run.</div>` : "";
+  h += `<div class="banner ${S.beats_nifty_oos ? "ok" : "bad"}">Selector on unseen years (from ${esc(d.oos_start)}): ${pct(so.cagr_pct)} a year, worst fall ${pct(so.max_drawdown_pct,false)} · Nifty ${pct(no.cagr_pct)}, worst fall ${pct(no.max_drawdown_pct,false)}<br>
+    <span style="font-weight:400">${S.beats_nifty_oos ? "It beat Nifty on years it never saw – still paper-test it before any real money." : "It did not beat simply holding Nifty – picking last year's winner isn't an edge here."} Best strategy in hindsight: ${esc(B.label || "–")} (Sharpe ${num(B.sharpe)}); chance its edge is real after trying ${d.n_strategies} strategies: <b>${B.deflated_sharpe_prob != null ? Math.round(B.deflated_sharpe_prob*100) + "%" : "–"}</b>.</span></div>`;
+  const cur = S.current || {}, byId = Object.fromEntries((d.strategies||[]).map(r => [r.id, r]));
+  h += `<div class="layout"><div>`;
+  h += `<h2>What the selector holds now</h2><div class="card">` + ((cur.chosen||[]).length ? (cur.chosen.map(id => { const r = byId[id] || {}, w = (d.current_allocations||{})[id];
+      return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(r.label || id)}</b><span class="tag p">⅓ of capital</span></div>
+        <div class="sub" style="margin:4px 0 0">${esc(r.market || "")} · trailing Sharpe ${num((cur.scores||{})[id])} · ${esc(r.source || "")}</div>
+        ${w ? `<div class="chips">${Object.entries(w).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>` : ""}</div>`; }).join("") +
+      ((cur.chosen.length < (S.settings||{}).top) ? `<div class="sub" style="margin:8px 0 0">${(S.settings.top - cur.chosen.length)} slot(s) in a liquid fund – nothing else beat cash.</div>` : ""))
+    : `<div class="empty" style="padding:8px">All in a liquid fund – no strategy beat cash over the last ${(S.settings||{}).lookback || 36} months.</div>`) +
+    `<p class="sub" style="margin:8px 0 0">Chosen at the ${cur.month ? fmtDate(cur.month) : "latest"} month end from the last ${(S.settings||{}).lookback} months only. Paper and research only – no orders are placed.</p></div>`;
+  const cap = 35000, sc = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, v * cap / 100]));
+  const firstSel = Object.keys(S.equity || {})[0];
+  const nEq = Object.fromEntries(Object.entries(N.equity || {}).filter(([k]) => !firstSel || k >= firstSel));
+  const n0 = Object.values(nEq)[0] || 100;
+  h += `<h2>Selector vs Nifty</h2><div class="card">${equityChart([
+      {label:"Nifty 50", data: sc(Object.fromEntries(Object.entries(nEq).map(([k, v]) => [k, v / n0 * 100]))), color:"#A7AE9F", w:1.5},
+      {label:"Walk-forward selector", data: sc(S.equity), color:"#E8B000", w:2.5}], d.oos_start)}</div>`;
+  const rows2 = [["Selector", S], ["All strategies, equal weight", d.equal_weight_all || {}], ["Nifty 50", N]];
+  h += `<h2>Selector, unseen vs design years</h2><div class="card scroll"><table class="mt"><tr><th></th><th>CAGR unseen</th><th>Worst fall</th><th>Sharpe</th><th>CAGR design</th></tr>` +
+    rows2.map(([lab, x]) => `<tr><td>${lab}</td><td>${pct((x.out_of_sample||{}).cagr_pct)}</td><td>${pct((x.out_of_sample||{}).max_drawdown_pct,false)}</td><td>${num((x.out_of_sample||{}).sharpe)}</td><td>${pct((x.in_sample||{}).cagr_pct)}</td></tr>`).join("") +
+    Object.entries(S.sensitivity || {}).map(([k, x]) => `<tr><td class="sub">Check: ${k.replace("lookback_", "").replace("m", "-month")} lookback</td><td>${pct((x.out_of_sample||{}).cagr_pct)}</td><td>${pct((x.out_of_sample||{}).max_drawdown_pct,false)}</td><td>${num((x.out_of_sample||{}).sharpe)}</td><td>–</td></tr>`).join("") +
+    `</table><p class="sub" style="margin:8px 0 0">The selector's rules (36-month Sharpe, best 3 that beat cash, max 1 crypto, 0.5% switching cost) were fixed before testing. Other lookbacks are shown only to check it isn't fragile – they are not used.</p></div>`;
+  h += `</div><div>`;
+  h += `<h2>Recent choices</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(S.recent||[]).map(x => `<li><b>${fmtDate(x.month)}</b>: ${x.chosen.length ? x.chosen.map(id => esc((byId[id]||{}).label ? byId[id].label.split(" (")[0].split(":")[0] : id)).join(" · ") : "cash"}</li>`).join("")}</ul></div>`;
+  h += `<h2>How it was tested</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(d.notes||[]).map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+  h += `</div></div>`;
+  const mk = ["All", ...new Set((d.strategies||[]).map(r => r.market))];
+  const list = (d.strategies||[]).filter(r => LIBF === "All" || r.market === LIBF);
+  h += `<h2>Leaderboard (unseen years)</h2><div class="seg" style="margin:0 0 8px">${mk.map(m => `<button data-libf="${esc(m)}" class="${LIBF===m?"on":""}">${esc(m.replace("Indian stocks – ", "Stocks: "))}</button>`).join("")}</div>
+    <div class="card scroll"><table class="mt"><tr><th>Strategy</th><th>CAGR</th><th>Sharpe</th><th>Worst fall</th><th>Design Sharpe</th></tr>` +
+    list.map(r => { const o = r.out_of_sample || {}, i = r.in_sample || {};
+      return `<tr><td style="white-space:normal;color:var(--ink)">${(cur.chosen||[]).includes(r.id) ? "★ " : ""}${esc(r.label)}<br><span class="sub">${esc(r.market)} · ${esc(r.source)}</span></td><td>${pct(o.cagr_pct)}</td><td>${num(o.sharpe)}</td><td>${pct(o.max_drawdown_pct,false)}</td><td>${num(i.sharpe)}</td></tr>`; }).join("") +
+    `</table><p class="sub" style="margin:8px 0 0">Sharpe = return above a 6% liquid fund per unit of risk (monthly). ★ = held by the selector now. Sorted by unseen-years Sharpe – a high rank here is hindsight, which is why the selector only ever uses past months.</p></div>`;
+  $("#app").innerHTML = h;
+}
+
 function openExternal(url){ desktop ? desktop.openExternal(url) : window.open(url, "_blank"); }
 document.addEventListener("click", async e => {
   const c = e.target.closest("[data-copy]");
@@ -870,6 +920,8 @@ document.addEventListener("click", async e => {
   if(e.target.id === "sheet" || e.target.closest("[data-close]")) closeChart();
   const st = e.target.closest("[data-step]");
   if(st) stepChart(Number(st.dataset.step));
+  const lf = e.target.closest("[data-libf]");
+  if(lf){ LIBF = lf.dataset.libf; load(); }
   const zv = e.target.closest("[data-zv]");
   if(zv){ ZVIEW = zv.dataset.zv; load(); }
   const a = e.target.closest(".circ a");
@@ -886,6 +938,7 @@ $("#tab-live").onclick = () => { TAB = "live"; load(); };
 $("#tab-lab").onclick = () => { TAB = "lab"; load(); };
 $("#tab-paper").onclick = () => { TAB = "paper"; load(); };
 $("#tab-zones").onclick = () => { TAB = "zones"; load(); };
+$("#tab-library").onclick = () => { TAB = "library"; load(); };
 $("#mode-stocks").onclick = () => { TAB = "live"; load(); };
 $("#mode-mf").onclick = () => { TAB = "mf"; load(); };
 if(desktop){ const b=$("#settings"); b.hidden=false; b.onclick=renderSetup; desktop.onScanUpdated(() => load()); }

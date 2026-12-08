@@ -1,0 +1,459 @@
+"""Strategy library + walk-forward selector (research and paper only – never live picks, never real orders).
+
+Every strategy here is a published, well-known rule with its textbook settings. None was tuned to this data.
+Each one is reduced to a month-end equity curve in rupees, net of costs, so they can be compared and blended:
+
+  Indian stocks – swing      the app's own funnels (baseline, adaptive, breakouts only, order blocks)
+  Indian stocks – rules      Turtle breakout, golden cross, RSI-2, Bollinger reversion, NR7 breakout
+                             (equal-weight slots, buy next open, exit next open when the exit rule fires)
+  Indian stocks – monthly    momentum (vol-adjusted, 12-1, with market filter), low volatility, 52-week high,
+                             1-month reversal: top 15 of the 200 most-traded stocks, rebalanced monthly
+  Global assets (in INR)     buy-and-hold, 60/40, inverse-volatility all-weather, Faber trend (10-month
+                             average), dual momentum, top-2 rotation, an Indian mutual-fund rotation
+  Crypto                     buy-and-hold BTC, BTC trend, BTC/ETH momentum
+
+The selector, at every month end, uses ONLY the months before it: trailing 36-month Sharpe ratio of every
+strategy with at least 24 months of history, keep the best 3 that beat cash over that window (at most one
+crypto strategy), equal weights, empty slots in cash, 0.5% cost on every slot that changes. Its record from
+the first month it can trade is the honest test of "pick the best strategy dynamically". The settings
+(36 / 24 / 3 / 0.5%) are fixed in advance; other lookbacks are shown only as a sensitivity check.
+"""
+from __future__ import annotations
+
+import math
+import time
+from statistics import NormalDist
+
+import numpy as np
+import pandas as pd
+
+SEL = {"lookback": 36, "min_hist": 24, "top": 3, "switch_cost": 0.005, "max_crypto": 1}
+SIGNAL_SLOTS = 5          # equal-weight positions for the rule-based stock strategies (₹7,000 each on ₹35,000)
+
+
+# ============================================================== Indian stocks: rule-based signal engine
+def run_signal_portfolio(P: dict, cfg: dict, entry: np.ndarray, exit_: np.ndarray, rank: np.ndarray,
+                         liquid: np.ndarray, start_i: int, k: int = SIGNAL_SLOTS, max_hold: int | None = None) -> pd.Series:
+    """Long-only, equal-weight slots. Signals on day-i close → trades at day i+1 open. Same costs as the
+    swing backtest. Returns daily equity."""
+    O, C = P["O"].values, P["C"].values
+    T, N = C.shape
+    cs = cfg["cost_per_side"] + cfg["slippage_per_side"]
+    cash = float(cfg["bt_capital"])
+    pos: dict[int, list] = {}            # j → [qty, entry_i, last_px, missing]
+    buy, sell = [], set()
+    eq = []
+    for i in range(start_i, T):
+        o, c = O[i], C[i]
+        for j in list(sell):
+            if j in pos:
+                q, _, last, _ = pos.pop(j)
+                px = o[j] if o[j] > 0 else last
+                cash += q * px * (1 - cs) - cfg["dp_charge"]
+        equity_prev = cash + sum(p[0] * p[2] for p in pos.values())
+        for j in buy:
+            if len(pos) >= k or j in pos or not (o[j] > 0):
+                continue
+            qty = math.floor(min(equity_prev / k, cash) / (o[j] * (1 + cs)))
+            if qty < 1:
+                continue
+            cash -= qty * o[j] * (1 + cs)
+            pos[j] = [qty, i, o[j], 0]
+        buy, sell = [], set()
+        for j, p in pos.items():
+            if c[j] > 0:
+                p[2], p[3] = c[j], 0
+            else:
+                p[3] += 1
+        eq.append(cash + sum(p[0] * p[2] for p in pos.values()))
+        if i + 1 >= T:
+            break
+        for j, p in pos.items():
+            if p[3] > 5 or exit_[i, j] or (max_hold and i - p[1] >= max_hold):
+                sell.add(j)
+        free = k - len(pos) + len(sell)
+        if free > 0:
+            cand = np.flatnonzero(entry[i] & liquid[i])
+            cand = [j for j in cand if j not in pos]
+            if cand:
+                order = np.argsort(-np.nan_to_num(rank[i, cand], nan=-1e18))
+                buy = [cand[x] for x in order[:free]]
+    return pd.Series(eq, index=P["C"].index[start_i:start_i + len(eq)], dtype=float)
+
+
+def _rsi(C: pd.DataFrame, n: int) -> pd.DataFrame:
+    d = C.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+
+
+def signal_rules(P: dict, f: dict, cfg: dict) -> dict:
+    """Entry / exit / rank arrays for the textbook rule-based strategies."""
+    C, H, L = P["C"], P["H"], P["L"]
+    sma5, sma20 = C.rolling(5).mean(), C.rolling(20).mean()
+    sma50, sma200 = f["sma50"], f["sma200"]
+    mom = f["mom"].values
+    up200 = (C > sma200)
+    rsi2 = _rsi(C, 2)
+    sd20 = C.rolling(20).std()
+    rng = H - L
+    nr7 = rng <= rng.rolling(7).min()
+    a = lambda x: x.fillna(False).values if isinstance(x, pd.DataFrame) else x
+    return {
+        "turtle55": {"label": "Turtle breakout (55-day high in, 20-day low out)", "source": "Richard Dennis' Turtle rules (System 2)",
+                     "entry": a(C > H.shift(1).rolling(55).max()), "exit": a(C < L.shift(1).rolling(20).min()), "rank": mom},
+        "golden_cross": {"label": "Golden cross (50-day above 200-day; out on the death cross)", "source": "Classic moving-average crossover",
+                         "entry": a((sma50 > sma200) & (sma50.shift(1) <= sma200.shift(1))), "exit": a(sma50 < sma200), "rank": mom},
+        "rsi2": {"label": "RSI-2 pullback (RSI(2) < 10 above the 200-day; out above the 5-day)", "source": "Larry Connors, Short Term Trading Strategies That Work",
+                 "entry": a(up200 & (rsi2 < 10)), "exit": a(C > sma5), "rank": -rsi2.values, "max_hold": 10},
+        "bollinger_rev": {"label": "Bollinger reversion (close below the lower band, above the 200-day; out at the 20-day)", "source": "John Bollinger's band rules",
+                          "entry": a(up200 & (C < sma20 - 2 * sd20)), "exit": a(C > sma20), "rank": (-(C / (sma20 - 2 * sd20))).values, "max_hold": 20},
+        "nr7_breakout": {"label": "NR7 breakout (narrowest range in 7 days, then a close above its high, above the 50-day)", "source": "Toby Crabel, Day Trading with Short Term Price Patterns",
+                         "entry": a(nr7.shift(1) & (C > H.shift(1)) & (C > sma50)), "exit": a(C < sma20), "rank": mom, "max_hold": 20},
+    }
+
+
+# ============================================================== Indian stocks: monthly rankings
+def _base(f, P, i, cfg, universe=200, need=252):
+    s = pd.DataFrame({"close": P["C"].iloc[i], "turn": f["avgturn20"].iloc[i], "days": f["days"].iloc[i]})
+    s = s[(s["close"] >= cfg["min_price"]) & (s["days"] >= need) & s["turn"].notna()]
+    return s.nlargest(universe, "turn")
+
+
+def rank_mom12_1(f, P, i, cfg, universe=200):
+    s = _base(f, P, i, cfg, universe)
+    C = P["C"]
+    s["score"] = (C.iloc[i - 21] / C.iloc[i - 252] - 1).reindex(s.index) if i >= 252 else np.nan
+    return s.dropna(subset=["score"]).sort_values("score", ascending=False)
+
+
+def rank_lowvol(f, P, i, cfg, universe=200):
+    s = _base(f, P, i, cfg, universe)
+    r = P["C"].iloc[max(0, i - 252): i + 1].pct_change(fill_method=None)
+    s["score"] = -r.std().reindex(s.index)
+    return s.dropna(subset=["score"]).sort_values("score", ascending=False)
+
+
+def rank_high52(f, P, i, cfg, universe=200):
+    s = _base(f, P, i, cfg, universe)
+    s["score"] = (P["C"].iloc[i] / P["H"].iloc[max(0, i - 251): i + 1].max()).reindex(s.index)
+    return s.dropna(subset=["score"]).sort_values("score", ascending=False)
+
+
+def rank_reversal(f, P, i, cfg, universe=200):
+    s = _base(f, P, i, cfg, universe)
+    s["score"] = -(P["C"].iloc[i] / P["C"].iloc[i - 21] - 1).reindex(s.index)
+    return s.dropna(subset=["score"]).sort_values("score", ascending=False)
+
+
+# ============================================================== global assets (monthly allocation)
+def _monthly(A: pd.DataFrame) -> pd.DataFrame:
+    return A.resample("ME").last()
+
+
+def run_allocation(A: pd.DataFrame, weight_fn, cost: float = 0.002, start=None) -> pd.Series:
+    """Month-end rebalanced allocation. weight_fn(M, t) sees month-end prices up to month t only and
+    returns {asset: weight}; the weights earn month t+1's returns. Cost on turnover. Month-end equity."""
+    M = _monthly(A)
+    R = M.pct_change()
+    eq, val, w_prev = [], 100.0, {}
+    idx = M.index
+    for t in range(len(idx) - 1):
+        w = weight_fn(M.iloc[: t + 1], t) or {"CASH": 1.0}
+        turnover = sum(abs(w.get(a, 0) - w_prev.get(a, 0)) for a in set(w) | set(w_prev))
+        r = sum(wt * (R.iloc[t + 1].get(a, 0) if pd.notna(R.iloc[t + 1].get(a, np.nan)) else 0) for a, wt in w.items())
+        val *= (1 + r) * (1 - cost * turnover)
+        eq.append((idx[t + 1], val))
+        w_prev = w
+    s = pd.Series(dict(eq), dtype=float)
+    return s[s.index >= pd.Timestamp(start)] if start is not None else s
+
+
+def _ok(M, a, months):
+    return a in M and M[a].iloc[-months - 1:].notna().all() if len(M) > months else False
+
+
+def _ret(M, a, months):
+    return M[a].iloc[-1] / M[a].iloc[-1 - months] - 1
+
+
+def allocation_rules() -> dict:
+    eqs = ["NIFTY", "SP500", "GOLD", "USBOND"]
+
+    def bh(a):
+        return lambda M, t: {a: 1.0} if _ok(M, a, 1) else None
+
+    def sixty_forty(M, t):
+        return {"NIFTY": 0.6, "CASH": 0.4} if _ok(M, "NIFTY", 1) else None
+
+    def all_weather(M, t):
+        avail = [a for a in eqs if _ok(M, a, 12)]
+        if len(avail) < 2:
+            return None
+        vol = {a: M[a].iloc[-13:].pct_change().std() for a in avail}
+        inv = {a: 1 / v for a, v in vol.items() if v > 0}
+        tot = sum(inv.values())
+        return {a: v / tot for a, v in inv.items()}
+
+    def faber(M, t):
+        avail = [a for a in eqs if _ok(M, a, 10)]
+        if not avail:
+            return None
+        w = {}
+        for a in avail:
+            tgt = a if M[a].iloc[-1] > M[a].iloc[-10:].mean() else "CASH"
+            w[tgt] = w.get(tgt, 0) + 1 / len(avail)
+        return w
+
+    def dual(M, t):
+        if not (_ok(M, "NIFTY", 12) and _ok(M, "SP500", 12)):
+            return None
+        win = max(("NIFTY", "SP500"), key=lambda a: _ret(M, a, 12))
+        if _ret(M, win, 12) > _ret(M, "CASH", 12):
+            return {win: 1.0}
+        return {"USBOND": 1.0} if _ok(M, "USBOND", 1) else {"CASH": 1.0}
+
+    def top2(M, t):
+        pool = [a for a in ["NIFTY", "SP500", "NASDAQ100", "GOLD", "USBOND"] if _ok(M, a, 12)]
+        if len(pool) < 3:
+            return None
+        sc = {a: np.mean([_ret(M, a, m) for m in (3, 6, 12)]) for a in pool}
+        cash = np.mean([_ret(M, "CASH", m) for m in (3, 6, 12)])
+        best = [a for a in sorted(sc, key=sc.get, reverse=True)[:2] if sc[a] > cash]
+        w = {a: 0.5 for a in best}
+        if len(best) < 2:
+            w["CASH"] = 1 - 0.5 * len(best)
+        return w
+
+    def mf_rotation(M, t):
+        pool = [a for a in ["NIFTY", "SP500", "GOLD"] if _ok(M, a, 6)]
+        if not pool:
+            return None
+        best = max(pool, key=lambda a: _ret(M, a, 6))
+        return {best: 1.0} if _ret(M, best, 6) > _ret(M, "CASH", 6) else {"CASH": 1.0}
+
+    def btc_trend(M, t):
+        if not _ok(M, "BTC", 10):
+            return None
+        return {"BTC": 1.0} if M["BTC"].iloc[-1] > M["BTC"].iloc[-10:].mean() else {"CASH": 1.0}
+
+    def crypto_mom(M, t):
+        pool = [a for a in ("BTC", "ETH") if _ok(M, a, 3)]
+        if not pool:
+            return None
+        best = max(pool, key=lambda a: _ret(M, a, 3))
+        return {best: 1.0} if _ret(M, best, 3) > 0 else {"CASH": 1.0}
+
+    G = "Global assets (INR)"
+    return {
+        "bh_nifty": ("Buy & hold Nifty 50", "Benchmark", G, bh("NIFTY")),
+        "bh_sp500": ("Buy & hold S&P 500 (in rupees)", "Benchmark", G, bh("SP500")),
+        "bh_nasdaq": ("Buy & hold Nasdaq 100 (in rupees)", "Benchmark", G, bh("NASDAQ100")),
+        "bh_gold": ("Buy & hold gold (in rupees)", "Benchmark", G, bh("GOLD")),
+        "sixty_forty": ("60% Nifty / 40% debt, rebalanced monthly", "Classic balanced portfolio", G, sixty_forty),
+        "all_weather": ("All-weather: Nifty, S&P 500, gold, US bonds weighted by inverse volatility", "Risk parity (Bridgewater-style, simplified)", G, all_weather),
+        "faber_trend": ("Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average", "Mebane Faber, A Quantitative Approach to Tactical Asset Allocation", G, faber),
+        "dual_momentum": ("Dual momentum: stronger of Nifty / S&P 500 if it beats cash over 12 months, else US bonds", "Gary Antonacci, Dual Momentum Investing", G, dual),
+        "top2_rotation": ("Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return", "Relative-strength asset rotation", G, top2),
+        "mf_rotation": ("Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund", "Relative-strength rotation with funds you can buy in India", "Mutual funds", mf_rotation),
+        "bh_btc": ("Buy & hold Bitcoin (in rupees)", "Benchmark", "Crypto", bh("BTC")),
+        "btc_trend": ("Bitcoin only while above its 10-month average, else cash", "Trend following", "Crypto", btc_trend),
+        "crypto_mom": ("Stronger of BTC / ETH by 3-month return if positive, else cash", "Momentum", "Crypto", crypto_mom),
+    }
+
+
+# ============================================================== stats + selector
+def month_end(e: pd.Series) -> pd.Series:
+    return e.resample("ME").last().dropna()
+
+
+def stats(m: pd.Series, cash_m: float = (1.06 ** (1 / 12) - 1)) -> dict:
+    """Stats from a month-end equity curve."""
+    m = m.dropna()
+    if len(m) < 3:
+        return {}
+    r = m.pct_change().dropna()
+    yrs = len(r) / 12
+    cagr = (m.iloc[-1] / m.iloc[0]) ** (1 / yrs) - 1 if m.iloc[-1] > 0 else -1
+    sd = r.std()
+    dd = (m / m.cummax() - 1).min()
+    return {"cagr_pct": round(cagr * 100, 1), "vol_pct": round(sd * math.sqrt(12) * 100, 1),
+            "sharpe": round((r.mean() - cash_m) / sd * math.sqrt(12), 2) if sd > 0 else None,
+            "max_drawdown_pct": round(dd * 100, 1), "months": int(len(r)),
+            "start": m.index[0].date().isoformat(), "end": m.index[-1].date().isoformat()}
+
+
+def walk_forward(M: pd.DataFrame, crypto: set, lookback: int = SEL["lookback"], min_hist: int = SEL["min_hist"],
+                 top: int = SEL["top"], switch_cost: float = SEL["switch_cost"], max_crypto: int = SEL["max_crypto"],
+                 cash_m: float = (1.06 ** (1 / 12) - 1)):
+    """M: month-end equity per strategy (NaN before it exists). At each month end t, choose with data up to
+    t only; earn month t+1. Returns (equity series, list of {month, chosen})."""
+    R = M.pct_change(fill_method=None)
+    val, eq, log, prev = 100.0, [], [], []
+    for t in range(len(M.index)):
+        hist = R.iloc[max(0, t - lookback + 1): t + 1]
+        ok = [c for c in M.columns if hist[c].notna().sum() >= min(min_hist, lookback)]
+        sc = {}
+        for c in ok:
+            x = hist[c].dropna()
+            if x.std() > 0 and x.mean() > cash_m:
+                sc[c] = (x.mean() - cash_m) / x.std()
+        chosen, ncr = [], 0
+        for c in sorted(sc, key=sc.get, reverse=True):
+            if c in crypto:
+                if ncr >= max_crypto:
+                    continue
+                ncr += 1
+            chosen.append(c)
+            if len(chosen) >= top:
+                break
+        if t + 1 >= len(M.index):        # latest month end: today's choice, nothing earned yet
+            log.append({"month": M.index[t].date().isoformat(), "chosen": chosen, "latest": True,
+                        "scores": {c: round(float(sc[c] * math.sqrt(12)), 2) for c in chosen}})
+            break
+        nxt = R.iloc[t + 1]
+        rets = [nxt[c] if pd.notna(nxt[c]) else 0.0 for c in chosen] + [cash_m] * (top - len(chosen))
+        changed = len(set(chosen) ^ set(prev)) / 2 if prev or chosen else 0
+        val *= (1 + float(np.mean(rets))) * (1 - switch_cost * changed / top)
+        eq.append((M.index[t + 1], val))
+        log.append({"month": M.index[t].date().isoformat(), "chosen": chosen,
+                    "scores": {c: round(float(sc[c] * math.sqrt(12)), 2) for c in chosen}})
+        prev = chosen
+    return pd.Series(dict(eq), dtype=float), log
+
+
+def deflated_sharpe(r: pd.Series, n_trials: int, sr_var: float) -> float | None:
+    """Bailey & López de Prado: probability that the best of n_trials strategies has a true Sharpe > 0,
+    given the spread of Sharpe ratios across trials (all per-period, monthly)."""
+    r = r.dropna()
+    T = len(r)
+    if T < 12 or n_trials < 2 or r.std() == 0:
+        return None
+    sr = r.mean() / r.std()
+    g = 0.5772156649
+    nd = NormalDist()
+    sr0 = math.sqrt(max(sr_var, 1e-12)) * ((1 - g) * nd.inv_cdf(1 - 1 / n_trials) + g * nd.inv_cdf(1 - 1 / (n_trials * math.e)))
+    skew, kurt = float(r.skew()), float(r.kurt()) + 3
+    den = math.sqrt(max(1e-12, 1 - skew * sr + (kurt - 1) / 4 * sr ** 2))
+    return round(nd.cdf((sr - sr0) * math.sqrt(T - 1) / den), 3)
+
+
+# ============================================================== run everything
+def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | None, split) -> dict:
+    from backtest import run_backtest, run_momentum_portfolio
+    from strategy import momentum_ranking
+    t0 = time.time()
+    curves, meta = {}, {}
+    warm = cfg["bt_warmup"]
+
+    def add(sid, label, source, market, e):
+        if e is None or len(e) < 3:
+            return
+        curves[sid] = month_end(e)
+        meta[sid] = {"label": label, "source": source, "market": market}
+
+    # --- the app's own swing funnels
+    try:
+        from orderblock import compute
+        ob = compute(P, f, cfg)
+        fob = {**f, **{k: v for k, v in ob.items() if k != "zones"}}
+    except Exception as e:  # pragma: no cover
+        print("library: order blocks unavailable:", e)
+        fob = None
+    for sid, label, strat, extra, ff in [
+            ("swing_baseline", "Live funnel: trend + volume breakout/pullback (baseline)", "baseline", {}, f),
+            ("swing_adaptive", "Regime-adaptive momentum funnel", "adaptive", {}, f),
+            ("swing_breakout", "Adaptive funnel, breakouts only", "adaptive", {"breakout_only": True}, f),
+            ("swing_orderblock", "Order-block first retest (daily)", "orderblock", {}, fob)]:
+        if ff is None:
+            continue
+        add(sid, label, "This app", "Indian stocks – swing", run_backtest(P, ff, dict(cfg, **extra), strat).equity)
+    print(f"library: swing funnels ({time.time() - t0:.0f}s)")
+
+    # --- textbook rule strategies
+    liquid = ((f["avgturn20"] >= cfg["min_turnover_cr"]) & (P["C"] >= cfg["min_price"]) & (f["days"] >= 200)).values
+    for sid, r in signal_rules(P, f, cfg).items():
+        e = run_signal_portfolio(P, cfg, r["entry"], r["exit"], r["rank"], liquid, warm, max_hold=r.get("max_hold"))
+        add(sid, r["label"], r["source"], "Indian stocks – rules", e)
+    print(f"library: rule strategies ({time.time() - t0:.0f}s)")
+
+    # --- monthly portfolios
+    for sid, label, source, kw in [
+            ("m_mom_voladj", "Top-15 volatility-adjusted momentum, monthly", "NSE Nifty200 Momentum 30 method", {"rank_fn": momentum_ranking}),
+            ("m_mom_filter", "Top-15 momentum, cash when Nifty < 200-day average", "Momentum + Faber market filter", {"rank_fn": momentum_ranking, "market_filter": True, "cash_yield": 0.06}),
+            ("m_mom12_1", "Top-15 by 12-month return skipping the last month", "Jegadeesh & Titman (1993)", {"rank_fn": rank_mom12_1}),
+            ("m_lowvol", "15 least-volatile of the 200 most-traded stocks", "Low-volatility anomaly (Haugen; Nifty Low Vol 30)", {"rank_fn": rank_lowvol}),
+            ("m_high52", "Top-15 closest to their 52-week high", "George & Hwang (2004)", {"rank_fn": rank_high52}),
+            ("m_reversal", "15 biggest 1-month losers (short-term reversal)", "Jegadeesh (1990), Lehmann (1990)", {"rank_fn": rank_reversal})]:
+        add(sid, label, source, "Indian stocks – monthly", run_momentum_portfolio(P, f, cfg, n_hold=15, universe=200, **kw).equity)
+    print(f"library: monthly portfolios ({time.time() - t0:.0f}s)")
+
+    # --- global assets, mutual funds, crypto
+    crypto = set()
+    current = {}
+    if assets is not None and len(assets):
+        for sid, (label, source, market, fn) in allocation_rules().items():
+            e = run_allocation(assets, fn)
+            if e.notna().sum() >= 3:
+                curves[sid] = e
+                meta[sid] = {"label": label, "source": source, "market": market}
+                if market == "Crypto":
+                    crypto.add(sid)
+                Mm = _monthly(assets)
+                w = fn(Mm, len(Mm) - 1) or {"CASH": 1.0}
+                current[sid] = {a: round(float(x), 3) for a, x in w.items()}
+    print(f"library: asset strategies ({time.time() - t0:.0f}s)")
+
+    # align: common month grid, each curve rebased to 100 at its first value
+    M = pd.DataFrame(curves).sort_index()
+    M = M.apply(lambda s: s / s.dropna().iloc[0] * 100 if s.notna().any() else s)
+    nm = month_end(nifty)
+    nifty_m = nm.reindex(M.index, method="ffill")
+    sp = pd.Timestamp(split)
+
+    rows = []
+    for sid in M.columns:
+        s = M[sid].dropna()
+        rows.append({"id": sid, **meta[sid], "all": stats(s), "in_sample": stats(s[s.index < sp]),
+                     "out_of_sample": stats(s[s.index >= sp - pd.offsets.MonthEnd(1)])})
+    sel, log = walk_forward(M, crypto)
+    first = next((i for i, x in enumerate(log) if x["chosen"]), None)
+    sel = sel.iloc[first:] if first is not None else sel
+    ew = (1 + M.pct_change(fill_method=None).mean(axis=1, skipna=True)).cumprod() * 100
+    sens = {}
+    for lb in (12, 24, 60):
+        s2, _ = walk_forward(M, crypto, lookback=lb, min_hist=min(SEL["min_hist"], lb))
+        sens[f"lookback_{lb}m"] = {"all": stats(s2.iloc[first:] if first is not None else s2),
+                                   "out_of_sample": stats(s2[s2.index >= sp - pd.offsets.MonthEnd(1)])}
+    srs = [r["all"].get("sharpe") for r in rows if r["all"].get("sharpe") is not None]
+    best = max(rows, key=lambda r: r["all"].get("sharpe") or -9)
+    best_r = M[best["id"]].pct_change(fill_method=None).dropna()
+    dsr = deflated_sharpe(best_r - (1.06 ** (1 / 12) - 1), len(srs), float(np.var([x / math.sqrt(12) for x in srs])) if srs else 0.0)
+
+    def cmp(s):
+        s = s.dropna()
+        return {"all": stats(s), "in_sample": stats(s[s.index < sp]), "out_of_sample": stats(s[s.index >= sp - pd.offsets.MonthEnd(1)])}
+    selector = {"settings": SEL, **cmp(sel),
+                "beats_nifty_oos": (cmp(sel)["out_of_sample"].get("cagr_pct") or -99) > (cmp(nifty_m)["out_of_sample"].get("cagr_pct") or 99),
+                "current": log[-1] if log else None, "recent": log[-12:][::-1],
+                "equity": {d.date().isoformat(): round(float(v), 1) for d, v in sel.items()},
+                "sensitivity": sens}
+    out = {"strategies": sorted(rows, key=lambda r: -(r["out_of_sample"].get("sharpe") or -9)),
+           "selector": selector,
+           "equal_weight_all": cmp(ew),
+           "nifty": {**cmp(nifty_m), "equity": {d.date().isoformat(): round(float(v / nifty_m.dropna().iloc[0] * 100), 1)
+                                                for d, v in nifty_m.dropna().items()}},
+           "best_in_hindsight": {"id": best["id"], "label": best["label"], "sharpe": best["all"].get("sharpe"),
+                                 "deflated_sharpe_prob": dsr,
+                                 "note": "Probability that the best full-period Sharpe is real after allowing for how many strategies were tried."},
+           "current_allocations": current,
+           "n_strategies": len(rows), "oos_start": sp.date().isoformat(),
+           "notes": ["Every strategy uses its published textbook settings; none was tuned to this data.",
+                     "Stock strategies trade ₹35,000 with whole shares and the app's costs; asset strategies pay 0.2% per unit of turnover.",
+                     "Global assets are in rupees; indices exclude dividends (understates buy-and-hold by ~1–2% a year). Debt/cash = 6% a year.",
+                     "Crypto: at most one of the selector's three slots. Indian tax on crypto (30% + 1% TDS) is not deducted.",
+                     "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."]}
+    print(f"library: {len(rows)} strategies, selector OOS {selector['out_of_sample']} vs Nifty {out['nifty']['out_of_sample']} "
+          f"({time.time() - t0:.0f}s)")
+    return out

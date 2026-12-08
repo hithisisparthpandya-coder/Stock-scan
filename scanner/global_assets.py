@@ -1,0 +1,84 @@
+"""Global asset prices in rupees (Yahoo Finance daily closes), for the asset-allocation strategies.
+
+Every series is converted to INR with USDINR, because that is what an Indian investor actually earns
+(a US fund bought through an international fund-of-funds or the overseas remittance route moves with the
+rupee too). Indices are price-only (no dividends), which understates buy-and-hold by roughly 1–2% a year;
+ETFs use adjusted closes (dividends included). CASH is a synthetic liquid fund at 6% a year.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+# column → (Yahoo ticker, priced in USD?, what an Indian investor can buy for it)
+ASSETS = {
+    "NIFTY": ("^NSEI", False, "Nifty 50 index fund / NIFTYBEES"),
+    "SP500": ("^GSPC", True, "S&P 500 fund-of-fund (e.g. Motilal Oswal S&P 500 Index Fund) or US ETF via LRS"),
+    "NASDAQ100": ("^NDX", True, "Nasdaq 100 fund-of-fund / MON100 ETF"),
+    "GOLD": ("GC=F", True, "Gold ETF / gold fund-of-fund (GOLDBEES)"),
+    "USBOND": ("IEF", True, "US 7–10y Treasury ETF via LRS (no Indian fund tracks it closely)"),
+    "BTC": ("BTC-USD", True, "Bitcoin on an Indian exchange (30% tax + 1% TDS)"),
+    "ETH": ("ETH-USD", True, "Ether on an Indian exchange (30% tax + 1% TDS)"),
+}
+FX = "USDINR=X"
+CASH_YIELD = 0.06
+CRYPTO = {"BTC", "ETH"}
+
+
+def fetch(start: str = "2005-01-01", cache: Path | None = None) -> pd.DataFrame | None:
+    """Daily INR closes for ASSETS + CASH. Falls back to the cached copy if Yahoo is unreachable."""
+    try:
+        import yfinance as yf
+        tick = [t for t, _, _ in ASSETS.values()] + [FX]
+        raw = yf.download(tick, start=start, auto_adjust=True, progress=False, threads=True)["Close"]
+        raw = raw.dropna(how="all")
+        fx = raw[FX].ffill()
+        out = {}
+        for col, (t, usd, _) in ASSETS.items():
+            if t in raw:
+                s = raw[t].ffill()
+                out[col] = s * fx if usd else s
+        df = pd.DataFrame(out)
+        df = df[df.index.dayofweek < 5].dropna(how="all")
+        if len(df) < 500 or df["NIFTY"].notna().sum() < 500:
+            raise ValueError(f"too little data ({len(df)} rows)")
+        df["CASH"] = cash_series(df.index)
+        if cache is not None:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            df.to_csv(cache)
+        print(f"Global assets: {len(df)} days, {df.index[0].date()} → {df.index[-1].date()}, "
+              + ", ".join(f"{c} from {df[c].first_valid_index().date()}" for c in df.columns if df[c].notna().any()))
+        return df
+    except Exception as e:
+        print(f"Global asset download failed: {type(e).__name__}: {e}")
+        if cache is not None and cache.exists():
+            df = pd.read_csv(cache, index_col=0, parse_dates=True)
+            print(f"Using cached global assets to {df.index[-1].date()}")
+            return df
+        return None
+
+
+def cash_series(idx: pd.DatetimeIndex, yearly: float = CASH_YIELD) -> pd.Series:
+    days = (idx - idx[0]).days.values
+    return pd.Series(100 * (1 + yearly) ** (days / 365.25), index=idx)
+
+
+def demo_assets(years: float = 12.0, seed: int = 5) -> pd.DataFrame:
+    """Synthetic INR asset prices for tests and the demo lab."""
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range(end="2026-11-13", periods=int(252 * years))
+    spec = {"NIFTY": (0.11, 0.18), "SP500": (0.12, 0.17), "NASDAQ100": (0.15, 0.24), "GOLD": (0.09, 0.15),
+            "USBOND": (0.05, 0.07), "BTC": (0.50, 0.75), "ETH": (0.40, 0.95)}
+    out = {}
+    for k, (mu, sig) in spec.items():
+        r = rng.normal(mu / 252 - sig ** 2 / 504, sig / np.sqrt(252), len(idx))
+        s = pd.Series(100 * np.exp(np.cumsum(r)), index=idx)
+        if k in CRYPTO:
+            s.iloc[: len(idx) // 3] = np.nan          # crypto history starts later
+        out[k] = s
+    df = pd.DataFrame(out)
+    df["CASH"] = cash_series(idx)
+    return df

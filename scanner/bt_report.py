@@ -25,6 +25,7 @@ from backtest import (group_stats, metrics, portfolio_metrics, run_backtest,  # 
 from strategy import build_panel, features  # noqa: E402
 
 OUT = ROOT / "docs" / "data" / "backtest.json"
+LIB = ROOT / "docs" / "data" / "library.json"
 LONG = ROOT / "data_cache" / "long"
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -315,6 +316,28 @@ def research_order_block(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> di
     return out
 
 
+def run_library(P: dict, f: dict, cfg: dict, nifty: pd.Series, split, demo: bool) -> dict | None:
+    """Strategy library + walk-forward selector → docs/data/library.json (research and paper only)."""
+    t1 = time.time()
+    try:
+        import library
+        from global_assets import demo_assets, fetch
+        assets = demo_assets() if demo else fetch(cache=LONG / "global.csv")
+        if assets is not None and "NIFTY" in assets and assets["NIFTY"].notna().sum() > 500:
+            nifty_long = assets["NIFTY"].dropna()
+        else:
+            nifty_long = nifty
+        lib = library.build(P, f, cfg, nifty_long, assets, split)
+        lib.update({"generated_at": dt.datetime.now(IST).isoformat(timespec="minutes"), "demo": demo,
+                    "assets_ok": assets is not None})
+        print(f"library built ({time.time() - t1:.0f}s)")
+        return lib
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        return None
+
+
 def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: set | None = None) -> dict:
     t0 = time.time()
     if exclude:
@@ -397,6 +420,11 @@ def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: se
     rep["robustness"] = rob
     rep["verdict"] = verdict(rep, cfg)
     print("Verdict:", rep["verdict"])
+    lib = run_library(P, f, cfg, nifty, split, demo)
+    rep["_library"] = lib
+    if lib:
+        rep["library_summary"] = {"n_strategies": lib["n_strategies"], "selector_oos": lib["selector"]["out_of_sample"],
+                                  "nifty_oos": lib["nifty"]["out_of_sample"], "beats_nifty_oos": lib["selector"]["beats_nifty_oos"]}
     return rep
 
 
@@ -418,7 +446,11 @@ def main():
         from nse import NSE as _N, is_fund
         exclude = {s for s in hist["symbol"].unique() if is_fund(s)} | _N().etf_symbols()
     rep = run(hist, nifty, cfg, args.demo, exclude)
+    lib = rep.pop("_library", None)
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    if lib:
+        LIB.write_text(json.dumps(lib, indent=1, ensure_ascii=False, default=str).replace("NaN", "null"))
+        print(f"Wrote {LIB}")
     OUT.write_text(json.dumps(rep, indent=1, ensure_ascii=False, default=str))
     print(f"Wrote {OUT}")
 

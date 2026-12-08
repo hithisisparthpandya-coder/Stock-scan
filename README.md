@@ -90,6 +90,22 @@ Inspired by order-block.com, rebuilt on free NSE data and checked against 10 yea
 - Rules live in `scanner/orderblock.py`; written down from the site before testing, not tuned. Daily, not 5-minute,
   because intraday history isn't free. Live picks stay on the baseline funnel.
 
+## 🧠 Library tab (strategy library + selector – research and paper only)
+28 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
+- **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).
+- **Indian stocks – rules:** Turtle 55/20 breakout, golden cross, Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
+- **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
+  52-week high, 1-month reversal – top 15 of the 200 most-traded stocks.
+- **Global assets (INR, Yahoo data):** buy-and-hold Nifty / S&P 500 / Nasdaq 100 / gold, 60/40, all-weather
+  (inverse volatility), Faber 10-month trend, Antonacci dual momentum, top-2 rotation.
+- **Mutual funds:** Nifty / S&P 500 FoF / gold FoF rotation, else a liquid fund. **Crypto:** BTC buy-and-hold, BTC trend, BTC/ETH momentum.
+
+The **walk-forward selector** picks, at each month end and using only earlier months, the 3 strategies with the best
+36-month Sharpe that beat a 6% liquid fund (max one crypto; empty slots in cash; 0.5% cost per switch). Its record on
+years it never saw is compared with Nifty, and a deflated Sharpe ratio shows how likely the best strategy's edge is real
+after trying this many. Built by `scanner/library.py` and `global_assets.py` during **Strategy backtest** → `docs/data/library.json`.
+No orders are ever placed; real money stays behind the paper-trading gate.
+
 ## Strategy lab (backtest)
 1. Actions → **Strategy backtest** → Run workflow. The first run downloads NSE bhavcopies from 2015 (1.5–3 h);
    it then refreshes itself on the first Sunday of each month in a few minutes.
@@ -123,6 +139,7 @@ Edit `scanner/config.json`: `capital` (update as your account grows), `risk_pct`
 - `scanner/run.py` — daily entry point (`--demo` runs on synthetic data with no network)
 - `scanner/test_funnel.py` — tests; the workflow runs them before every scan
 - `scanner/orderblock.py` — order-block zones, strength boards and zone-chart data (research d; tests in `test_backtest.py`)
+- `scanner/library.py`, `global_assets.py` — strategy library, walk-forward selector, global asset prices in INR
 - `scanner/mf.py`, `mf_classify.py` — mutual fund screening, model portfolios, SIP/lump-sum ranges
 - `docs/` — the iPhone web app (reads `docs/data/picks.json`), ATM logo and fonts
 - `desktop/` — the Windows app (Electron): tray, notifications, installer script

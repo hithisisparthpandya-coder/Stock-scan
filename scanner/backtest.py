@@ -263,7 +263,7 @@ def run_backtest(P: dict, f: dict, cfg: dict, strategy: str, start=None, end=Non
 
 def run_momentum_portfolio(P: dict, f: dict, cfg: dict, start=None, end=None,
                            n_hold: int = 15, universe: int = 200,
-                           market_filter: bool = False, cash_yield: float = 0.0) -> Result:
+                           market_filter: bool = False, cash_yield: float = 0.0, rank_fn=None) -> Result:
     """Research variant (not live): monthly-rebalanced, equal-weight portfolio of the top `n_hold`
     volatility-adjusted momentum stocks, always invested (no market filter, no stops).
       • Ranked on the last trading day of each month's close; trades at the next day's open.
@@ -273,8 +273,11 @@ def run_momentum_portfolio(P: dict, f: dict, cfg: dict, start=None, end=None,
       • market_filter (research a2): if Nifty closes the month below its 200-day average, sell
         everything at the next open and hold cash for the month; while out of the market, cash earns
         `cash_yield` a year (a liquid-fund stand-in; 0 = idle cash). Checked monthly only.
-      • Same costs as the swing backtest. A stock with no price for 6 days exits at its last close."""
+      • Same costs as the swing backtest. A stock with no price for 6 days exits at its last close.
+      • rank_fn (strategy library): any function(f, P, i, cfg, universe) → frame with 'close', best first;
+        defaults to volatility-adjusted momentum."""
     from strategy import momentum_ranking
+    rank_fn = rank_fn or momentum_ranking
     C, O = P["C"], P["O"]
     dates = C.index
     i0 = max(int(np.searchsorted(dates, pd.Timestamp(start))) if start is not None else 0, cfg["bt_warmup"])
@@ -341,7 +344,7 @@ def run_momentum_portfolio(P: dict, f: dict, cfg: dict, start=None, end=None,
                 target = []                                        # out of the market next month
             else:
                 slot = equity / n_hold
-                r = momentum_ranking(f, P, i, cfg, universe)
+                r = rank_fn(f, P, i, cfg, universe)
                 r = r[r["close"] <= slot * 0.95]
                 target = list(r.index[:n_hold])
     if eq:
