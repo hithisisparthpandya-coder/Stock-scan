@@ -105,9 +105,11 @@ def to_pick(c: dict, cfg: dict, risk: float, names: dict) -> dict:
             "turnover_cr": round(c["turnover_cr"], 1), "score": round(c["score"] * 100, 1)}
 
 
-def orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands, data_dir: Path, now) -> dict:
-    """Writes orderblock.json (daily boards + first retests, test only) and charts.json (zone charts), and
-    adds the board universe (average range + zones) to universe.json for the intraday board."""
+def orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands, data_dir: Path, now,
+                       hist=None, demo: bool = False) -> dict:
+    """Writes orderblock.json (daily boards + first retests, test only) and charts.json (zone charts), adds
+    the board universe (average range + zones) to universe.json for the intraday board, and paper-trades
+    the first retests in ledger_orderblock.json (approved 2026-12-08; never the live picks)."""
     import math
     import orderblock as obm
     ob = obm.compute(P, feat, cfg)
@@ -164,7 +166,17 @@ def orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands
            "rules": obm.__doc__.split("\n\n", 1)[1].strip(), "status": "test only – not used for live picks"}
     (data_dir / "orderblock.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False, default=str))
     print(f"Order blocks: {doc['zones_found']} of {len(uni)} board stocks have a zone; {len(retests)} first retests today")
-    return {"retests": [r["symbol"] for r in retests], "bullish_top": [r["symbol"] for r in boards["bullish"][:5]],
+    paper = None
+    if hist is not None:   # paper test: same rules as the backtest, minus stocks with results due (their event-risk rule)
+        from ledger import summary_line, update as update_ledger
+        tradable = [{"symbol": r["symbol"], "stop": r["stop"], "entry": r["entry"], "setup": "Order block retest"}
+                    for r in retests if not r["event"] and r["qty"] >= 1]
+        oled = update_ledger(data_dir / "ledger_orderblock.json", hist, feat, tradable, cfg, "orderblock", demo=demo)
+        paper = {"summary": summary_line(oled).replace("Paper account", "Order-block paper account"),
+                 "queued": oled["queued"], "events": oled["events_latest"][-10:]}
+        doc["paper"] = paper
+        (data_dir / "orderblock.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False, default=str))
+    return {"paper": paper,"retests": [r["symbol"] for r in retests], "bullish_top": [r["symbol"] for r in boards["bullish"][:5]],
             "bearish_top": [r["symbol"] for r in boards["bearish"][:5]]}
 
 
@@ -292,7 +304,7 @@ def main():
         result.setdefault("warnings_internal", []).append(f"Breakout paper ledger failed: {type(e).__name__}")
     try:   # research (d): order-block zones, strength boards and zone charts for the app – never the live picks
         result["orderblock"] = orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands,
-                                                  OUT.parent, now)
+                                                  OUT.parent, now, hist=hist, demo=args.demo)
     except Exception as e:  # optional layer – never lose the main scan over it
         import traceback
         traceback.print_exc()

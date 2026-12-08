@@ -82,7 +82,10 @@ Inspired by order-block.com, rebuilt on free NSE data and checked against 10 yea
 - **Zone chart** for any board stock, pick or paper position (tap it): daily candles, bullish/bearish order-block boxes,
   Z (zone edge), S1 (stop beyond the far edge), R1 (high/low since the break), R:R and a position size from your
   capital and 1% risk. Pick cards open the same chart.
-- **First retests today**: stocks that came back into a fresh bullish zone, sized like a pick. Not traded, not in Telegram.
+- **First retests today**: stocks that came back into a fresh bullish zone, sized like a pick.
+- Paper test of (d) approved 2026-12-08: each scan paper-trades these retests in `docs/data/ledger_orderblock.json`
+  (same capital, 1% risk, max 3 positions and exits as the main ledger; stocks with results due are skipped), shown in
+  **Paper record** and the Zones tab. The live picks are unchanged.
 - The order-block result (research d) and every other research idea now show in the **Strategy lab**.
 - Rules live in `scanner/orderblock.py`; written down from the site before testing, not tuned. Daily, not 5-minute,
   because intraday history isn't free. Live picks stay on the baseline funnel.

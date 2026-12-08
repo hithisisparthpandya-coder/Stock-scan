@@ -367,6 +367,28 @@ def test_orderblock_strategy_signals_flow_into_backtest():
     assert signals(f, P, 13, CFG, "orderblock", set())[0] == []
 
 
+def test_orderblock_paper_ledger_queues_and_fills(tmp=None):
+    import tempfile
+    import ledger
+    assert ledger._risk_for("orderblock", "amber", True, CFG) == CFG["risk_pct"]
+    assert ledger._risk_for("orderblock", "green", False, CFG) == 0.0     # Nifty below its 50 DMA → no new orders
+    bars = OB_BARS + [(102, 106, 101.8, 105.5)] * 3
+    idx = pd.bdate_range("2025-01-01", periods=len(bars))
+    a = np.array(bars, float)
+    hist = pd.DataFrame({"date": np.repeat(idx, 1), "symbol": "AAA", "open": a[:, 0], "high": a[:, 1],
+                         "low": a[:, 2], "close": a[:, 3]})
+    feat = {"regime": pd.Series("amber", index=idx), "market_ok": pd.Series(True, index=idx),
+            "atr14": pd.DataFrame({"AAA": 2.0}, index=idx)}
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "ledger_orderblock.json"
+        cut = hist[hist["date"] <= idx[14]]
+        led = ledger.update(path, cut, feat, [{"symbol": "AAA", "stop": 97.51, "entry": 101.5, "setup": "Order block retest"}],
+                            CFG, "orderblock")
+        assert led["queued"] and led["queued"][0]["symbol"] == "AAA" and led["strategy"] == "orderblock"
+        led = ledger.update(path, hist[hist["date"] <= idx[15]], feat, [], CFG, "orderblock")
+        assert [p["symbol"] for p in led["open_positions"]] == ["AAA"] and led["open_positions"][0]["entry"] == 101.5
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

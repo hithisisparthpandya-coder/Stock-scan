@@ -584,10 +584,11 @@ function renderMF(){
 }
 
 // ---------------- Paper record ----------------
-let SL = null, BL = null;
+let SL = null, BL = null, OL = null;
 async function loadPaper(){
   try{ SL = await getJSON("ledger_sentiment.json"); }catch(e){ SL = null; }
   try{ BL = await getJSON("ledger_breakout.json"); }catch(e){ BL = null; }
+  try{ OL = await getJSON("ledger_orderblock.json"); }catch(e){ OL = null; }
   try{ renderPaper(await getJSON("ledger.json")); }
   catch(e){
     $("#asof").textContent = "Paper record";
@@ -621,6 +622,10 @@ function renderPaper(L){
   h += `<h2>Paper stats</h2><div class="card">${mtable(SL ? [["Technical", m], ["Sentiment-adjusted", SL.metrics || {}]] : [["Paper", m]])}</div>`;
   if(SL) h += `<div class="card"><b>Sentiment paper account:</b> ₹${Math.round(SL.equity).toLocaleString("en-IN")} (${SL.return_pct >= 0 ? "+" : ""}${SL.return_pct}%) · ${(SL.open_positions||[]).length} open · ${(SL.metrics||{}).trades || 0} closed since ${esc(SL.started || "–")}. Same rules and capital as the main paper account, but it only takes the sentiment-adjusted picks, at the risk the Market Mood allows.</div>`;
   if(BL) h += `<div class="card"><b>Breakout paper account (test):</b> ₹${Math.round(BL.equity).toLocaleString("en-IN")} (${BL.return_pct >= 0 ? "+" : ""}${BL.return_pct}%) · ${(BL.open_positions||[]).length} open · ${(BL.metrics||{}).trades || 0} closed since ${esc(BL.started || "–")}. Research (b): the adaptive funnel taking breakouts only, same capital and risk limits. In the backtest it had better trades than the live funnel on unseen years but earned far less than Nifty. Paper only.</div>`;
+  if(OL){ const om = OL.metrics || {};
+    h += `<div class="card"><b>Order-block paper account (test):</b> ₹${Math.round(OL.equity).toLocaleString("en-IN")} (${OL.return_pct >= 0 ? "+" : ""}${OL.return_pct}%) · ${(OL.open_positions||[]).length} open · ${om.trades || 0} closed since ${esc(OL.started || "–")}${om.trades ? ` · win ${om.win_rate_pct}% · avg ${om.avg_r}R` : ""}. Research (d): first retests of daily order blocks (🧱 Zones tab), same capital and risk limits; stocks with results due are skipped. In the backtest the zones only broke even before charges and it earned 2.8% a year vs Nifty's 10.9%. Paper only.` +
+      ((OL.open_positions||[]).length ? `<div class="scroll" style="margin-top:8px"><table class="mt"><tr><th>Open</th><th>Entry</th><th>Stop</th><th>Last</th><th>R</th></tr>${OL.open_positions.map(p => `<tr><td>${esc(p.symbol)}</td><td>${inr(p.entry)}</td><td>${inr(p.stop)}</td><td>${inr(p.last)}</td><td class="${p.r>=0?"pos":"neg"}">${p.r}</td></tr>`).join("")}</table></div>` : "") +
+      ((OL.queued||[]).length ? `<div class="sub" style="margin:8px 0 0">Orders for the next open: ${OL.queued.map(q => `${esc(q.symbol)} (limit ${inr(q.limit)}, stop ${inr(q.stop)})`).join(" · ")}</div>` : "") + `</div>`; }
   const ev = L.events_log || L.events_latest || [];
   h += `<h2>Latest activity</h2><div class="card rules">${ev.length ? `<ul style="margin:0;padding-left:18px">${ev.slice().reverse().map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "No fills or exits yet."}</div>`;
   h += `</div></div>`;
@@ -776,7 +781,8 @@ function renderZones(ob, live, bt){
         <div><h2>Bearish board</h2><div class="card brd">${boardRows(B.bearish, "bearish")}</div></div></div>`;
   h += `<p class="sub">Strength = today's move from the open ÷ the stock's average daily range (last 50 sessions), counted only when the move is one-sided (more than twice as far on one side of the open as the other). Max 2 per industry. Tap a stock for its zone chart.</p>`;
   const rt = ob.retests || [];
-  h += `<h2>First retests today (test only)</h2>` + (rt.length ? `<div class="grid">` + rt.map(r => `<div class="card" data-open="${esc(r.symbol)}" data-list="${esc(rt.map(x=>x.symbol).join(","))}" style="cursor:pointer">
+  if(ob.paper && ob.paper.summary) h += `<div class="banner ok" style="margin-top:12px">${esc(ob.paper.summary)}${(ob.paper.queued||[]).length ? ` · paper orders for the next open: ${ob.paper.queued.map(q => esc(q.symbol)).join(", ")}` : ""} <span style="font-weight:400">· details in Paper record</span></div>`;
+  h += `<h2>First retests today (paper-traded)</h2>` + (rt.length ? `<div class="grid">` + rt.map(r => `<div class="card" data-open="${esc(r.symbol)}" data-list="${esc(rt.map(x=>x.symbol).join(","))}" style="cursor:pointer">
       <div class="row1"><div style="min-width:0"><div class="sym">${esc(r.symbol)}</div><div class="name">${esc(r.name||"")}</div></div><span class="tag p">Order block retest</span></div>
       ${r.event ? `<div class="chips"><span class="chip wc">⚠ ${esc(r.event)}</span></div>` : ""}
       <div class="nums"><div class="num"><span>Close</span><b>${inr(r.entry)}</b></div><div class="num stop"><span>Stop (S1)</span><b>${inr(r.stop)}</b></div>
