@@ -2,11 +2,11 @@ name: Strategy backtest
 
 # Run manually the first time (Actions → Strategy backtest → Run workflow).
 # The first run downloads ~10 years of NSE bhavcopies (1.5–3 hours); later runs reuse the cache.
-# It also refreshes itself on the first Sunday of each month.
+# It also refreshes itself every Sunday (a few minutes once the cache exists).
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 4 1-7 * 0"
+    - cron: "30 4 * * 0"   # Sundays 10:00 IST (the old "1-7 * 0" ran on days 1–7 OR Sundays – cron ORs them)
 
 permissions:
   contents: write
@@ -50,5 +50,5 @@ jobs:
           git config user.email "scan-bot@users.noreply.github.com"
           git add docs/data/backtest.json docs/data/library.json
           git diff --cached --quiet || git commit -m "Backtest $(date -u +%F)"
-          git pull --rebase
-          git push
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1

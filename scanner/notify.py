@@ -56,7 +56,7 @@ def build_message(result: dict, cfg: dict) -> str:
     if sl:
         sug = [x["symbol"] for x in sl if x["status"] == "suggested"]
         vet = [f"{x['symbol']} ({x['veto']})" for x in sl if x["status"] == "vetoed"]
-        lines.append("\n🧭 <b>Sentiment-adjusted (paper test)</b>: " + (", ".join(sug) if sug else "none today"))
+        lines.append("\n🧭 <b>Sentiment-adjusted (paper test)</b>: " + (html.escape(", ".join(sug)) if sug else "none today"))
         if vet:
             lines.append("   Vetoed: " + html.escape(", ".join(vet)))
     paper = result.get("paper") or {}

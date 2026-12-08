@@ -70,7 +70,11 @@ def _nifty_fallback(start, nifty: pd.Series) -> pd.Series:
 
 
 def liquid_subset(hist: pd.DataFrame, min_turnover_cr: float) -> pd.DataFrame:
-    """Keep only symbols that were liquid at least 10% of the time (memory: ~3,000 → ~1,200 symbols)."""
-    q = hist.groupby("symbol")["turnover_cr"].quantile(0.9)
-    keep = q[q >= min_turnover_cr].index
+    """Keep every symbol whose 20-day average turnover reached the liquidity bar at least once, so stocks
+    that were liquid only for a while (hot IPOs, later collapses) stay in – the funnel itself decides day
+    by day. Drops only names that could never have passed (memory: ~3,000 → fewer symbols)."""
+    h = hist.sort_values("date")
+    roll = h.groupby("symbol")["turnover_cr"].transform(lambda s: s.rolling(20, min_periods=10).mean())
+    best = roll.groupby(h["symbol"]).max()
+    keep = best[best >= min_turnover_cr].index
     return hist[hist["symbol"].isin(keep)]

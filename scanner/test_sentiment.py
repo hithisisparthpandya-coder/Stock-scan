@@ -257,6 +257,14 @@ def test_live_late_run_saves_one_closing_snapshot():
     assert not needs_closing_snapshot("2026-11-28T04:00+05:30", mon_8am)
 
 
+
+def test_live_holiday_date_and_escaped_alerts():
+    import live
+    assert live.trade_date("08-Dec-2026 15:30") == dt.date(2026, 12, 8) and live.trade_date("") is None
+    w = [{"symbol": "M&M", "role": "pick", "flags": [], "pchange": 3.4, "last": 2900.0}]
+    (k, txt), = live.alerts_for(w, set(), "2026-12-08")
+    assert "M&amp;M" in txt and "M&M (" not in txt
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

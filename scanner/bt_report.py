@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtest import (group_stats, metrics, portfolio_metrics, run_backtest,  # noqa: E402
                       run_momentum_portfolio, slice_metrics, yearly_returns)
 from strategy import build_panel, features  # noqa: E402
+import jsonsafe  # noqa: E402
 
 OUT = ROOT / "docs" / "data" / "backtest.json"
 LIB = ROOT / "docs" / "data" / "library.json"
@@ -449,9 +450,9 @@ def main():
     lib = rep.pop("_library", None)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     if lib:
-        LIB.write_text(json.dumps(lib, indent=1, ensure_ascii=False, default=str).replace("NaN", "null"))
+        jsonsafe.write(LIB, lib, indent=1)
         print(f"Wrote {LIB}")
-    OUT.write_text(json.dumps(rep, indent=1, ensure_ascii=False, default=str))
+    jsonsafe.write(OUT, rep, indent=1)
     print(f"Wrote {OUT}")
 
 

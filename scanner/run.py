@@ -39,7 +39,8 @@ def load_cfg() -> dict:
 
 def write_result(result: dict):
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, indent=1, ensure_ascii=False))
+    import jsonsafe
+    jsonsafe.write(OUT, result, indent=1)
     print(f"Wrote {OUT}")
 
 
@@ -59,6 +60,19 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
         else pd.Series(dtype=float)
 
     new_frames, new_nifty = [], {}
+    # a download that failed on an earlier run leaves a hole; re-try weekdays of the last 2 weeks we don't have
+    if len(hist):
+        have_days = set(pd.to_datetime(hist["date"]).dt.date)
+        for back in range(14, 0, -1):
+            g = start - dt.timedelta(days=back)
+            if g.weekday() < 5 and g not in have_days:
+                df = nse.bhavcopy(g)
+                if df is not None and len(df):
+                    print(f"  filled missing day {g}: {len(df)} stocks")
+                    new_frames.append(df)
+                    nc = nse.nifty_close(g)
+                    if nc:
+                        new_nifty[pd.Timestamp(g)] = nc
     d = start
     while d <= today:
         if d.weekday() < 5:
@@ -157,14 +171,15 @@ def orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands
     charts["zones"] = {s: ob["zones"][s] for s in charts["stocks"] if s in ob["zones"]}
     charts["names"] = {s: names.get(s, "") for s in charts["stocks"]}
     charts["as_of"] = as_of.isoformat()
-    (data_dir / "charts.json").write_text(json.dumps(charts, ensure_ascii=False, separators=(",", ":")))
+    import jsonsafe
+    jsonsafe.write(data_dir / "charts.json", charts, separators=(",", ":"))
     universe["board"] = {s: {"adr": num(adr_next[s]), "zones": ob["zones"].get(s)} for s in uni}
-    uj.write_text(json.dumps(universe, ensure_ascii=False, default=str))
+    jsonsafe.write(uj, universe)
     doc = {"as_of": as_of.isoformat(), "generated_at": now.isoformat(timespec="minutes"),
            "universe": len(uni), "zones_found": sum(1 for s in uni if (ob["zones"].get(s) or {})),
            "boards": boards, "retests": retests, "retest_funnel": [{"stage": k, "count": v} for k, v in counts],
            "rules": obm.__doc__.split("\n\n", 1)[1].strip(), "status": "test only – not used for live picks"}
-    (data_dir / "orderblock.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False, default=str))
+    jsonsafe.write(data_dir / "orderblock.json", doc, indent=1)
     print(f"Order blocks: {doc['zones_found']} of {len(uni)} board stocks have a zone; {len(retests)} first retests today")
     paper = None
     if hist is not None:   # paper test: same rules as the backtest, minus stocks with results due (their event-risk rule)
@@ -175,7 +190,7 @@ def orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands
         paper = {"summary": summary_line(oled).replace("Paper account", "Order-block paper account"),
                  "queued": oled["queued"], "events": oled["events_latest"][-10:]}
         doc["paper"] = paper
-        (data_dir / "orderblock.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False, default=str))
+        jsonsafe.write(data_dir / "orderblock.json", doc, indent=1)
     return {"paper": paper,"retests": [r["symbol"] for r in retests], "bullish_top": [r["symbol"] for r in boards["bullish"][:5]],
             "bearish_top": [r["symbol"] for r in boards["bearish"][:5]]}
 
@@ -273,7 +288,8 @@ def main():
         from market_intel import evening_intel
         universe, sent = evening_intel(None if args.demo else nse, P, feat, picks, names, bands, results, cfg, now,
                                        demo=args.demo)
-        (OUT.parent / "universe.json").write_text(json.dumps(universe, ensure_ascii=False, default=str))
+        import jsonsafe
+        jsonsafe.write(OUT.parent / "universe.json", universe)
         chosen = [x for x in sent["list"] if x["status"] == "suggested"]
         sled = update_ledger(OUT.parent / "ledger_sentiment.json", hist, feat, chosen, cfg, strategy,
                              demo=args.demo, risk_mult=sent["mood"]["risk_mult"])

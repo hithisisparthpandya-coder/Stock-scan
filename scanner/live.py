@@ -18,6 +18,7 @@ Never places orders and never changes the strategy or the paper ledgers.
 from __future__ import annotations
 
 import argparse
+import html
 import datetime as dt
 import json
 import os
@@ -57,6 +58,14 @@ def last_close(now: dt.datetime) -> dt.date:
     while d.weekday() >= 5:
         d -= dt.timedelta(days=1)
     return d
+
+
+def trade_date(s) -> dt.date | None:
+    """NSE marketStatus tradeDate ('08-Dec-2026' or '08-Dec-2026 15:30') → date."""
+    try:
+        return dt.datetime.strptime(str(s).strip()[:11], "%d-%b-%Y").date()
+    except (TypeError, ValueError):
+        return None
 
 
 def needs_closing_snapshot(prev_generated_at: str, now: dt.datetime) -> bool:
@@ -122,12 +131,12 @@ def alerts_for(watch: list[dict], sent: set[str], today: str) -> list[tuple[str,
                 continue
             k = f"{today}|{sym}|{f}"
             if k not in sent:
-                new.append((k, f"{'🛑' if 'stop' in f else '🎯'} {sym} ({w['role']}): {f} · last ₹{w['last']:,.2f}"))
+                new.append((k, html.escape(f"{'🛑' if 'stop' in f else '🎯'} {sym} ({w['role']}): {f} · last ₹{w['last']:,.2f}")))
         ch = w.get("pchange")
         if ch is not None and abs(ch) >= ALERT_MOVE:
             k = f"{today}|{sym}|move{'+' if ch > 0 else '-'}"
             if k not in sent:
-                new.append((k, f"{'📈' if ch > 0 else '📉'} {sym} ({w['role']}) {ch:+.1f}% today · last ₹{w['last']:,.2f}"))
+                new.append((k, html.escape(f"{'📈' if ch > 0 else '📉'} {sym} ({w['role']}) {ch:+.1f}% today · last ₹{w['last']:,.2f}")))
     return new
 
 
@@ -206,6 +215,7 @@ def main():
         catch_up = True
         print(f"Outside market hours, but the last snapshot ({prev.get('generated_at', 'none')}) predates the "
               f"{last_close(now)} close; saving a closing snapshot (no Telegram alerts).")
+    session_date = last_close(now) if catch_up else now.date()     # the trading session the prices belong to
 
     cfg = json.loads((ROOT / "scanner" / "config.json").read_text())
     app_url = os.environ.get("APP_URL", cfg.get("app_url", ""))
@@ -225,7 +235,18 @@ def main():
         from nse import NSE
         nse = NSE(pause=0.2)
         status = parse_market_status(nse_json(nse, "/api/marketStatus"))
-        if not os.environ.get("FORCE") and status.get("status") and status["status"].lower() != "open":
+        session = trade_date(status.get("trade_date"))
+        is_open = (status.get("status") or "").lower() == "open"
+        if session:
+            session_date = session
+        if not os.environ.get("FORCE") and status.get("status") and not is_open:
+            if session and session < now.date():
+                # holiday or before the open: NSE still shows the last session – save it once, labelled with
+                # its own date, and send no alerts (they'd repeat yesterday's moves)
+                if prev.get("session_date") == session.isoformat():
+                    print(f"Market {status['status']}: the {session} session is already saved; nothing new.")
+                    return
+                catch_up = True
             last_run = prev.get("generated_at", "")
             if last_run[:10] == now.date().isoformat() and last_run[11:16] >= "15:30":
                 print(f"Market {status['status']} and today's closing snapshot is already saved.")
@@ -319,7 +340,8 @@ def main():
     out = {
         "generated_at": now.isoformat(timespec="minutes"), "demo": bool(args.demo),
         "market_status": status.get("status") or ("Open" if in_session(now) else "Closed"),
-        "snapshot": f"closing snapshot of {last_close(now)} (saved late)" if catch_up else "",
+        "snapshot": f"closing snapshot of {session_date} (saved late)" if catch_up else "",
+        "session_date": session_date.isoformat(),
         "delay_note": "NSE website snapshot, refreshed about every 15 minutes in market hours (GitHub's scheduler can run late)."
                       if sources.get("prices", "").startswith("NSE") else "Prices ~15 min delayed (Yahoo), refreshed about every 15 minutes.",
         "sources": sources,
@@ -336,7 +358,8 @@ def main():
         "alerts_sent": sorted(sent), "news_cache": cache,
     }
     DATA.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str))
+    import jsonsafe
+    jsonsafe.write(OUT, out, indent=1)
     print(f"Wrote {OUT}: {len(quotes)} quotes · mood {mood.get('score')} ({mood.get('band')}) · "
           f"{len(new)} new alerts · sources {sources}")
 

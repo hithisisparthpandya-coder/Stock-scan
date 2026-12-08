@@ -53,6 +53,11 @@ def run_funnel(hist: pd.DataFrame, cfg: dict, excluded: set[str] | None = None,
     L = hist.pivot(index="date", columns="symbol", values="low").reindex(C.index)
     V = hist.pivot(index="date", columns="symbol", values="volume").reindex(C.index)
     T = hist.pivot(index="date", columns="symbol", values="turnover_cr").reindex(C.index)
+    if "prev_close" in hist.columns and hist["prev_close"].notna().any():
+        # split/bonus back-adjustment, same as the backtest (today's prices are unchanged)
+        from strategy import adjustment_multiplier
+        Mx = adjustment_multiplier(C, hist.pivot(index="date", columns="symbol", values="prev_close").reindex(C.index))
+        C, H, L, V = C * Mx, H * Mx, L * Mx, V / Mx
 
     latest = C.index[-1]
     s = pd.DataFrame(index=C.columns)

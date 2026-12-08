@@ -437,7 +437,8 @@ def main():
     db = Path(args.db) if args.db else download_db(CACHE / "funds.db")
     rep = build(db, amfi_categories())
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(rep, indent=1, ensure_ascii=False, default=str))
+    import jsonsafe
+    jsonsafe.write(OUT, rep, indent=1)
     print(f"Wrote {OUT}: {rep['universe']}")
     if not args.no_telegram:
         from notify import send_telegram

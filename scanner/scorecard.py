@@ -61,7 +61,8 @@ def summarize(days: list[dict]) -> dict:
 
 def update(path: Path, P: dict, f: dict, cfg: dict, as_of: str, picks: list[dict], demo: bool = False) -> dict:
     doc = json.loads(path.read_text()) if path.exists() else {}
-    if doc.get("demo") and not demo:
+    protect_real = demo and path.exists() and not doc.get("demo")   # a local --demo run must never touch real data
+    if doc.get("demo") and not demo or protect_real:
         doc = {}
     days = {d["date"]: d for d in doc.get("days", [])}
     days[as_of] = {**days.get(as_of, {}), "date": as_of, "symbols": [p["symbol"] for p in picks]}
@@ -70,7 +71,9 @@ def update(path: Path, P: dict, f: dict, cfg: dict, as_of: str, picks: list[dict
             d["eval"] = evaluate(P, f, cfg, d["date"], d["symbols"])
     lst = sorted(days.values(), key=lambda d: d["date"])[-250:]
     out = {"demo": demo, "updated": as_of, "random_hit_pct": 10.0, "summary": summarize(lst), "days": lst}
-    path.write_text(json.dumps(out, indent=1))
+    import jsonsafe
+    if not protect_real:
+        jsonsafe.write(path, out, indent=1)
     return out
 
 

@@ -13,7 +13,7 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] **Map asset holdings to real funds**: use the top fund of each bucket in `mf.json` (Nifty 50 index fund,
       gold FoF, liquid fund…) and name the S&P 500 / Nasdaq fund-of-funds, noting when overseas FoFs are closed
       to new money.
-- [ ] Fix the backtest schedule: cron `30 4 1-7 * 0` runs on days 1–7 OR every Sunday (cron ORs the two fields).
+- [x] 2026-12-08 Fix the backtest schedule (now every Sunday; the old cron ORed day-of-month and day-of-week)
 
 ## Strategies to add (textbook settings only, one or two per session)
 - [ ] Donchian 20/10 breakout · MACD(12,26,9) trend · ADX(14) > 25 trend · Keltner channel breakout

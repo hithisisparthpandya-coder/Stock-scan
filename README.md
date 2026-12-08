@@ -111,7 +111,7 @@ No orders are ever placed; real money stays behind the paper-trading gate.
 
 ## Strategy lab (backtest)
 1. Actions → **Strategy backtest** → Run workflow. The first run downloads NSE bhavcopies from 2015 (1.5–3 h);
-   it then refreshes itself on the first Sunday of each month in a few minutes.
+   it then refreshes itself every Sunday in a few minutes.
 2. Open the app → **Strategy lab**. It compares the current funnel with regime-adaptive momentum on
    design years (2015–2020) and unseen years (2021→), shows yearly returns vs Nifty, a robustness check,
    and a verdict: use adaptive / keep baseline / no proven edge.

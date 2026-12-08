@@ -425,6 +425,12 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
     sel, log = walk_forward(M, crypto)
     first = next((i for i, x in enumerate(log) if x["chosen"]), None)
     sel = sel.iloc[first:] if first is not None else sel
+    if len(sel):
+        sel = sel / sel.iloc[0] * 100                   # chart and stats start at 100 when it first holds something
+    data_end = max((s.last_valid_index() for s in [P["C"].iloc[:, 0]] + ([assets.iloc[:, 0]] if assets is not None else [])
+                    if s.last_valid_index() is not None), default=None)
+    if log and data_end is not None:                   # the latest choice uses data to this date, not the month end
+        log[-1]["data_to"] = pd.Timestamp(data_end).date().isoformat()
     ew = (1 + M.pct_change(fill_method=None).mean(axis=1, skipna=True)).cumprod() * 100
     sens = {}
     for lb in (12, 24, 60):

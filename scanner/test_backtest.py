@@ -449,6 +449,75 @@ def test_allocation_rules_on_demo_assets():
     assert abs(sum(w.values()) - 1) < 1e-9 and w["USBOND"] > w["NIFTY"]     # calmer asset gets more weight
 
 
+# ---------------------------------------------------------------- glitch fixes (2026-12-08)
+def test_jsonsafe_never_writes_nan():
+    import jsonsafe
+    out = json.loads(jsonsafe.dumps({"a": float("nan"), "b": [np.float64("inf"), 1.5], "c": np.int64(3), "d": "NaN text"}))
+    assert out == {"a": None, "b": [None, 1.5], "c": 3, "d": "NaN text"}
+
+
+def _hist(rows):
+    return pd.DataFrame(rows, columns=["date", "symbol", "open", "high", "low", "close", "prev_close"])
+
+
+def test_ledger_survives_a_held_stock_with_no_bar_and_demo_never_touches_real():
+    import tempfile
+    import ledger
+    idx = pd.bdate_range("2025-01-01", periods=25)
+    rows = [(d, "AAA", 100, 101, 99, 100, 100) for d in idx] + [(d, "BBB", 50, 51, 49, 50, 50) for d in idx]
+    feat = {"regime": pd.Series("amber", index=idx), "market_ok": pd.Series(True, index=idx),
+            "atr14": pd.DataFrame({"AAA": 2.0, "BBB": 1.0}, index=idx)}
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "ledger.json"
+        h = _hist(rows)
+        ledger.update(path, h[h["date"] <= idx[20]], feat, [{"symbol": "AAA", "stop": 95, "entry": 100, "setup": "x"}], CFG, "baseline")
+        ledger.update(path, h[h["date"] <= idx[21]], feat, [], CFG, "baseline")          # bought at the open
+        no_bar = h[~((h["symbol"] == "AAA") & (h["date"] == idx[22]))]                     # AAA suspended today
+        led = ledger.update(path, no_bar[no_bar["date"] <= idx[22]], feat, [], CFG, "baseline")
+        txt = path.read_text()
+        assert "NaN" not in txt and led["open_positions"][0]["last"] == 100.0
+        before = path.read_text()
+        ledger.update(path, h, feat, [], CFG, "baseline", demo=True)                     # local demo run
+        assert path.read_text() == before
+
+
+def test_split_detection_ignores_a_missing_trading_day():
+    from strategy import adjustment_multiplier
+    idx = pd.bdate_range("2025-01-01", periods=4)
+    cols = [f"S{i}" for i in range(60)]
+    C = pd.DataFrame(100.0, index=idx, columns=cols)
+    C.iloc[2:] = 110.0                                   # everyone up 10% across a missing day…
+    PC = C.shift(1)
+    PC.iloc[2] = 105.0                                   # …so NSE's prev close (the missing day) ≠ our last close
+    assert (adjustment_multiplier(C, PC) == 1.0).all().all()
+    C2 = C.copy(); C2.iloc[2:, 0] = 55.0                # one genuine 1:2 split (110 → 55)…
+    PC2 = C2.shift(1); PC2.iloc[2, 0] = 50.0            # …NSE's adjusted prev close is half of 100
+    M = adjustment_multiplier(C2, PC2)
+    assert abs(M.iloc[0, 0] - 0.5) < 1e-9 and (M.iloc[:, 1:] == 1.0).all().all()
+
+
+def test_paper_trail_uses_split_adjusted_lows():
+    import tempfile
+    import ledger
+    idx = pd.bdate_range("2025-01-01", periods=30)
+    rows = []
+    for k, d in enumerate(idx):
+        if k < 25:
+            px = 100 + k                               # rising: the trade gets past +1R and the trail turns on
+            rows.append((d, "AAA", px, px + 1, px - 1, px, px - 1))
+        else:                                          # 1:1 bonus on day 25: prices halve, prev close adjusted
+            px = (100 + k) / 2
+            rows.append((d, "AAA", px, px + 0.5, px - 0.5, px, px - 0.5 if k > 25 else (100 + k - 1) / 2))
+    feat = {"regime": pd.Series("amber", index=idx), "market_ok": pd.Series(True, index=idx),
+            "atr14": pd.DataFrame({"AAA": 2.0}, index=idx)}
+    h = _hist(rows)
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "l.json"
+        ledger.update(path, h[h["date"] <= idx[10]], feat, [{"symbol": "AAA", "stop": 105, "entry": 110, "setup": "x"}], CFG, "baseline")
+        led = ledger.update(path, h, feat, [], CFG, "baseline")
+        assert [p["symbol"] for p in led["open_positions"]] == ["AAA"], led["recent_trades"]   # not sold by the bonus
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

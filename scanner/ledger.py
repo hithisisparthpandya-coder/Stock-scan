@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import jsonsafe
 from backtest import PortfolioSim, metrics
 
 
@@ -22,6 +23,16 @@ def _raw(hist: pd.DataFrame):
     g = lambda c: piv(c).reindex(index=C.index, columns=C.columns) if c in hist.columns and hist[c].notna().any() else None
     O = g("open")
     return {"O": C.copy() if O is None else O.fillna(C), "H": g("high"), "L": g("low"), "C": C, "PC": g("prev_close")}
+
+
+def _gap_days(R) -> pd.Series:
+    """Days where PC/prev-close can't be trusted for corporate actions (a missing session in between)."""
+    if R["PC"] is None:
+        return pd.Series(False, index=R["C"].index)
+    F = R["PC"] / R["C"].shift(1)
+    jump = (F - 1).abs() > 0.02
+    n_jump = jump.sum(axis=1)
+    return (n_jump > 0.10 * F.notna().sum(axis=1).clip(lower=1)) & (n_jump >= 20)
 
 
 def _risk_for(strategy: str, regime: str, market_ok: bool, cfg: dict) -> float:
@@ -37,7 +48,8 @@ def update(path: Path, hist: pd.DataFrame, feat: dict, picks: list[dict], cfg: d
     risk_mult = max(0.0, min(1.0, float(risk_mult)))
     lcfg = dict(cfg, bt_capital=cfg["capital"])
     led = json.loads(path.read_text()) if path.exists() else {}
-    if led.get("demo") and not demo:
+    protect_real = demo and path.exists() and not led.get("demo")   # a local --demo run must never touch a real record
+    if led.get("demo") and not demo or protect_real:
         led = {}                                         # never mix demo data into the real record
     sim = PortfolioSim(lcfg, strategy, led.get("sim"))
     R = _raw(hist)
@@ -45,12 +57,16 @@ def update(path: Path, hist: pd.DataFrame, feat: dict, picks: list[dict], cfg: d
     last = pd.Timestamp(led["last_date"]) if led.get("last_date") else None
     curve = dict(led.get("equity_curve", {}))
     events = []
-    LL20 = R["L"].shift(1).rolling(20, min_periods=5).min()
+    # trailing-exit level in each day's own price scale (split/bonus-adjusted, like the backtest)
+    from strategy import adjustment_multiplier
+    M = adjustment_multiplier(R["C"], R["PC"])
+    LL20 = (R["L"] * M).shift(1).rolling(20, min_periods=5).min() / M
+    gap_day = _gap_days(R)
     if last is not None:
         for i in np.where(dates > last)[0]:
             d = dates[i]
             factors = {}
-            if R["PC"] is not None and i > 0:
+            if R["PC"] is not None and i > 0 and not gap_day.iloc[i]:
                 for sym in list(sim.pos) + [s["symbol"] for s in sim.pending]:
                     pc, prev = R["PC"].iloc[i].get(sym, np.nan), R["C"].iloc[i - 1].get(sym, np.nan)
                     if pc > 0 and prev > 0:
@@ -78,7 +94,8 @@ def update(path: Path, hist: pd.DataFrame, feat: dict, picks: list[dict], cfg: d
     last_close = R["C"].iloc[-1]
     open_rows = []
     for p in sim.pos.values():
-        lc = float(last_close.get(p.sym, p.last_close) or p.last_close)
+        lc = last_close.get(p.sym, np.nan)
+        lc = float(p.last_close) if pd.isna(lc) or lc <= 0 else float(lc)   # suspended / no bar today: last known close
         unreal = (lc - p.entry) * p.qty + (p.sold_value - p.sold_qty * p.entry) - p.cost
         open_rows.append({"symbol": p.sym, "qty": p.qty, "entry": round(p.entry, 2), "stop": round(p.stop, 2),
                           "last": round(lc, 2), "entry_date": p.entry_date, "setup": p.setup,
@@ -98,7 +115,8 @@ def update(path: Path, hist: pd.DataFrame, feat: dict, picks: list[dict], cfg: d
         "sim": sim.state(),
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str))
+    if not protect_real:
+        jsonsafe.write(path, out, indent=1)
     return out
 
 

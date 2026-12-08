@@ -24,7 +24,13 @@ def adjustment_multiplier(C: pd.DataFrame, PC: pd.DataFrame | None, tol: float =
     if PC is None:
         return 1.0
     F = PC / C.shift(1)
-    F = F.where((F - 1).abs() > tol, 1.0).fillna(1.0).clip(0.02, 50)
+    jump = (F - 1).abs() > tol
+    # A missing trading day makes PC[t] / C[t-1] compare two sessions apart, so many stocks "jump" at once.
+    # Real corporate actions are rare: if more than 10% of quoted stocks jump on one day it's a data gap.
+    n_jump = jump.sum(axis=1)
+    gap = (n_jump > 0.10 * F.notna().sum(axis=1).clip(lower=1)) & (n_jump >= 20)
+    jump = jump & ~gap.values[:, None]
+    F = F.where(jump, 1.0).fillna(1.0).clip(0.02, 50)
     return F.iloc[::-1].cumprod().iloc[::-1].shift(-1).fillna(1.0)
 
 
