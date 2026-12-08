@@ -33,7 +33,18 @@ def fetch(start: str = "2005-01-01", cache: Path | None = None) -> pd.DataFrame 
     try:
         import yfinance as yf
         tick = [t for t, _, _ in ASSETS.values()] + [FX]
-        raw = yf.download(tick, start=start, auto_adjust=True, progress=False, threads=True)["Close"]
+        # threads=False: yfinance's shared sqlite cache can fail with "database is locked" in parallel
+        raw = yf.download(tick, start=start, auto_adjust=True, progress=False, threads=False)["Close"]
+        for t in tick:                       # retry any ticker that came back empty, one at a time
+            if t not in raw or raw[t].notna().sum() < 100:
+                try:
+                    h = yf.Ticker(t).history(start=start, auto_adjust=True)["Close"]
+                    h.index = h.index.tz_localize(None).normalize()
+                    raw = raw.reindex(raw.index.union(h.index))
+                    raw[t] = h.reindex(raw.index)
+                    print(f"Global assets: retried {t} ({h.notna().sum()} days)")
+                except Exception as e:
+                    print(f"Global assets: {t} unavailable ({type(e).__name__})")
         raw = raw.dropna(how="all")
         fx = raw[FX].ffill()
         out = {}
