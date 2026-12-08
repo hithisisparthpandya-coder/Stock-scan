@@ -2,11 +2,12 @@ name: Strategy backtest
 
 # Run manually the first time (Actions → Strategy backtest → Run workflow).
 # The first run downloads ~10 years of NSE bhavcopies (1.5–3 hours); later runs reuse the cache.
-# It also refreshes itself every Sunday (a few minutes once the cache exists).
+# It also refreshes itself every Sunday and on the 1st of each month (a few minutes once the cache exists).
 on:
   workflow_dispatch:
   schedule:
     - cron: "30 4 * * 0"   # Sundays 10:00 IST (the old "1-7 * 0" ran on days 1–7 OR Sundays – cron ORs them)
+    - cron: "30 4 1 * *"   # and the 1st of each month, so the selector paper ledger sees the month-end choice promptly
 
 permissions:
   contents: write

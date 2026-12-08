@@ -109,9 +109,15 @@ years it never saw is compared with Nifty, and a deflated Sharpe ratio shows how
 after trying this many. Built by `scanner/library.py` and `global_assets.py` during **Strategy backtest** → `docs/data/library.json`.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
+**Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished
+month-end choice to market, ₹35,000 split three ways, next to Nifty. The mid-month choice is provisional and ignored.
+A new choice trades at the first close after the scan that sees it; only finished daily bars count, so it runs about a
+day behind. Telegram gets one line when the selection changes. Stock strategies aren't tracked yet: if one is chosen,
+its slot waits in the liquid fund and is flagged.
+
 ## Strategy lab (backtest)
 1. Actions → **Strategy backtest** → Run workflow. The first run downloads NSE bhavcopies from 2015 (1.5–3 h);
-   it then refreshes itself every Sunday in a few minutes.
+   it then refreshes itself every Sunday and on the 1st of each month in a few minutes.
 2. Open the app → **Strategy lab**. It compares the current funnel with regime-adaptive momentum on
    design years (2015–2020) and unseen years (2021→), shows yearly returns vs Nifty, a robustness check,
    and a verdict: use adaptive / keep baseline / no proven edge.
@@ -143,6 +149,7 @@ Edit `scanner/config.json`: `capital` (update as your account grows), `risk_pct`
 - `scanner/test_funnel.py` — tests; the workflow runs them before every scan
 - `scanner/orderblock.py` — order-block zones, strength boards and zone-chart data (research d; tests in `test_backtest.py`)
 - `scanner/library.py`, `global_assets.py` — strategy library, walk-forward selector, global asset prices in INR
+- `scanner/selector_ledger.py` — the selector's forward paper test (tests in `test_backtest.py`)
 - `scanner/mf.py`, `mf_classify.py` — mutual fund screening, model portfolios, SIP/lump-sum ranges
 - `docs/` — the iPhone web app (reads `docs/data/picks.json`), ATM logo and fonts
 - `desktop/` — the Windows app (Electron): tray, notifications, installer script

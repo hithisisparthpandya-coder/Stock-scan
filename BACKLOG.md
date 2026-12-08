@@ -4,10 +4,11 @@ Work top to bottom, one item (or one slice) per daily session. Tick it off here 
 Everything is research or paper trading: no broker integration, no order placement, no change to live settings.
 
 ## Now
-- [ ] **Selector paper ledger.** Each evening, mark the selector's current holdings to market in
-      `docs/data/ledger_selector.json` (₹35,000 start, ⅓ per chosen strategy): asset strategies from the INR asset
-      prices, monthly stock strategies from their top-15 lists, rule strategies from their open positions. Show it in
-      the Library tab and Paper record; one Telegram line when the selection changes at a month end.
+- [x] 2026-12-08 **Selector paper ledger**, asset strategies: `scanner/selector_ledger.py` → `ledger_selector.json`
+      (₹35,000, ⅓ per strategy), Library tab, Paper record, one Telegram line when the selection changes
+- [ ] **Selector paper ledger, stock strategies** (do before a month end picks one; none was picked in the 12 months to
+      Dec 2026). Until then such a slot waits in the liquid fund, marked "untracked". Monthly strategies from their
+      top-15 lists, rule strategies from their open positions; needs the next item first.
 - [ ] **Current holdings for stock strategies** in `library.json`: today's top-15 list for each monthly strategy and
       the open positions / today's entries for each rule strategy, so the Library tab can show exactly what to hold.
 - [ ] **Map asset holdings to real funds**: use the top fund of each bucket in `mf.json` (Nifty 50 index fund,

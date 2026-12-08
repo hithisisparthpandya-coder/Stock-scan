@@ -588,11 +588,12 @@ function renderMF(){
 }
 
 // ---------------- Paper record ----------------
-let SL = null, BL = null, OL = null;
+let SL = null, BL = null, OL = null, SEL = null;
 async function loadPaper(){
   try{ SL = await getJSON("ledger_sentiment.json"); }catch(e){ SL = null; }
   try{ BL = await getJSON("ledger_breakout.json"); }catch(e){ BL = null; }
   try{ OL = await getJSON("ledger_orderblock.json"); }catch(e){ OL = null; }
+  try{ SEL = await getJSON("ledger_selector.json"); }catch(e){ SEL = null; }
   try{ renderPaper(await getJSON("ledger.json")); }
   catch(e){
     $("#asof").textContent = "Paper record";
@@ -630,6 +631,7 @@ function renderPaper(L){
     h += `<div class="card"><b>Order-block paper account (test):</b> ₹${Math.round(OL.equity).toLocaleString("en-IN")} (${OL.return_pct >= 0 ? "+" : ""}${OL.return_pct}%) · ${(OL.open_positions||[]).length} open · ${om.trades || 0} closed since ${esc(OL.started || "–")}${om.trades ? ` · win ${om.win_rate_pct}% · avg ${om.avg_r}R` : ""}. Research (d): first retests of daily order blocks (🧱 Zones tab), same capital and risk limits; stocks with results due are skipped. In the backtest the zones only broke even before charges and it earned 2.8% a year vs Nifty's 10.9%. Paper only.` +
       ((OL.open_positions||[]).length ? `<div class="scroll" style="margin-top:8px"><table class="mt"><tr><th>Open</th><th>Entry</th><th>Stop</th><th>Last</th><th>R</th></tr>${OL.open_positions.map(p => `<tr><td>${esc(p.symbol)}</td><td>${inr(p.entry)}</td><td>${inr(p.stop)}</td><td>${inr(p.last)}</td><td class="${p.r>=0?"pos":"neg"}">${p.r}</td></tr>`).join("")}</table></div>` : "") +
       ((OL.queued||[]).length ? `<div class="sub" style="margin:8px 0 0">Orders for the next open: ${OL.queued.map(q => `${esc(q.symbol)} (limit ${inr(q.limit)}, stop ${inr(q.stop)})`).join(" · ")}</div>` : "") + `</div>`; }
+  h += selectorCard(SEL);
   const ev = L.events_log || L.events_latest || [];
   h += `<h2>Latest activity</h2><div class="card rules">${ev.length ? `<ul style="margin:0;padding-left:18px">${ev.slice().reverse().map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "No fills or exits yet."}</div>`;
   h += `</div></div>`;
@@ -866,8 +868,23 @@ function renderChart(){
 
 // ---------------- Strategy library + walk-forward selector (research / paper only) ----------------
 let LIBF = "All";
+// the selector's forward paper test: shown in the Library tab and the Paper record
+function selectorCard(L){
+  if(!L) return "";
+  const sg = v => v == null ? "–" : `${v >= 0 ? "+" : ""}${v}%`, p = L.pending;
+  const slot = (s, val) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(s.label)}</b>${val ? `<span class="tag p">${inr(s.value, 0)}</span>` : ""}</div>
+    <div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>
+    ${s.untracked ? `<div class="sub" style="margin:4px 0 0">⚠ Stock strategy – not tracked yet, so this slot waits in the liquid fund.</div>` : ""}</div>`;
+  return `<div class="card">${L.demo ? `<div class="sub">Demo data – made-up prices.</div>` : ""}<b>Selector paper account (test):</b> ${L.started
+      ? `${inr(L.equity, 0)} (${sg(L.return_pct)}) · Nifty ${sg(L.nifty_return_pct)} since ${fmtDate(L.started)} · prices to ${fmtDate(L.last_date)}.`
+      : `${inr(L.equity, 0)}, not invested yet.`}
+    ${L.slots.length ? `<div class="sub" style="margin:4px 0 0">Holding the ${fmtDate(L.month)} month-end choice:</div>` + L.slots.map(s => slot(s, true)).join("") : ""}
+    ${p ? `<div class="sub" style="margin:8px 0 0">Paper switch at the first close after ${fmtDate(p.decided)} (${fmtDate(p.month)} choice):</div>` + p.slots.map(s => slot(s, false)).join("") : ""}
+    <p class="sub" style="margin:8px 0 0">Follows finished month-end choices only, with the backtest's costs. Paper only – no orders are placed.</p></div>`;
+}
 const ASSET_BUY = {NIFTY:"Nifty 50 index fund", SP500:"S&P 500 fund-of-fund", NASDAQ100:"Nasdaq 100 fund-of-fund", GOLD:"Gold ETF / FoF", USBOND:"US Treasury ETF (LRS)", BTC:"Bitcoin", ETH:"Ether", CASH:"Liquid fund"};
 async function loadLibrary(){
+  try{ SEL = await getJSON("ledger_selector.json"); }catch(e){ SEL = null; }
   try{ renderLibrary(await getJSON("library.json")); }
   catch(e){ $("#asof").textContent = "Strategy library";
     $("#app").innerHTML = `<div class="card empty">The strategy library appears after the next <b>Strategy backtest</b> run.</div>`; }
@@ -880,7 +897,8 @@ function renderLibrary(d){
     <span style="font-weight:400">${S.beats_nifty_oos ? "It beat Nifty on years it never saw – still paper-test it before any real money." : "It did not beat simply holding Nifty – picking last year's winner isn't an edge here."} Best strategy in hindsight: ${esc(B.label || "–")} (Sharpe ${num(B.sharpe)}); chance its edge is real after trying ${d.n_strategies} strategies: <b>${B.deflated_sharpe_prob != null ? Math.round(B.deflated_sharpe_prob*100) + "%" : "–"}</b>.</span></div>`;
   const cur = S.current || {}, byId = Object.fromEntries((d.strategies||[]).map(r => [r.id, r]));
   h += `<div class="layout"><div>`;
-  h += `<h2>What the selector holds now</h2><div class="card">` + ((cur.chosen||[]).length ? (cur.chosen.map(id => { const r = byId[id] || {}, w = (d.current_allocations||{})[id];
+  if(SEL) h += `<h2>Selector paper test</h2>${selectorCard(SEL)}`;
+  h += `<h2>${cur.data_to ? "If the month ended now (provisional)" : "Latest choice"}</h2><div class="card">` + ((cur.chosen||[]).length ? (cur.chosen.map(id => { const r = byId[id] || {}, w = (d.current_allocations||{})[id];
       return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(r.label || id)}</b><span class="tag p">⅓ of capital</span></div>
         <div class="sub" style="margin:4px 0 0">${esc(r.market || "")} · trailing Sharpe ${num((cur.scores||{})[id])} · ${esc(r.source || "")}</div>
         ${w ? `<div class="chips">${Object.entries(w).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>` : ""}</div>`; }).join("") +
@@ -911,7 +929,7 @@ function renderLibrary(d){
     <div class="card scroll"><table class="mt"><tr><th>Strategy</th><th>CAGR</th><th>Sharpe</th><th>Worst fall</th><th>Design Sharpe</th></tr>` +
     list.map(r => { const o = r.out_of_sample || {}, i = r.in_sample || {};
       return `<tr><td style="white-space:normal;color:var(--ink)">${(cur.chosen||[]).includes(r.id) ? "★ " : ""}${esc(r.label)}<br><span class="sub">${esc(r.market)} · ${esc(r.source)}</span></td><td>${pct(o.cagr_pct)}</td><td>${num(o.sharpe)}</td><td>${pct(o.max_drawdown_pct,false)}</td><td>${num(i.sharpe)}</td></tr>`; }).join("") +
-    `</table><p class="sub" style="margin:8px 0 0">Sharpe = return above a 6% liquid fund per unit of risk (monthly). ★ = held by the selector now. Sorted by unseen-years Sharpe – a high rank here is hindsight, which is why the selector only ever uses past months.</p></div>`;
+    `</table><p class="sub" style="margin:8px 0 0">Sharpe = return above a 6% liquid fund per unit of risk (monthly). ★ = the selector's latest choice. Sorted by unseen-years Sharpe – a high rank here is hindsight, which is why the selector only ever uses past months.</p></div>`;
   $("#app").innerHTML = h;
 }
 

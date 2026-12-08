@@ -325,6 +325,20 @@ def main():
         import traceback
         traceback.print_exc()
         result.setdefault("warnings_internal", []).append(f"Order-block layer failed: {type(e).__name__}")
+    try:   # walk-forward selector paper ledger (asset prices in INR) – never the live picks
+        from global_assets import fetch as fetch_assets
+        from selector_ledger import update as update_selector
+        lib_path = OUT.parent / "library.json"
+        lib = json.loads(lib_path.read_text()) if lib_path.exists() else None
+        assets = None if args.demo else fetch_assets(start=f"{now.year - 4}-01-01", cache=CACHE / "global.csv")
+        sel = update_selector(OUT.parent / "ledger_selector.json", lib, assets, cfg["capital"], demo=args.demo)
+        result["selector_paper"] = {k: sel[k] for k in ("changed", "equity", "return_pct", "last_date")}
+        print(f"Selector paper ledger: ₹{sel['equity']:,.0f}, marked to {sel['last_date']}, "
+              f"{len(sel['slots'])} slots, pending {(sel['pending'] or {}).get('month')}")
+    except Exception as e:  # optional test ledger – never lose the main scan over it
+        import traceback
+        traceback.print_exc()
+        result.setdefault("warnings_internal", []).append(f"Selector paper ledger failed: {type(e).__name__}")
     result["generated_at"] = now.isoformat(timespec="minutes")
     result["config"] = {k: cfg[k] for k in ("capital", "risk_pct", "max_position_pct", "reward_risk",
                                             "min_turnover_cr", "vol_mult", "max_stop_pct", "min_roe",

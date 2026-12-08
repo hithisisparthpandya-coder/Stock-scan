@@ -518,6 +518,168 @@ def test_paper_trail_uses_split_adjusted_lows():
         assert [p["symbol"] for p in led["open_positions"]] == ["AAA"], led["recent_trades"]   # not sold by the bonus
 
 
+# ---------------------------------------------------------------- selector paper ledger
+def _sel_assets(start="2024-01-01", end="2027-02-26", daily=None):
+    """Smooth INR prices: every asset grows at its own fixed daily rate, so expected values are exact."""
+    from global_assets import cash_series
+    idx = pd.bdate_range(start, end)
+    g = {"NIFTY": .0010, "SP500": .0008, "NASDAQ100": .0006, "GOLD": .0004, "USBOND": .0002, "BTC": .002, "ETH": .001}
+    g.update(daily or {})
+    A = pd.DataFrame({a: 100 * (1 + r) ** np.arange(len(idx)) for a, r in g.items()}, index=idx)
+    A["CASH"] = cash_series(idx)
+    return A
+
+
+def _sel_lib(month, chosen, latest=False, data_to=None, generated="2026-12-08T17:16+05:30", extra=()):
+    e = {"month": month, "chosen": chosen}
+    if latest:
+        e.update(latest=True, data_to=data_to)
+    return {"generated_at": generated, "demo": False, "selector": {"recent": [e, *extra]}}
+
+
+def _ts(s):
+    return pd.Timestamp(s, tz="UTC")
+
+
+def test_selector_ledger_ignores_the_provisional_mid_month_choice():
+    from selector_ledger import official_choice
+    nov = {"month": "2026-11-30", "chosen": ["bh_gold"]}
+    lib = _sel_lib("2026-12-31", ["bh_nifty"], latest=True, data_to="2026-12-08", extra=[nov])
+    assert official_choice(lib) == ("2026-11-30", ["bh_gold"])
+    # run on 1 January with prices to 31 December: December is now final
+    lib = _sel_lib("2026-12-31", ["bh_nifty"], latest=True, data_to="2026-12-31", generated="2027-01-01T10:30+05:30", extra=[nov])
+    assert official_choice(lib) == ("2026-12-31", ["bh_nifty"])
+    # run in January on stale prices: still not final
+    lib = _sel_lib("2026-12-31", ["bh_nifty"], latest=True, data_to="2026-12-18", generated="2027-01-03T10:30+05:30", extra=[nov])
+    assert official_choice(lib)[0] == "2026-11-30"
+
+
+def test_selector_ledger_trades_only_after_the_decision_and_charges_costs():
+    import selector_ledger as sl
+    A = _sel_assets()
+    lib = _sel_lib("2026-11-30", ["bh_nifty", "bh_gold"])
+    led = sl.step({}, lib, A, _ts("2026-12-08 14:00"), 35000)
+    assert led["slots"] == [] and led["equity"] == 35000 and led["pending"]["month"] == "2026-11-30"
+    assert led["changed"]
+    led = sl.step(led, lib, A, _ts("2026-12-09 14:00"), 35000)      # only the 8 Dec bar is final: no trade yet
+    assert led["slots"] == [] and not led["changed"]
+    led = sl.step(led, lib, A, _ts("2026-12-10 14:00"), 35000)      # bought at the 9 Dec close
+    assert led["started"] == "2026-12-09" and led["pending"] is None
+    assert [s["id"] for s in led["slots"]] == ["bh_nifty", "bh_gold", None]        # empty slot = liquid fund
+    # backtest's costs: 0.5% per changed slot (2 of 3, halved from an empty start) + 0.2% of turnover
+    third = 35000 * (1 - .005 * 1 / 3) / 3
+    assert abs(led["equity"] - third * 3 * (1 - .002)) < .02, led["equity"]
+    e0 = led["equity"]
+    led = sl.step(led, lib, A, _ts("2026-12-17 14:00"), 35000)      # 5 more bars, each marked
+    cash = A["CASH"].loc["2026-12-16"] / A["CASH"].loc["2026-12-09"]
+    assert abs(led["equity"] - e0 / 3 * (1.001 ** 5 + 1.0004 ** 5 + cash)) < .02
+    assert list(led["equity_curve"])[-5:] == ["2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"]
+    assert abs(led["nifty_return_pct"] - (1.001 ** 5 - 1) * 100) < .01
+
+
+def test_selector_ledger_same_day_rerun_changes_nothing():
+    import selector_ledger as sl
+    A, lib = _sel_assets(), _sel_lib("2026-11-30", ["bh_nifty"])
+    led = {}
+    for d in ("2026-12-08", "2026-12-10", "2026-12-15"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000)
+    again = sl.step(led, lib, A, _ts("2026-12-15 16:00"), 35000)
+    assert again == led
+
+
+def test_selector_ledger_weights_match_the_backtest_rules():
+    import selector_ledger as sl
+    from library import _monthly, allocation_rules
+    A = _sel_assets(daily={"GOLD": -.0005})
+    ids = ["faber_trend", "all_weather", "top2_rotation"]
+    led = sl.step({}, _sel_lib("2026-11-30", ids), A, _ts("2026-12-08 14:00"), 35000)
+    M = _monthly(A.loc[:"2026-11-30"])
+    for s in led["pending"]["slots"]:
+        want = allocation_rules()[s["id"]][3](M, len(M) - 1)
+        assert s["weights"].keys() == want.keys() and all(abs(s["weights"][a] - want[a]) < 1e-5 for a in want)
+
+
+def test_selector_ledger_month_end_switch():
+    import selector_ledger as sl
+    A = _sel_assets()
+    led = {}
+    nov = _sel_lib("2026-11-30", ["bh_nifty", "bh_gold", "bh_sp500"])
+    for d in ("2026-12-08", "2026-12-10", "2026-12-31"):
+        led = sl.step(led, nov, A, _ts(d + " 14:00"), 35000)
+    same = sl.step(led, _sel_lib("2026-12-31", ["bh_gold", "bh_nifty", "bh_sp500"]), A, _ts("2027-01-04 14:00"), 35000)
+    assert same["pending"] and not same["changed"]                  # same three strategies: no Telegram line
+    dec = _sel_lib("2026-12-31", ["bh_nifty", "bh_gold", "bh_btc"])
+    led = sl.step(led, dec, A, _ts("2027-01-04 14:00"), 35000)
+    assert led["changed"] and "Bitcoin" in led["changed"]
+    led = sl.step(led, dec, A, _ts("2027-01-05 14:00"), 35000)
+    before = led["equity"]
+    assert [s["id"] for s in led["slots"]] == ["bh_nifty", "bh_gold", "bh_sp500"]
+    led = sl.step(led, dec, A, _ts("2027-01-06 14:00"), 35000)      # 5 Jan close
+    assert [s["id"] for s in led["slots"]] == ["bh_nifty", "bh_gold", "bh_btc"]
+    vals = [s["value"] for s in led["slots"]]
+    assert abs(vals[0] - vals[1]) < .02                             # back to a third each
+    assert vals[2] < vals[0]                                        # only the new strategy pays entry turnover
+    assert before * 1.0004 * .997 < led["equity"] < before * 1.001
+
+
+def test_selector_ledger_stock_strategy_waits_in_cash_and_says_so():
+    import selector_ledger as sl
+    A, lib = _sel_assets(), _sel_lib("2026-11-30", ["golden_cross", "bh_nifty"])
+    led = {}
+    for d in ("2026-12-08", "2026-12-10"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000)
+    s = led["slots"][0]
+    assert s["id"] == "golden_cross" and s["untracked"] and list(s["weights"]) == ["CASH"]
+
+
+def test_selector_ledger_survives_missing_assets_late_prices_and_dividends():
+    import selector_ledger as sl
+    A, lib = _sel_assets(daily={"NIFTY": 0.0, "USBOND": 0.0}), _sel_lib("2026-11-30", ["bh_nifty", "all_weather"])
+    # a download missing an asset can't set the weights (the rules would silently skip it)
+    led = sl.step({}, lib, A.drop(columns="GOLD"), _ts("2026-12-08 14:00"), 35000)
+    assert led["pending"] is None and led["slots"] == []
+    assert sl.step(led, lib, None, _ts("2026-12-08 14:00"), 35000)["equity"] == 35000     # Yahoo down
+    lib = _sel_lib("2026-11-30", ["bh_nifty"])
+    for d in ("2026-12-08", "2026-12-10"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000)
+    v0 = led["slots"][0]["value"]
+    led = sl.step(led, lib, A.drop(columns="NIFTY"), _ts("2026-12-11 14:00"), 35000)
+    assert led["slots"][0]["value"] == v0                           # no price: last known value
+    # Yahoo filled 10 Dec late at +10%: the gain must not be lost
+    B = A.copy()
+    B.loc["2026-12-10":, "NIFTY"] *= 1.1
+    led = sl.step(led, lib, B, _ts("2026-12-14 14:00"), 35000)
+    assert abs(led["slots"][0]["value"] / v0 - 1.1) < 1e-5
+    # dividends: US bond history is re-scaled down at each payout while the latest price is unchanged
+    slot = {"id": "x", "weights": {"USBOND": 1.0}, "hold": {"USBOND": {"units": 10, "px": 100.0, "date": "2026-12-10"}}}
+    C = A.copy()
+    C["USBOND"] = 100.0
+    C.loc[:"2026-12-10", "USBOND"] = 99.0
+    sl._mark(slot, C, pd.Timestamp("2026-12-11"))
+    assert abs(slot["value"] - 10 * 100 * 100 / 99) < .01
+
+
+def test_selector_ledger_file_never_mixes_demo_and_real():
+    import tempfile
+    import selector_ledger as sl
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "ledger_selector.json"
+        demo = sl.update(p, None, None, 35000, demo=True)
+        assert demo["demo"] and demo["slots"] and len(demo["equity_curve"]) > 5
+        real = sl.update(p, _sel_lib("2026-11-30", ["bh_nifty"]), _sel_assets(), 35000, now=_ts("2026-12-08 14:00"))
+        assert not real["demo"] and real["slots"] == [] and real["equity"] == 35000
+        sl.update(p, None, None, 35000, demo=True)
+        assert json.loads(p.read_text())["demo"] is False
+
+
+def test_selector_change_gets_one_telegram_line():
+    from notify import build_message
+    base = {"as_of": "2026-12-08", "picks": []}
+    assert "Selector" not in build_message(dict(base, selector_paper={"changed": None}), CFG)
+    m = build_message(dict(base, selector_paper={"changed": "A & B"}), CFG)
+    assert m.count("Selector") == 1 and "A &amp; B" in m
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

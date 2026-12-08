@@ -28,7 +28,7 @@ function saveSettings(patch) {
   buildTrayMenu();
   return s;
 }
-const DATA_FILES = new Set(["picks.json", "backtest.json", "ledger.json", "mf.json", "live.json", "ledger_sentiment.json", "ledger_breakout.json", "scorecard.json", "orderblock.json", "charts.json", "ledger_orderblock.json", "library.json"]);
+const DATA_FILES = new Set(["picks.json", "backtest.json", "ledger.json", "mf.json", "live.json", "ledger_sentiment.json", "ledger_breakout.json", "scorecard.json", "orderblock.json", "charts.json", "ledger_orderblock.json", "ledger_selector.json", "library.json"]);
 function dataUrl(base, name) {
   const root = base.replace(/data\/[^/]*\.json$/i, "").replace(/\/?$/, "/");
   return root + "data/" + name;
