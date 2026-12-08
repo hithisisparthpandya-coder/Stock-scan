@@ -159,8 +159,13 @@ def run_allocation(A: pd.DataFrame, weight_fn, cost: float = 0.002, start=None) 
     R = M.pct_change()
     eq, val, w_prev = [], 100.0, {}
     idx = M.index
+    started = False
     for t in range(len(idx) - 1):
-        w = weight_fn(M.iloc[: t + 1], t) or {"CASH": 1.0}
+        w = weight_fn(M.iloc[: t + 1], t)
+        if w is None and not started:       # its assets don't have enough history yet: no curve before it can trade
+            continue
+        started = True
+        w = w or {"CASH": 1.0}
         turnover = sum(abs(w.get(a, 0) - w_prev.get(a, 0)) for a in set(w) | set(w_prev))
         r = sum(wt * (R.iloc[t + 1].get(a, 0) if pd.notna(R.iloc[t + 1].get(a, np.nan)) else 0) for a, wt in w.items())
         val *= (1 + r) * (1 - cost * turnover)

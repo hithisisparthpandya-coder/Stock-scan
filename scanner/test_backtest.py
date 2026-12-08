@@ -442,6 +442,8 @@ def test_allocation_rules_on_demo_assets():
     for sid, (_, _, _, fn) in library.allocation_rules().items():
         e = library.run_allocation(A, fn)
         assert e.notna().all() and (e > 0).all(), sid
+    btc = library.run_allocation(A, library.allocation_rules()["bh_btc"][3])
+    assert btc.index[0] > A["BTC"].first_valid_index()          # no cash-filled years before Bitcoin existed
     M = library._monthly(A)
     w = library.allocation_rules()["all_weather"][3](M, len(M) - 1)
     assert abs(sum(w.values()) - 1) < 1e-9 and w["USBOND"] > w["NIFTY"]     # calmer asset gets more weight
