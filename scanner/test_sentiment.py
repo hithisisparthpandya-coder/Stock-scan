@@ -121,6 +121,85 @@ def test_nse_parsers():
     assert f["fii"] == -1234.5 and f["dii"] == 2000
 
 
+def _new_shape(n):
+    """NSE's marketWatchApi getIndicesData reply: rows under data.data, flat companyName, no industry."""
+    rows = [{"symbol": "NIFTY 500", "priority": 1, "lastPrice": 23000, "pChange": 0.5}]
+    rows += [{"symbol": f"S{i}", "priority": 0, "companyName": f"Stock {i} Ltd", "open": 100, "dayHigh": 103,
+              "dayLow": 99, "lastPrice": 102 if i % 4 else 98, "previousClose": 100, "pChange": 2.0 if i % 4 else -2.0,
+              "totalTradedVolume": 1000, "totalTradedValue": 5e7, "yearHigh": 120, "yearLow": 80,
+              "perChange30d": 1.5} for i in range(n)]
+    return {"data": {"data": rows}}
+
+
+def test_new_nse_snapshot_shape_is_parsed():
+    q, ad = parse_index_quotes(_new_shape(8))
+    assert len(q) == 8 and "NIFTY 500" not in q.index
+    assert q.at["S1", "name"] == "Stock 1 Ltd" and q.at["S1", "industry"] == ""
+    assert q.at["S1", "last"] == 102 and q.at["S1", "value_cr"] == 5
+    assert ad == {"advances": 6, "declines": 2, "unchanged": 0}      # counted from the rows
+
+
+def test_nifty500_snapshot_rejects_a_partial_or_wrong_index_reply():
+    import market_intel as mi
+    real = mi.nse_json
+    try:
+        mi.nse_json = lambda nse, path, referer=None: _new_shape(50)
+        q, _ = mi.nifty500_snapshot(None)
+        assert not len(q)                      # 50 rows is not the Nifty 500: caller falls back to Yahoo
+        mi.nse_json = lambda nse, path, referer=None: _new_shape(500)
+        q, _ = mi.nifty500_snapshot(None)
+        assert len(q) == 500
+        mi.nse_json = lambda nse, path, referer=None: None
+        assert not len(mi.nifty500_snapshot(None)[0])
+    finally:
+        mi.nse_json = real
+
+
+def test_watched_stocks_outside_the_snapshot_are_filled():
+    from market_intel import fill_missing
+    q, _ = parse_index_quotes(_new_shape(3))
+    asked = []
+
+    def fetch(syms):
+        asked.extend(syms)
+        return parse_index_quotes({"data": {"data": [{"symbol": "SMALLCO", "priority": 0, "lastPrice": 55,
+                                                      "pChange": -3.0}]}})[0]
+    out = fill_missing(q, {"S1", "SMALLCO"}, fetch)
+    assert asked == ["SMALLCO"] and out.at["SMALLCO", "last"] == 55 and len(out) == 4
+    assert len(fill_missing(q, {"S1", "GONE"}, lambda s: pd.DataFrame())) == 3
+
+
+def test_yahoo_quotes_retries_symbols_that_failed():
+    """Threaded Yahoo downloads can lose a few tickers ('database is locked'); they get one more try."""
+    import types
+    from market_intel import yahoo_quotes
+    calls = []
+
+    def download(tick, threads=True, **kw):
+        calls.append((list(tick), threads))
+        got = [t for t in tick if not (t == "B.NS" and len(calls) == 1)]
+        bar = pd.DataFrame({"Open": [1.0, 1], "High": [2.0, 2], "Low": [1.0, 1], "Close": [1.0, 1.1], "Volume": [10, 10]})
+        return pd.concat({t: bar for t in got}, axis=1)
+    old = sys.modules.get("yfinance")
+    sys.modules["yfinance"] = types.SimpleNamespace(download=download)
+    try:
+        q = yahoo_quotes(["A", "B"])
+    finally:
+        if old is None:
+            del sys.modules["yfinance"]
+        else:
+            sys.modules["yfinance"] = old
+    assert set(q.index) == {"A", "B"}
+    assert calls[1] == (["B.NS"], False)
+
+
+def test_sector_moves_come_from_official_closes():
+    from market_intel import sector_moves
+    ch = pd.Series({"TCS": 0.02, "INFY": 0.04, "WIPRO": 0.03, "SBIN": -0.01, "NOIND": 0.2})
+    m = sector_moves(ch, {"TCS": "IT", "INFY": "IT", "WIPRO": "IT", "SBIN": "Banks", "ABSENT": "IT"})
+    assert m == {"IT": 3.0, "Banks": -1.0}
+
+
 def test_scorecard_ranks_the_best_stock_first():
     import json as _j
     from demo import make_long_history

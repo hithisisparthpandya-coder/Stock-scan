@@ -23,6 +23,7 @@ from sentiment import adjusted_list, market_mood, mentions, name_keys, score_hea
 IST = ZoneInfo("Asia/Kolkata")
 WWW = "https://www.nseindia.com"
 REF_INDEX = WWW + "/market-data/live-equity-market?symbol=NIFTY%20500"
+SNAPSHOT = "/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol=500"     # 500 = Nifty 500
 
 MARKET_FEEDS = [
     ("Economic Times", "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"),
@@ -75,13 +76,17 @@ def nse_json(nse, path: str, referer: str | None = None):
 
 
 def parse_index_quotes(data) -> tuple[pd.DataFrame, dict]:
-    """NSE /api/equity-stockIndices response → per-stock quotes + advance/decline counts."""
+    """NSE index snapshot → per-stock quotes + advance/decline counts. Reads the current reply (rows under
+    data.data, flat companyName, no industry) and the older one (rows under data, details under meta)."""
+    body = data or {}
+    if isinstance(body.get("data"), dict):
+        body = body["data"]
     rows = []
-    for d in (data or {}).get("data", []):
+    for d in body.get("data") or []:
         meta = d.get("meta") or {}
-        if not meta or d.get("priority") == 1:
+        if d.get("priority") == 1 or not (meta or "priority" in d):
             continue
-        rows.append({"symbol": d.get("symbol"), "name": meta.get("companyName") or "",
+        rows.append({"symbol": d.get("symbol"), "name": meta.get("companyName") or d.get("companyName") or "",
                      "industry": meta.get("industry") or "", "open": _num(d.get("open")),
                      "high": _num(d.get("dayHigh")), "low": _num(d.get("dayLow")), "last": _num(d.get("lastPrice")),
                      "prev_close": _num(d.get("previousClose")), "pchange": _num(d.get("pChange")),
@@ -89,28 +94,34 @@ def parse_index_quotes(data) -> tuple[pd.DataFrame, dict]:
                      "value_cr": (_num(d.get("totalTradedValue")) or 0) / 1e7,
                      "year_high": _num(d.get("yearHigh")), "year_low": _num(d.get("yearLow")),
                      "chg30d": _num(d.get("perChange30d"))})
-    adv = (data or {}).get("advance") or {}
-    ad = {"advances": int(_num(adv.get("advances")) or 0), "declines": int(_num(adv.get("declines")) or 0),
-          "unchanged": int(_num(adv.get("unchanged")) or 0)}
     df = pd.DataFrame(rows)
     if len(df):
         df = df.dropna(subset=["symbol", "last"]).drop_duplicates("symbol").set_index("symbol")
+    adv = body.get("advance")
+    if adv:
+        ad = {k: int(_num(adv.get(k)) or 0) for k in ("advances", "declines", "unchanged")}
+    else:
+        ch = df["pchange"] if len(df) else pd.Series(dtype=float)
+        ad = {"advances": int((ch > 0).sum()), "declines": int((ch < 0).sum()), "unchanged": int((ch == 0).sum())}
     return df, ad
 
 
-def parse_quote_equity(sym: str, data) -> dict | None:
-    if not data:
-        return None
-    pi, info = data.get("priceInfo") or {}, data.get("info") or {}
-    hl = pi.get("intraDayHighLow") or {}
-    whl = pi.get("weekHighLow") or {}
-    last = _num(pi.get("lastPrice"))
-    if not last:
-        return None
-    return {"symbol": sym, "name": info.get("companyName") or "", "industry": (data.get("industryInfo") or {}).get("basicIndustry") or info.get("industry") or "",
-            "open": _num(pi.get("open")), "high": _num(hl.get("max")), "low": _num(hl.get("min")), "last": last,
-            "prev_close": _num(pi.get("previousClose")), "pchange": _num(pi.get("pChange")), "volume": None,
-            "value_cr": None, "year_high": _num(whl.get("max")), "year_low": _num(whl.get("min")), "chg30d": None}
+def nifty500_snapshot(nse) -> tuple[pd.DataFrame, dict]:
+    """Live Nifty 500 prices from the API NSE's own market-watch page uses (/api/equity-stockIndices was
+    retired in 2026 and returns 404). Anything far short of 500 stocks is treated as no answer."""
+    q, ad = parse_index_quotes(nse_json(nse, SNAPSHOT, REF_INDEX))
+    if len(q) >= 400:
+        return q, ad
+    if len(q):
+        print(f"NSE Nifty 500 snapshot had only {len(q)} stocks; ignoring it.")
+    return pd.DataFrame(), {}
+
+
+def fill_missing(quotes: pd.DataFrame, want: set[str], fetch) -> pd.DataFrame:
+    """Add watched stocks that the index snapshot doesn't cover (picks can be outside the Nifty 500)."""
+    missing = sorted(s for s in want if s not in quotes.index)
+    extra = fetch(missing) if missing else pd.DataFrame()
+    return pd.concat([quotes, extra]) if len(extra) else quotes
 
 
 def parse_all_indices(data) -> dict:
@@ -184,31 +195,41 @@ def nifty500_list(nse) -> dict[str, dict]:
 
 
 # ---------------------------------------------------------------- Yahoo fallbacks
+def _yahoo_rows(symbols: list[str], threads: bool) -> list[dict]:
+    import yfinance as yf
+    tick = [s + ".NS" for s in symbols]
+    y = yf.download(tick, period="5d", interval="1d", group_by="ticker", progress=False,
+                    auto_adjust=False, threads=threads)
+    rows = []
+    for s, t in zip(symbols, tick):
+        try:
+            df = y[t].dropna(subset=["Close"])
+        except KeyError:
+            continue
+        if len(df) < 2:
+            continue
+        a, b = df.iloc[-1], df.iloc[-2]
+        rows.append({"symbol": s, "name": "", "industry": "", "open": float(a["Open"]), "high": float(a["High"]),
+                     "low": float(a["Low"]), "last": float(a["Close"]), "prev_close": float(b["Close"]),
+                     "pchange": (float(a["Close"]) / float(b["Close"]) - 1) * 100, "volume": float(a["Volume"]),
+                     "value_cr": float(a["Volume"]) * float(a["Close"]) / 1e7, "year_high": None,
+                     "year_low": None, "chg30d": None})
+    return rows
+
+
 def yahoo_quotes(symbols: list[str]) -> pd.DataFrame:
-    """Fallback when NSE's live API is unreachable: today's daily bar so far from Yahoo (~15 min delay)."""
+    """Today's daily bar so far from Yahoo (~15 min delay), for when NSE's live API is unreachable or doesn't
+    cover a stock. Threaded downloads can drop a few tickers, so up to 25 get one unthreaded retry."""
+    rows = []
     try:
-        import yfinance as yf
-        tick = [s + ".NS" for s in symbols]
-        y = yf.download(tick, period="5d", interval="1d", group_by="ticker", progress=False,
-                        auto_adjust=False, threads=True)
-        rows = []
-        for s, t in zip(symbols, tick):
-            try:
-                df = y[t].dropna(subset=["Close"]) if len(tick) > 1 else y.dropna(subset=["Close"])
-            except KeyError:
-                continue
-            if len(df) < 2:
-                continue
-            a, b = df.iloc[-1], df.iloc[-2]
-            rows.append({"symbol": s, "name": "", "industry": "", "open": float(a["Open"]), "high": float(a["High"]),
-                         "low": float(a["Low"]), "last": float(a["Close"]), "prev_close": float(b["Close"]),
-                         "pchange": (float(a["Close"]) / float(b["Close"]) - 1) * 100, "volume": float(a["Volume"]),
-                         "value_cr": float(a["Volume"]) * float(a["Close"]) / 1e7, "year_high": None,
-                         "year_low": None, "chg30d": None})
-        return pd.DataFrame(rows).set_index("symbol") if rows else pd.DataFrame()
+        rows = _yahoo_rows(symbols, threads=True)
+        got = {r["symbol"] for r in rows}
+        lost = [s for s in symbols if s not in got]
+        if 0 < len(lost) <= 25:
+            rows += _yahoo_rows(lost, threads=False)
     except Exception as e:
         print("Yahoo quotes failed:", type(e).__name__, str(e)[:120])
-        return pd.DataFrame()
+    return pd.DataFrame(rows).set_index("symbol") if rows else pd.DataFrame()
 
 
 def yahoo_vix_history() -> list[float]:
@@ -446,6 +467,12 @@ def movers(quotes: pd.DataFrame, universe: dict, peers: dict, news: dict, anns: 
             "losers": pack(q.sort_values("pchange").head(n))}
 
 
+def sector_moves(change: pd.Series, industries: dict[str, str]) -> dict[str, float]:
+    """Median % move per industry from day changes (as fractions) of the official closes."""
+    q = pd.DataFrame({"pchange": change * 100, "industry": change.index.map(lambda s: industries.get(s) or "")})
+    return {k: v["median"] for k, v in peer_moves(q.dropna(subset=["pchange"])).items()}
+
+
 def mover_takeaways(mv: dict, peers: dict) -> list[str]:
     """A few plain-English lines about the day's movers."""
     out = []
@@ -520,7 +547,7 @@ def evening_intel(nse, P: dict, f: dict, picks: list[dict], names: dict, bands: 
     sources = {}
     if demo:
         vix_hist = list(np.round(np.linspace(11, 20, 250), 2))
-        snap, idx, flows, mkt_items = pd.DataFrame(), {"INDIA VIX": {"last": 13.5}}, {"fii": -900.0, "dii": 1400.0}, [
+        idx, flows, mkt_items = {"INDIA VIX": {"last": 13.5}}, {"fii": -900.0, "dii": 1400.0}, [
             {"title": "Nifty ends higher as banks rally; FII buying continues", "link": "", "source": "Demo",
              "published": utc_now - dt.timedelta(hours=3)}]
         stock_items = {p["symbol"]: [] for p in picks}
@@ -529,15 +556,14 @@ def evening_intel(nse, P: dict, f: dict, picks: list[dict], names: dict, bands: 
                                                  "link": "", "source": "Demo", "published": utc_now - dt.timedelta(hours=5)}]
     else:
         vix_hist = yahoo_vix_history()
-        snap, _ = parse_index_quotes(nse_json(nse, "/api/equity-stockIndices?index=NIFTY%20500", REF_INDEX))
         idx = parse_all_indices(nse_json(nse, "/api/allIndices"))
         flows = parse_fii_dii(nse_json(nse, "/api/fiidiiTradeReact"))
         mkt_items, ok = market_headlines(nse)
-        sources = {"vix_history": len(vix_hist), "nifty500_snapshot": len(snap), "indices": bool(idx),
+        sources = {"vix_history": len(vix_hist), "indices": bool(idx),
                    "fii_dii": bool(flows), "news_feeds": ok}
         stock_items = None
-    industries = snap["industry"].to_dict() if len(snap) else {}
-    if not industries and not demo:
+    industries = {}
+    if not demo:
         industries = {k: v["industry"] for k, v in nifty500_list(nse).items()}
         sources["industries"] = len(industries)
     universe = build_universe(P, f, names, bands, results, cfg, vix_hist, industries)
@@ -555,9 +581,12 @@ def evening_intel(nse, P: dict, f: dict, picks: list[dict], names: dict, bands: 
                        flows_cr=(flows.get("fii") or 0) + (flows.get("dii") or 0) if flows.get("fii") is not None else None)
     targets = {p["symbol"]: p.get("name") or names.get(p["symbol"], "") for p in picks}
     news = collect_stock_news(nse, targets, mkt_items, {}, utc_now, demo_items=stock_items)
-    peers = peer_moves(snap.assign(pchange=snap["pchange"])) if len(snap) else {}
+    # Sector moves come from the scan day's closes, not a live snapshot: late runs can start in the next session.
+    day = (C.iloc[-1] / C.iloc[-2] - 1) if len(C) > 1 else pd.Series(dtype=float)
+    sectors = sector_moves(day, industries)
+    sources["sector_moves"] = len(sectors)
     base = [{**p, "industry": industries.get(p["symbol"], "")} for p in picks]
-    lst = adjusted_list(base, news, {k: v["median"] for k, v in peers.items()}, mood)
+    lst = adjusted_list(base, news, sectors, mood)
     sent = {"mood": mood, "news_tone": tone, "list": lst, "flows": flows, "sources": sources,
             "vix": vix, "advances": adv, "declines": dec}
     return universe, sent

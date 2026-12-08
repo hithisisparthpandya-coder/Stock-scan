@@ -46,7 +46,8 @@ Every ~15 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update*
 If GitHub starts a run only after the close (it often runs hours late), the job saves one closing snapshot of the
 last session instead of skipping, with no Telegram pings.
 
-Prices come from NSE's own website snapshot (Yahoo Finance as fallback, ~15 min delayed). This isn't a licensed
+Prices come from NSE's own website snapshot (Yahoo Finance as fallback, ~15 min delayed). Watched stocks outside the
+Nifty 500 always come from Yahoo. This isn't a licensed
 real-time feed, and GitHub's scheduler can start runs 5–20 minutes late. It never places orders.
 
 ## Sentiment layer (paper test)
@@ -58,6 +59,8 @@ free history of old headlines to test them on).
 - Market Mood = weighted average of breadth 25%, advancers 20%, calm VIX 20%, Nifty trend 15%, news tone 20%, FII+DII flows 10%.
   Below 35 (fear): no new suggestions. 35–50: at most 2, at half risk. Mood can only lower risk.
 - Sentiment-adjusted score = technical score + 15·N + 5·(sector move, capped ±1%). Red-flag or strongly negative news vetoes a pick.
+  In the evening scan the sector move is the median of the scan day's official closes. Until 2026-12-08 it was missing
+  (NSE had retired the endpoint it came from), so sentiment paper trades picked before then had no sector term.
 - Each evening the scan writes `universe.json` (context for the live job) and the sentiment list, which
   `docs/data/ledger_sentiment.json` paper-trades with the same rules and capital as the main ledger. Compare the two in **Paper record**
   before letting sentiment change anything live.

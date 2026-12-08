@@ -30,5 +30,7 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done
+- [x] 2026-12-08 Data fix: NSE's Nifty 500 snapshot (old endpoint retired, 404) moved to its current API, with Yahoo for
+      watched stocks outside it; evening sector moves now come from official closes (they had been silently missing)
 - [x] 2026-12-08 Strategy library (28 strategies) + walk-forward selector + global assets in INR + Library tab
 - [x] 2026-12-08 Order-block zones, strength boards, zone charts, research (d) + its paper ledger

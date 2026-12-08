@@ -30,10 +30,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from market_intel import (IST, REF_INDEX, SECTOR_INDICES, breadth_live, collect_stock_news, load_json, nifty500_list,  # noqa: E402
-                          market_headlines, mover_takeaways, movers, news_tone, nse_json, parse_all_indices,
-                          parse_announcements, parse_fii_dii, parse_index_quotes, parse_market_status,
-                          parse_quote_equity, peer_moves, vix_percentile, yahoo_quotes)
+from market_intel import (IST, SECTOR_INDICES, breadth_live, collect_stock_news, fill_missing, load_json,  # noqa: E402
+                          market_headlines, mover_takeaways, movers, news_tone, nifty500_list, nifty500_snapshot,
+                          nse_json, parse_all_indices, parse_announcements, parse_fii_dii, parse_market_status,
+                          peer_moves, vix_percentile, yahoo_quotes)
 from sentiment import adjusted_list, market_mood  # noqa: E402
 
 DATA = ROOT / "docs" / "data"
@@ -230,16 +230,12 @@ def main():
             if last_run[:10] == now.date().isoformat() and last_run[11:16] >= "15:30":
                 print(f"Market {status['status']} and today's closing snapshot is already saved.")
                 return
-        quotes, adv = parse_index_quotes(nse_json(nse, "/api/equity-stockIndices?index=NIFTY%20500", REF_INDEX))
+        quotes, adv = nifty500_snapshot(nse)
         sources["prices"] = "NSE Nifty 500 snapshot" if len(quotes) else None
         want = {p["symbol"] for p in picks} | {p["symbol"] for p in ledger.get("open_positions", [])} | \
                {o["symbol"] for o in ledger.get("queued", [])} | {s["symbol"] for s in sent_doc.get("list", [])}
-        missing = [s for s in want if s not in quotes.index]
         if len(quotes):
-            extra = [parse_quote_equity(s, nse_json(nse, f"/api/quote-equity?symbol={s}")) for s in missing[:25]]
-            extra = [e for e in extra if e]
-            if extra:
-                quotes = pd.concat([quotes, pd.DataFrame(extra).set_index("symbol")])
+            quotes = fill_missing(quotes, want, yahoo_quotes)
         n500 = nifty500_list(nse)
         if not len(quotes):
             syms = list(n500) or list(universe.get("stocks", {}))[:600]
