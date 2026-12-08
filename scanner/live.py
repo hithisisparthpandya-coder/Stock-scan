@@ -248,7 +248,7 @@ def main():
             sys.exit(1)
         for s in quotes.index:            # fill names/industries from the Nifty 500 list and the evening universe
             u = {**universe.get("stocks", {}).get(s, {}), **{k: v for k, v in n500.get(s, {}).items() if v}}
-            if not quotes.at[s, "name"] and u.get("name"):
+            if u.get("name"):             # NSE's snapshot has names in capitals; the list has them properly cased
                 quotes.at[s, "name"] = u["name"]
             if not quotes.at[s, "industry"] and u.get("industry"):
                 quotes.at[s, "industry"] = u["industry"]

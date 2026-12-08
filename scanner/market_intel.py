@@ -23,7 +23,7 @@ from sentiment import adjusted_list, market_mood, mentions, name_keys, score_hea
 IST = ZoneInfo("Asia/Kolkata")
 WWW = "https://www.nseindia.com"
 REF_INDEX = WWW + "/market-data/live-equity-market?symbol=NIFTY%20500"
-SNAPSHOT = "/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol=500"     # 500 = Nifty 500
+SNAPSHOT = "/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol=NIFTY%20500"
 
 MARKET_FEEDS = [
     ("Economic Times", "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"),

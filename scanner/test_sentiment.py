@@ -146,7 +146,8 @@ def test_nifty500_snapshot_rejects_a_partial_or_wrong_index_reply():
         mi.nse_json = lambda nse, path, referer=None: _new_shape(50)
         q, _ = mi.nifty500_snapshot(None)
         assert not len(q)                      # 50 rows is not the Nifty 500: caller falls back to Yahoo
-        mi.nse_json = lambda nse, path, referer=None: _new_shape(500)
+        # NSE answers symbol=500 with a 50-stock index; only the full index name returns all 500 (checked 2026-12-08)
+        mi.nse_json = lambda nse, path, referer=None: _new_shape(500 if path.endswith("symbol=NIFTY%20500") else 50)
         q, _ = mi.nifty500_snapshot(None)
         assert len(q) == 500
         mi.nse_json = lambda nse, path, referer=None: None
