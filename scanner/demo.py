@@ -17,7 +17,11 @@ def _frame(sym, close, vol, highpad=0.01, lowpad=0.01, high=None, low=None):
     vol = np.asarray(vol, float)
     h = close * (1 + highpad) if high is None else high
     lo = close * (1 - lowpad) if low is None else low
-    return pd.DataFrame({"date": d, "symbol": sym, "high": h, "low": lo, "close": close,
+    # open: previous close plus a small deterministic gap, kept inside the day's range (gives the demo
+    # app real red/green candles for the order-block charts)
+    g = np.random.default_rng(sum(map(ord, sym))).normal(0, 0.006, len(close))
+    o = np.clip(np.r_[close[0], close[:-1]] * (1 + g), np.minimum(lo, close), np.maximum(h, close))
+    return pd.DataFrame({"date": d, "symbol": sym, "open": o, "high": h, "low": lo, "close": close,
                          "volume": vol, "turnover_cr": close * vol / 1e7})
 
 

@@ -148,7 +148,7 @@ def demo_inputs(universe: dict, now: dt.datetime):
         pc = c["close"]
         last = pc * (1 + ch / 100)
         rows.append({"symbol": s, "name": c.get("name") or s.title(), "industry": c.get("industry") or inds[k % len(inds)],
-                     "open": pc * (1 + ch / 300), "high": max(last, pc) * 1.004, "low": min(last, pc) * 0.996,
+                     "open": pc * (1 + ch / 1000), "high": max(last, pc) * 1.004, "low": min(last, pc) * 0.996,
                      "last": last, "prev_close": pc, "pchange": ch, "volume": (c.get("avgvol20") or 1e5) * rng.uniform(0.5, 3),
                      "value_cr": 20.0, "year_high": pc * 1.3, "year_low": pc * 0.7, "chg30d": None})
     quotes = pd.DataFrame(rows).set_index("symbol")
@@ -164,6 +164,30 @@ def demo_inputs(universe: dict, now: dt.datetime):
     indices = {"NIFTY 50": {"last": 25350.0, "pchange": 0.42}, "INDIA VIX": {"last": 13.2, "pchange": -2.1},
                "NIFTY BANK": {"last": 52000.0, "pchange": 0.8}, "NIFTY IT": {"last": 41000.0, "pchange": -0.6}}
     return quotes, adv, headlines, stock_items, indices, {"fii": 1250.0, "dii": 800.0, "date": "demo"}
+
+
+def live_boards(quotes: pd.DataFrame, universe: dict) -> dict | None:
+    """Bullish / Bearish strength boards for the evening's 200-stock board universe, on this snapshot."""
+    from orderblock import board, strength
+    bu = universe.get("board") or {}
+    res = universe.get("results") or {}
+    rows = []
+    for sym, u in bu.items():
+        if sym not in quotes.index or not u.get("adr"):
+            continue
+        q = quotes.loc[sym]
+        vals = [q.get(k) for k in ("open", "high", "low", "last")]
+        if any(v is None or pd.isna(v) or v <= 0 for v in vals):
+            continue
+        rows.append({"symbol": sym, "name": q.get("name") or "", "industry": q.get("industry") or "",
+                     "last": round(float(q["last"]), 2), "pchange": None if pd.isna(q.get("pchange")) else round(float(q["pchange"]), 2),
+                     "strength": float(strength(*vals, u["adr"])), "zones": u.get("zones"),
+                     "event": "results soon" if sym in res else None})
+    if not rows:
+        return None
+    b = board(rows)
+    b["universe"] = len(rows)
+    return b
 
 
 def main():
@@ -284,6 +308,11 @@ def main():
             d["live_note"] = "traded below the stop – setup failed"
 
     watch = watchlist(picks, ledger, sent_doc.get("list", []), quotes)
+    try:   # order-block strength boards on live prices (research d – display only)
+        boards = live_boards(quotes, universe)
+    except Exception as e:
+        print(f"Live boards failed: {type(e).__name__}: {e}")
+        boards = None
     today = now.date().isoformat()
     sent = set(prev.get("alerts_sent", [])) if prev.get("generated_at", "")[:10] == today else set()
     new = alerts_for(watch, sent, today)
@@ -304,7 +333,7 @@ def main():
         "industries": sorted([p for p in peers.values() if p["n"] >= 3], key=lambda p: -p["median"]),
         "mood": mood, "news_tone": tone,
         "movers": mv, "takeaways": mover_takeaways(mv, peers),
-        "watch": watch, "dynamic": dyn,
+        "watch": watch, "dynamic": dyn, "boards": boards,
         "prices": {w["symbol"]: {k: (round(w[k], 2) if isinstance(w.get(k), float) else w.get(k))
                                  for k in ("last", "pchange", "open", "high", "low")} for w in watch if w.get("last")},
         "alerts_today": [k.split("|", 1)[1] for k in sorted(sent)],

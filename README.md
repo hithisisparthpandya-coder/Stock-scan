@@ -74,6 +74,19 @@ The app has two modes: **📈 Stocks** (swing scanner, paper trading) and **🏦
   for small SIPs; outcome ranges from every historical start month (weak / typical / strong).
 - Past returns don't guarantee future returns. A screen, not investment advice.
 
+## 🧱 Zones tab (order blocks – test only)
+Inspired by order-block.com, rebuilt on free NSE data and checked against 10 years of history before being trusted.
+- **Bullish / Bearish strength boards** for the 200 most-traded stocks: today's move from the open ÷ the stock's average
+  daily range (50 sessions), counted only when the move is one-sided; max 2 per industry. Live during market hours
+  (from the ~15-minute NSE snapshot), last close otherwise. Stocks with results within 7 days are flagged and get no levels.
+- **Zone chart** for any board stock, pick or paper position (tap it): daily candles, bullish/bearish order-block boxes,
+  Z (zone edge), S1 (stop beyond the far edge), R1 (high/low since the break), R:R and a position size from your
+  capital and 1% risk. Pick cards open the same chart.
+- **First retests today**: stocks that came back into a fresh bullish zone, sized like a pick. Not traded, not in Telegram.
+- The order-block result (research d) and every other research idea now show in the **Strategy lab**.
+- Rules live in `scanner/orderblock.py`; written down from the site before testing, not tuned. Daily, not 5-minute,
+  because intraday history isn't free. Live picks stay on the baseline funnel.
+
 ## Strategy lab (backtest)
 1. Actions → **Strategy backtest** → Run workflow. The first run downloads NSE bhavcopies from 2015 (1.5–3 h);
    it then refreshes itself on the first Sunday of each month in a few minutes.
@@ -90,6 +103,7 @@ One idea a week is added to the backtest report: the latest under `research`, al
 - [x] (b) Breakouts only, no pullbacks (baseline and adaptive funnels, all other settings unchanged) — added 2026-11-22
 - Paper test of (b) approved 2026-11-22: each scan also runs the adaptive funnel with breakouts only and paper-trades it in `docs/data/ledger_breakout.json` (shown in **Paper record**). The live picks are unchanged.
 - [x] (c) Wider trailing exit: once +1R, exit on a close below the 50-day average instead of the prior 20-day low (baseline and adaptive funnels, all else unchanged) — added 2026-11-29
+- [x] (d) Order-block first retest on daily candles – the method order-block.com sells (zone = last opposite candle before a fast break of a swing high/low; buy the first return into the zone, stop below it), plus a "do zones hold?" study of every retest — added 2026-12-08 at your request
 - Queue empty: new ideas need your go-ahead.
 
 ## Your settings
@@ -105,6 +119,7 @@ Edit `scanner/config.json`: `capital` (update as your account grows), `risk_pct`
 - `scanner/live.py`, `market_intel.py`, `sentiment.py` — intraday live job, movers analysis, news and the sentiment equations (`test_sentiment.py` tests them)
 - `scanner/run.py` — daily entry point (`--demo` runs on synthetic data with no network)
 - `scanner/test_funnel.py` — tests; the workflow runs them before every scan
+- `scanner/orderblock.py` — order-block zones, strength boards and zone-chart data (research d; tests in `test_backtest.py`)
 - `scanner/mf.py`, `mf_classify.py` — mutual fund screening, model portfolios, SIP/lump-sum ranges
 - `docs/` — the iPhone web app (reads `docs/data/picks.json`), ATM logo and fonts
 - `desktop/` — the Windows app (Electron): tray, notifications, installer script

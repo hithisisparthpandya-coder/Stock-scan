@@ -5,6 +5,7 @@ Two strategies:
   adaptive  – regime-adaptive momentum: the market regime (green / amber / red) decides which
               setups are allowed and how much is risked; stocks are ranked by volatility-adjusted
               6- and 12-month momentum (similar in spirit to NSE's momentum index method).
+Research only (never live_strategy): orderblock – first retest of a daily order block (orderblock.py).
 
 All signals for day i use only data up to and including day i. Trades fill at day i+1's open.
 """
@@ -135,6 +136,8 @@ def signals(f: dict, P: dict, i: int, cfg: dict, strategy: str, excluded: set | 
     counts.append(("Not excluded (surveillance / bands)", int(m.sum())))
     m &= _liquid_mask(s, cfg)
     counts.append(("Liquid", int(m.sum())))
+    if strategy == "orderblock":       # research (d), backtest only – never live_strategy
+        return _orderblock_signals(f, P, i, cfg, s, m, counts)
     m &= (s["close"] > s["sma50"]) & (s["sma50"] > s["sma200"]) & (s["sma200"] > s["sma200_prev"])
     counts.append(("Uptrend", int(m.sum())))
 
@@ -197,6 +200,40 @@ def signals(f: dict, P: dict, i: int, cfg: dict, strategy: str, excluded: set | 
             "low_priced": bool(r["close"] < cfg["low_price_threshold"])}
            for sym, r in c.iterrows()]
     return out, counts, risk
+
+
+# ---------------------------------------------------------------- research: order-block retest
+def _orderblock_signals(f: dict, P: dict, i: int, cfg: dict, s: pd.DataFrame, m: pd.Series, counts: list):
+    """Research (d): first retest of a daily bullish order block (rules in orderblock.py). Needs
+    f["ob_sig"], f["ob_bot"], f["ob_tgt"] from orderblock.compute(). Same market filter, risk and stop
+    limits as the baseline; 'trading with the trend' (their VWAP rule) becomes close > 50-day average."""
+    if not bool(f["market_ok"].iloc[i]):
+        counts.append(("Market filter (Nifty > 50 DMA)", 0))
+        return [], counts, 0.0
+    m &= s["close"] > s["sma50"]
+    counts.append(("Above 50-day average", int(m.sum())))
+    sig = f["ob_sig"].iloc[i].reindex(s.index).fillna(False).astype(bool)
+    m &= sig
+    counts.append(("First retest of an order block", int(m.sum())))
+    s["stop"] = f["ob_bot"].iloc[i].reindex(s.index) * (1 - cfg["stop_buffer"])
+    s["target"] = f["ob_tgt"].iloc[i].reindex(s.index)
+    s["risk_pct"] = (s["close"] - s["stop"]) / s["close"]
+    m &= (s["risk_pct"] >= cfg.get("min_stop_pct", 0)) & (s["risk_pct"] <= cfg["max_stop_pct"])
+    counts.append((f"Stop {cfg.get('min_stop_pct', 0)*100:.1f}–{cfg['max_stop_pct']*100:.0f}% away", int(m.sum())))
+    c = s[m].copy()
+    if len(c):
+        c["rr"] = (c["target"] - c["close"]) / (c["close"] - c["stop"])
+        c["score"] = c["rr"].rank(pct=True).fillna(0)
+        c = c.sort_values("score", ascending=False)
+    out = [{"symbol": sym, "setup": "Order block retest", "close": float(r["close"]), "stop": float(r["stop"]),
+            "risk_pct": float(r["risk_pct"]), "vol_ratio": float(r["vol_ratio"]) if pd.notna(r["vol_ratio"]) else 0.0,
+            "score": float(r["score"]), "mom_pct": None if pd.isna(r["mom_pct"]) else float(r["mom_pct"]),
+            "ret63": None if pd.isna(r["ret63"]) else float(r["ret63"]),
+            "sma50": float(r["sma50"]), "sma200": float(r["sma200"]) if pd.notna(r["sma200"]) else 0.0,
+            "turnover_cr": float(r["avgturn20"]), "low_priced": bool(r["close"] < cfg["low_price_threshold"]),
+            "target": None if pd.isna(r["target"]) else float(r["target"])}
+           for sym, r in c.iterrows()]
+    return out, counts, cfg["risk_pct"]
 
 
 # ---------------------------------------------------------------- research: momentum portfolio

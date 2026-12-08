@@ -139,6 +139,23 @@
   .prog b{display:block;height:100%;border-radius:3px}
   .liveline{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:13px}
   .liveline b{font-size:15px;font-variant-numeric:tabular-nums}
+  /* ---- order-block zones ---- */
+  .brd{padding:0;overflow:hidden}
+  .brow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .brow:last-child{border-bottom:0} .brow:active{background:var(--soft)}
+  .brow .rk{font-weight:800;font-size:12px;color:var(--muted);text-align:center}
+  .brow .sb{grid-column:2/4;height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
+  .brow .sb b{display:block;height:100%;border-radius:2px}
+  .brow .zl{grid-column:2/4;font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+  .zc{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--muted)}
+  .zc.in{background:var(--warn-bg);color:var(--warn)} .zc.up{background:var(--ok-bg);color:var(--ok)} .zc.dn{background:var(--bad-bg);color:var(--bad)}
+  .sheet{position:fixed;inset:0;background:rgba(10,20,15,.45);display:none;z-index:20;align-items:flex-end;justify-content:center}
+  .sheet.on{display:flex}
+  .sheet .panel{background:var(--bg);width:100%;max-width:820px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+  @media (min-width:700px){ .sheet{align-items:center} .sheet .panel{border-radius:16px} }
+  .sheet .bar1{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .sheet .bar1 input{flex:1;min-width:0;font:600 15px "Archivo",sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .ztable td:first-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -155,7 +172,7 @@
     </div>
   </header>
   <nav class="tabs mode"><button id="mode-stocks" class="on">📈 Stocks</button><button id="mode-mf">🏦 Mutual funds</button></nav>
-  <nav class="tabs" id="stock-tabs"><button id="tab-live" class="on">⚡ Live</button><button id="tab-today">Today's picks</button><button id="tab-paper">Paper record</button><button id="tab-lab">Strategy lab</button></nav>
+  <nav class="tabs" id="stock-tabs"><button id="tab-live" class="on">⚡ Live</button><button id="tab-today">Today's picks</button><button id="tab-zones">🧱 Zones</button><button id="tab-paper">Paper record</button><button id="tab-lab">Strategy lab</button></nav>
   <div class="sub" id="asof">Loading…</div>
   <div id="app"></div>
   <footer>
@@ -164,6 +181,7 @@
   </footer>
 </main>
 <div class="toast" id="toast"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Zone chart"><div class="panel" id="sheet-panel"></div></div>
 
 <script>
 const $ = (s, el=document) => el.querySelector(s);
@@ -201,7 +219,7 @@ async function getData(){
 
 async function load(){
   $("#asof").textContent = "Loading…";
-  for(const t of ["live","today","paper","lab"]) $("#tab-"+t).classList.toggle("on", TAB===t);
+  for(const t of ["live","today","zones","paper","lab"]) $("#tab-"+t).classList.toggle("on", TAB===t);
   clearInterval(LIVE_TIMER); LIVE_TIMER = null;
   if(TAB === "live") return loadLive();
   $("#mode-stocks").classList.toggle("on", TAB!=="mf"); $("#mode-mf").classList.toggle("on", TAB==="mf");
@@ -209,6 +227,7 @@ async function load(){
   if(TAB === "mf") return loadMF();
   if(TAB === "lab") return loadLab();
   if(TAB === "paper") return loadPaper();
+  if(TAB === "zones") return loadZones();
   try{
     const d = await getData();
     if(d.setup) return renderSetup();
@@ -306,7 +325,7 @@ function render(d, live, sc){
         <tr><td>Rank score</td><td>${p.score}</td></tr>
       </table>
       <button data-copy="${esc(p.symbol)} | Entry ${p.entry} | Stop ${p.stop} | Target ${p.target} | Qty ${p.qty}">Copy for Planner</button>
-      <button data-open="${esc(p.symbol)}">Chart ↗</button>
+      <button data-open="${esc(p.symbol)}" data-list="${esc(picks.map(x => x.symbol).join(","))}">📊 Zone chart</button>
       </div></details>`;}).join("") + `</div>`;
 
   let right = scorecardCard(sc);
@@ -685,9 +704,153 @@ function renderLab(d){
       fs.rankings.map(r => `<tr><td style="white-space:normal">${esc(r.label)}</td><td>${cell(r.in_sample["5d"])}</td><td>${cell(r.out_of_sample["5d"])}</td><td>${cell(r.out_of_sample["20d"])}</td></tr>`).join("") +
       `</table></div><p class="sub" style="margin:8px 0 0">Each cell: share of picks in the top 10% / bottom 10% of all liquid stocks (random = 10% / 10%), and the average return vs the median stock. Bought at the next open.</p></div>`;
   }
+  const RA = d.research_all || [];
+  if(RA.length){
+    const rowsR = RA.flatMap(r => r.variants ? Object.values(r.variants).map(v => [v.label, v.out_of_sample, v.has_edge])
+                                             : [[r.label, r.out_of_sample, r.beats_nifty_in_sample && r.beats_nifty_out_of_sample]]);
+    h += `<h2>Research ideas (test only)</h2><div class="card scroll"><table class="mt"><tr><th>Idea · unseen years</th><th>CAGR</th><th>Nifty</th><th>Worst fall</th><th>Passes</th></tr>` +
+      rowsR.map(([lab, o, ok]) => `<tr><td style="white-space:normal">${esc(lab)}</td><td>${pct(o.strategy.cagr_pct)}</td><td>${pct(o.nifty.cagr_pct)}</td><td>${pct(o.strategy.max_drawdown_pct,false)}</td><td>${ok ? "✓" : "✗"}</td></tr>`).join("") +
+      `</table><p class="sub" style="margin:8px 0 0">Swing variants pass with ≥30 trades, ≥0.1R a trade and profit factor ≥1.2 unseen / ≥1.1 design years. Portfolios pass by beating Nifty in both periods. None is used live without your approval.</p></div>`;
+    const OBR = RA.find(r => r.id === "d_order_block"), zh = OBR && OBR.zone_hold;
+    if(zh && zh.all){ const zr = (lab, x) => x && x.signals ? `<tr><td>${lab}</td><td>${x.signals.toLocaleString("en-IN")}</td><td><b>${x.r1_first_pct}%</b></td><td>${x.stop_first_pct}%</td><td>${x.breakeven_hit_pct}%</td><td>${x.avg_r}</td></tr>` : "";
+      h += `<h2>Do order-block zones hold?</h2><div class="card scroll"><table class="mt"><tr><th>Every first retest</th><th>Signals</th><th>R1 first</th><th>Stop first</th><th>Break-even</th><th>Avg R</th></tr>${zr("Design years", zh.in_sample)}${zr("Unseen years", zh.out_of_sample)}</table>
+        <p class="sub" style="margin:8px 0 0">Bought at the next open; whichever came first within ${zh.horizon_days} days. ${esc(zh.note || "")}</p></div>`; }
+  }
   h += `<h2>How it was tested</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(d.assumptions||[]).map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`;
   h += `</div></div>`;
   $("#app").innerHTML = h;
+}
+
+// ---------------- Order-block zones (research d – test only) ----------------
+let CHARTS = null, CHART_LIST = [], CHART_SYM = null, ZVIEW = null;
+const CFGV = {capital:35000, risk_pct:0.01, max_position_pct:0.25, stop_buffer:0.005};
+async function getCharts(){ if(!CHARTS) CHARTS = await getJSON("charts.json"); return CHARTS; }
+const whereCls = w => w === "in zone" ? "in" : w === "above zone" ? "up" : "dn";
+function boardRows(rows, side){
+  if(!rows || !rows.length) return `<div class="empty" style="padding:14px">No one-sided ${side} moves.</div>`;
+  const mx = Math.max(...rows.map(r => Math.abs(r.strength))) || 1, list = rows.map(r => r.symbol).join(",");
+  const col = side === "bullish" ? "var(--tgt)" : "var(--stop)";
+  return rows.map((r, i) => { const lv = r.levels;
+    return `<div class="brow" data-open="${esc(r.symbol)}" data-list="${esc(list)}" role="button" tabindex="0">
+      <span class="rk">${i+1}</span>
+      <div style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><b class="sym" style="font-size:16px">${esc(r.symbol)}</b> <span class="name">${esc(r.industry || r.name || "")}</span></div>
+      <div style="text-align:right"><div class="chg">${sgn(r.pchange)}</div><div class="name">${inr(r.last)}</div></div>
+      <div class="sb"><b style="width:${Math.max(3, Math.min(100, 100*Math.abs(r.strength)/mx))}%;background:${col}"></b></div>
+      <div class="zl"><span>${Math.abs(r.strength)}× an average day</span>${r.event ? `<span class="zc dn">⚠ ${esc(r.event)} – no levels</span>` :
+        lv ? `<span class="zc ${whereCls(lv.where)}">${esc(lv.where)}</span><span>Z ${inr(lv.z)} · S1 ${inr(lv.s1)} · R1 ${inr(lv.r1)}${lv.rr ? ` · R:R 1:${lv.rr}` : ""}</span>` : `<span>no active zone</span>`}</div>
+    </div>`; }).join("");
+}
+async function loadZones(){
+  let ob = null, live = null, bt = null, pk = null;
+  try{ ob = await getJSON("orderblock.json"); }catch(e){}
+  if(!ob){ $("#asof").textContent = "Order-block zones";
+    $("#app").innerHTML = `<div class="card empty">Zones and strength boards appear after the next evening scan.</div>`; return; }
+  try{ live = await getJSON("live.json"); }catch(e){}
+  try{ bt = await getJSON("backtest.json"); }catch(e){}
+  try{ pk = await getData(); if(pk && pk.config) Object.assign(CFGV, pk.config); }catch(e){}
+  renderZones(ob, live, bt);
+}
+function zoneBacktestBanner(bt){
+  const R = ((bt && bt.research_all) || []).find(r => r.id === "d_order_block");
+  if(!R) return `<div class="banner warn">The order-block backtest hasn't run yet. Its result will show here and in the Strategy lab after the next Strategy backtest run.</div>`;
+  const v = R.variants.orderblock, o = v.out_of_sample, zh = (R.zone_hold || {}).out_of_sample || {};
+  return `<div class="banner ${v.has_edge ? "ok" : "bad"}">10-year backtest, unseen years (from ${esc(bt.oos_start)}): ${pct(o.strategy.cagr_pct)} a year vs Nifty ${pct(o.nifty.cagr_pct)} · ${o.strategy.trades} trades, avg ${num(o.strategy.avg_r)}R` +
+    (zh.signals ? ` · price reached R1 before the stop in ${zh.r1_first_pct}% of ${zh.signals.toLocaleString("en-IN")} retests (break-even needs ${zh.breakeven_hit_pct}%)` : "") +
+    `<br><span style="font-weight:400">${v.has_edge ? "Passed the edge test – still paper-test before any real money." : "No proven edge – use the zones as a map, not as buy signals."}</span></div>`;
+}
+function renderZones(ob, live, bt){
+  const lb = live && live.boards && live.generated_at && live.generated_at.slice(0,10) > ob.as_of ? live.boards : null;
+  const view = (ZVIEW === "close" || !lb) ? "close" : "live";
+  const B = view === "live" ? lb : ob.boards;
+  $("#asof").textContent = view === "live"
+    ? `Live boards · NSE snapshot ${new Date(live.generated_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})} (${ago(live.generated_at)}) · zones from the close of ${fmtDate(ob.as_of)}`
+    : `Boards and zones at the close of ${new Date(ob.as_of+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}`;
+  let h = `<div class="banner warn">🧪 Test only. Order blocks and liquidity, the method order-block.com sells, moved to daily candles so it can be tested on 10 years of NSE data. Nothing here changes Today's picks.</div>`;
+  h += zoneBacktestBanner(bt);
+  if(lb) h += `<div class="seg" style="margin:0 0 10px"><button data-zv="live" class="${view==="live"?"on":""}">⚡ Live</button><button data-zv="close" class="${view==="close"?"on":""}">Last close</button></div>`;
+  h += `<div class="card"><div class="nums" style="margin-top:0">
+    <div class="num"><span>Stocks on the boards</span><b>${(B && B.universe) || ob.universe}</b><span>200 most traded</span></div>
+    <div class="num"><span>With a recent zone</span><b>${ob.zones_found}</b></div>
+    <div class="num"><span>First retests today</span><b>${(ob.retests||[]).length}</b></div></div></div>`;
+  h += `<div class="two"><div><h2>Bullish board</h2><div class="card brd">${boardRows(B.bullish, "bullish")}</div></div>
+        <div><h2>Bearish board</h2><div class="card brd">${boardRows(B.bearish, "bearish")}</div></div></div>`;
+  h += `<p class="sub">Strength = today's move from the open ÷ the stock's average daily range (last 50 sessions), counted only when the move is one-sided (more than twice as far on one side of the open as the other). Max 2 per industry. Tap a stock for its zone chart.</p>`;
+  const rt = ob.retests || [];
+  h += `<h2>First retests today (test only)</h2>` + (rt.length ? `<div class="grid">` + rt.map(r => `<div class="card" data-open="${esc(r.symbol)}" data-list="${esc(rt.map(x=>x.symbol).join(","))}" style="cursor:pointer">
+      <div class="row1"><div style="min-width:0"><div class="sym">${esc(r.symbol)}</div><div class="name">${esc(r.name||"")}</div></div><span class="tag p">Order block retest</span></div>
+      ${r.event ? `<div class="chips"><span class="chip wc">⚠ ${esc(r.event)}</span></div>` : ""}
+      <div class="nums"><div class="num"><span>Close</span><b>${inr(r.entry)}</b></div><div class="num stop"><span>Stop (S1)</span><b>${inr(r.stop)}</b></div>
+        <div class="num tgt"><span>R1</span><b>${inr(r.r1)}</b></div><div class="num"><span>R:R</span><b>${r.rr != null ? "1:" + r.rr : "–"}</b></div>
+        <div class="num"><span>Qty at 1% risk</span><b>${r.qty}</b></div><div class="num"><span>Max loss</span><b>${inr(r.max_loss,0)}</b></div></div></div>`).join("") + `</div>`
+    : `<div class="card empty">No stock came back into a fresh bullish zone today.</div>`);
+  h += `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">How the zones are drawn</summary><div class="sub" style="white-space:pre-wrap;margin:10px 0 0">${esc(ob.rules || "")}</div></details>`;
+  $("#app").innerHTML = h;
+}
+
+async function openChart(sym, list){
+  let C = null;
+  try{ C = await getCharts(); }catch(e){}
+  if(!C || !C.stocks || !C.stocks[sym]){ openExternal("https://www.tradingview.com/chart/?symbol=NSE%3A" + encodeURIComponent(sym)); return; }
+  CHART_LIST = (list && list.length ? list : Object.keys(C.stocks)).filter(s => C.stocks[s]);
+  if(!CHART_LIST.includes(sym)) CHART_LIST.unshift(sym);
+  CHART_SYM = sym; renderChart();
+  $("#sheet").classList.add("on"); document.body.style.overflow = "hidden";
+}
+function closeChart(){ $("#sheet").classList.remove("on"); document.body.style.overflow = ""; }
+function stepChart(d){ const i = CHART_LIST.indexOf(CHART_SYM); CHART_SYM = CHART_LIST[(i + d + CHART_LIST.length) % CHART_LIST.length]; renderChart(); }
+function zoneLv(z, side){ return side === "bull" ? {Z:z.top, S1:z.bot, R1:z.ext} : {Z:z.bot, S1:z.top, R1:z.ext}; }
+function candleSVG(C, s){
+  const k = C.stocks[s], zs = (C.zones || {})[s] || {}, dates = C.dates, n = k.c.length;
+  const W = Math.round(Math.max(360, Math.min(760, (window.innerWidth || 760) - 52))), H = Math.round(W * .48), pL = 6, pR = 64, pT = 10, pB = 22, step = (W - pL - pR) / n, cw = Math.max(2, step * .62);
+  const zl = Object.entries(zs).filter(([_, z]) => z.status !== "broken");
+  const vals = [...k.h, ...k.l].filter(v => v != null);
+  zl.forEach(([side, z]) => { const L = zoneLv(z, side); vals.push(L.Z, L.S1, L.R1); });
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .05 || 1; lo -= pad; hi += pad;
+  const X = i => pL + step * (i + .5), Y = v => pT + (hi - v) / (hi - lo) * (H - pT - pB);
+  let g = "";
+  for(let t = 0; t <= 4; t++){ const v = lo + (hi - lo) * t / 4, y = Y(v);
+    g += `<line x1="${pL}" x2="${W-pR}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${W-pR+4}" y="${y+3}" font-size="10" fill="var(--muted)">${v.toFixed(v < 100 ? 2 : 0)}</text>`; }
+  for(let i = 0; i < n; i += W < 500 ? 15 : 10) g += `<text x="${X(i)}" y="${H-6}" font-size="10" fill="var(--muted)" text-anchor="middle">${fmtDate(dates[i])}</text>`;
+  Object.entries(zs).forEach(([side, z]) => {
+    let b = dates.indexOf(z.born); if(b < 0) b = z.born < dates[0] ? 0 : n - 1;
+    const x = X(b) - step / 2, bull = side === "bull";
+    g += `<rect x="${x}" y="${Y(z.top)}" width="${W - pR - x}" height="${Math.max(2, Y(z.bot) - Y(z.top))}" fill="${bull ? "var(--ok-bg)" : "var(--bad-bg)"}" stroke="${bull ? "var(--tgt)" : "var(--stop)"}" stroke-width="1" ${z.status === "broken" ? 'stroke-dasharray="4 3" opacity=".55"' : 'opacity=".9"'}/>` +
+      `<text x="${Math.max(pL + 2, Math.min(x + 4, W - pR - 112))}" y="${bull ? Y(z.bot) + 12 : Y(z.top) - 4}" font-size="10" font-weight="700" fill="${bull ? "var(--tgt)" : "var(--stop)"}">${bull ? "Bullish" : "Bearish"} OB · ${esc(z.status)}</text>`;
+  });
+  for(let i = 0; i < n; i++){ const o = k.o[i], h = k.h[i], l = k.l[i], c = k.c[i]; if(c == null) continue;
+    const up = c >= o, col = up ? "var(--tgt)" : "var(--stop)", y1 = Y(Math.max(o, c)), y2 = Y(Math.min(o, c));
+    g += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}"/><rect x="${X(i) - cw/2}" y="${y1}" width="${cw}" height="${Math.max(1, y2 - y1)}" fill="${up ? "var(--card)" : col}" stroke="${col}"/>`; }
+  const sm = k.sma50.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");
+  if(sm) g += `<polyline points="${sm}" fill="none" stroke="#E8B000" stroke-width="1.5"/>`;
+  const label = (v, txt, col, dash) => `<line x1="${pL}" x2="${W-pR}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-width="1" ${dash ? 'stroke-dasharray="5 4"' : ""}/>` +
+    `<rect x="${W-pR+1}" y="${Y(v)-7}" width="${pR-2}" height="14" rx="3" fill="${col}"/><text x="${W-pR+4}" y="${Y(v)+3}" font-size="10" font-weight="700" fill="var(--bg)">${txt} ${v.toFixed(v < 100 ? 2 : 1)}</text>`;
+  zl.forEach(([side, z]) => { const L = zoneLv(z, side), col = side === "bull" ? "var(--tgt)" : "var(--stop)";
+    g += label(L.Z, "Z", col) + label(L.S1, "S1", "var(--muted)", true) + label(L.R1, "R1", "var(--gold-ink)", true); });
+  const last = k.c[n - 1]; g += label(last, "▶", "var(--ink)");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(s)} daily candles with order-block zones">${g}</svg>`;
+}
+function renderChart(){
+  const C = CHARTS, s = CHART_SYM, k = C.stocks[s], zs = (C.zones || {})[s] || {}, last = k.c[k.c.length - 1];
+  const pos = CHART_LIST.indexOf(s) + 1;
+  let rows = Object.entries(zs).map(([side, z]) => { const L = zoneLv(z, side), bull = side === "bull";
+    const stop = bull ? L.S1 * (1 - CFGV.stop_buffer) : L.S1 * (1 + CFGV.stop_buffer), r = Math.abs(L.Z - stop);
+    const rr = r > 0 ? Math.abs(L.R1 - L.Z) / r : null;
+    const qty = bull && r > 0 ? Math.floor(Math.min(CFGV.capital * CFGV.risk_pct / r, CFGV.capital * CFGV.max_position_pct / L.Z)) : null;
+    return `<tr><td><span class="zc ${bull ? "up" : "dn"}">${bull ? "Bullish" : "Bearish"}</span> ${esc(z.status)}</td><td>${inr(z.bot)}–${inr(z.top)}</td><td>${inr(L.Z)}</td><td>${inr(stop)}</td><td>${inr(L.R1)}</td><td>${rr ? "1:" + rr.toFixed(1) : "–"}</td><td>${qty != null ? qty + `<br><span class="sub">risk ${inr(qty * r, 0)}</span>` : "short – n/a"}</td><td>${fmtDate(z.born)}${z.touched ? `<br><span class="sub">retested ${fmtDate(z.touched)}</span>` : ""}</td></tr>`; }).join("");
+  $("#sheet-panel").innerHTML = `<div class="bar1"><button data-step="-1" aria-label="Previous">‹</button><button data-step="1" aria-label="Next">›</button>
+      <input id="chart-q" list="chart-syms" placeholder="Search stock" autocomplete="off" aria-label="Search stock">
+      <datalist id="chart-syms">${Object.keys(C.stocks).map(x => `<option value="${esc(x)}">${esc((C.names||{})[x] || "")}</option>`).join("")}</datalist>
+      <button data-close aria-label="Close">✕</button></div>
+    <div class="row1"><div style="min-width:0"><div class="sym">${esc(s)}</div><div class="name">${esc((C.names||{})[s] || "")}</div></div>
+      <div style="margin-left:auto;text-align:right"><b>${inr(last)}</b><div class="name">close ${fmtDate(C.as_of)} · ${pos}/${CHART_LIST.length}</div></div></div>
+    <div class="card" style="padding:8px;margin-top:8px">${candleSVG(C, s)}
+      <div class="legend"><span><i style="background:var(--tgt)"></i>Bullish zone (support)</span><span><i style="background:var(--stop)"></i>Bearish zone (resistance)</span><span><i style="background:#E8B000"></i>50-day average</span></div></div>
+    ${rows ? `<div class="card scroll"><table class="mt ztable"><tr><th>Zone</th><th>Range</th><th>Z</th><th>Stop</th><th>R1</th><th>R:R</th><th>Qty (1%)</th><th>Formed</th></tr>${rows}</table></div>`
+           : `<div class="card sub">No order block in the last 60 sessions.</div>`}
+    <p class="sub">Daily candles. Z = the zone edge price comes back to · S1/Stop = beyond the far edge (+0.5% buffer) · R1 = the high (low) since the break. Size comes from the zone: 1% of ₹${Number(CFGV.capital).toLocaleString("en-IN")} ÷ (Z − stop), capped at ${Math.round(CFGV.max_position_pct*100)}% of capital. Test only – not a buy signal.</p>
+    <button data-tv="${esc(s)}">Open in TradingView ↗</button>`;
+  const q = $("#chart-q");
+  q.onchange = () => { const v = q.value.trim().toUpperCase(); if(C.stocks[v]){ if(!CHART_LIST.includes(v)) CHART_LIST.push(v); CHART_SYM = v; renderChart(); } };
 }
 
 function openExternal(url){ desktop ? desktop.openExternal(url) : window.open(url, "_blank"); }
@@ -695,15 +858,28 @@ document.addEventListener("click", async e => {
   const c = e.target.closest("[data-copy]");
   if(c){ try{ await navigator.clipboard.writeText(c.dataset.copy); toast("Copied"); }catch{ toast("Copy failed"); } }
   const o = e.target.closest("[data-open]");
-  if(o) openExternal("https://www.tradingview.com/chart/?symbol=NSE%3A" + encodeURIComponent(o.dataset.open));
+  if(o){ e.preventDefault(); openChart(o.dataset.open, o.dataset.list ? o.dataset.list.split(",") : null); }
+  const tv = e.target.closest("[data-tv]");
+  if(tv) openExternal("https://www.tradingview.com/chart/?symbol=NSE%3A" + encodeURIComponent(tv.dataset.tv));
+  if(e.target.id === "sheet" || e.target.closest("[data-close]")) closeChart();
+  const st = e.target.closest("[data-step]");
+  if(st) stepChart(Number(st.dataset.step));
+  const zv = e.target.closest("[data-zv]");
+  if(zv){ ZVIEW = zv.dataset.zv; load(); }
   const a = e.target.closest(".circ a");
   if(a && desktop){ e.preventDefault(); desktop.openExternal(a.href); }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeChart();
+  if($("#sheet").classList.contains("on") && e.target.tagName !== "INPUT" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) stepChart(e.key === "ArrowLeft" ? -1 : 1);
+  const b = e.target.closest && e.target.closest(".brow"); if(b && e.key === "Enter") b.click();
 });
 $("#refresh").onclick = load;
 $("#tab-today").onclick = () => { TAB = "today"; load(); };
 $("#tab-live").onclick = () => { TAB = "live"; load(); };
 $("#tab-lab").onclick = () => { TAB = "lab"; load(); };
 $("#tab-paper").onclick = () => { TAB = "paper"; load(); };
+$("#tab-zones").onclick = () => { TAB = "zones"; load(); };
 $("#mode-stocks").onclick = () => { TAB = "live"; load(); };
 $("#mode-mf").onclick = () => { TAB = "mf"; load(); };
 if(desktop){ const b=$("#settings"); b.hidden=false; b.onclick=renderSetup; desktop.onScanUpdated(() => load()); }

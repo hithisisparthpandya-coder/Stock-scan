@@ -263,17 +263,108 @@ def test_report_has_research_section():
     hist, nifty = make_long_history(years=3, n_stocks=40)
     rep = bt_report.run(hist, nifty, CFG, demo=True)
     r = rep["research_all"][1]
-    assert r["id"] == "a2_momentum_market_filter" and len(rep["research_all"]) == 4
+    assert r["id"] == "a2_momentum_market_filter" and len(rep["research_all"]) == 5
     assert "time_in_market_pct" in r["out_of_sample"]["strategy"] and r["idle_cash_variant"]["all"]
     b = rep["research_all"][2]
     assert b["id"] == "b_breakout_only" and set(b["variants"]) == {"baseline", "adaptive"}
-    c = rep["research"]
+    c = rep["research_all"][3]
     assert c["id"] == "c_wide_trail_sma50" and set(c["variants"]) == {"baseline", "adaptive"}
     assert "cagr_pct" in c["variants"]["baseline"]["out_of_sample"]["nifty"]
     assert "cagr_pct" in b["variants"]["adaptive"]["out_of_sample"]["nifty"]
     assert r["in_sample"]["strategy"]["cagr_pct"] is not None and "cagr_pct" in r["out_of_sample"]["nifty"]
+    d = rep["research"]
+    assert d["id"] == "d_order_block" and set(d["variants"]) == {"orderblock"}
+    assert "cagr_pct" in d["variants"]["orderblock"]["out_of_sample"]["nifty"] and "zone_hold" in d
     s = json.dumps(rep, default=str)
     assert "NaN" not in s
+
+
+# ---------------------------------------------------------------- research d: order blocks
+OB_BARS = [(100, 101, 99, 100)] * 6 + [
+    (100, 104, 99.5, 103),      # 6  swing high 104 (known on day 8)
+    (103, 103.5, 101, 101.5),   # 7
+    (101.5, 102, 100, 100.5),   # 8
+    (100.5, 101, 98, 98.5),     # 9  last red candle → zone 98–101
+    (99, 103, 98.8, 102.8),     # 10
+    (103, 108, 102.9, 107.5),   # 11 closes above 104 with a fair-value gap → zone born
+    (107.5, 109, 106, 108.5),   # 12
+    (108, 108.5, 104, 105),     # 13
+    (105, 105.5, 100.5, 101.5), # 14 first return into the zone, closes inside → signal
+    (101.5, 104, 101, 103.5),   # 15
+    (103.5, 104, 99.5, 100),    # 16 second touch – no new signal
+]
+
+
+def _ob(bars):
+    import orderblock
+    P, f = _panel(bars)
+    return orderblock.compute(P, f, CFG)
+
+
+def test_order_block_first_retest_signal():
+    ob = _ob(OB_BARS)
+    days = list(np.nonzero(ob["ob_sig"]["AAA"].values)[0])
+    assert days == [14], days
+    assert ob["ob_top"]["AAA"].iloc[14] == 101 and ob["ob_bot"]["AAA"].iloc[14] == 98
+    assert ob["ob_tgt"]["AAA"].iloc[14] == 109          # highest high since the break, before the retest
+    z = ob["zones"]["AAA"]["bull"]
+    assert z["status"] == "retested" and z["top"] == 101 and z["bot"] == 98
+
+
+def test_order_block_no_lookahead():
+    full = _ob(OB_BARS)["ob_sig"]["AAA"].values
+    for n in range(8, len(OB_BARS) + 1):
+        part = _ob(OB_BARS[:n])["ob_sig"]["AAA"].values
+        assert (part == full[:n]).all(), n
+
+
+def test_order_block_close_below_zone_kills_it():
+    bars = OB_BARS[:14] + [(105, 105.5, 96, 97)]        # dives through the zone and closes below it
+    ob = _ob(bars)
+    assert not ob["ob_sig"]["AAA"].values.any()
+    assert ob["zones"]["AAA"]["bull"]["status"] == "broken"
+
+
+def test_order_block_needs_displacement():
+    import orderblock
+    # creeps over 104: no fair-value gap in the 3 bars, and the close is less than 1 ATR (5) above the zone
+    slow = OB_BARS[:10] + [(99, 101.5, 98.8, 101.2), (101.2, 104.6, 101, 104.5), (104.5, 105, 103, 104),
+                           (104, 104.2, 102, 102.5), (102.5, 102.6, 100.5, 101.5)]
+    P, f = _panel(slow)
+    f["atr14"] = f["atr14"] * 0 + 5
+    assert not orderblock.compute(P, f, CFG)["ob_sig"]["AAA"].values.any()
+    f["atr14"] = f["atr14"] * 0 + 2       # same bars with a 2-point ATR: the close is 3.5 above the zone → counts
+    assert orderblock.compute(P, f, CFG)["ob_sig"]["AAA"].values.any()
+
+
+def test_strength_and_levels():
+    import orderblock as ob
+    assert float(ob.strength(100, 105, 99, 104, 4)) == 1.0          # one-sided up day
+    assert float(ob.strength(100, 103, 98, 102, 4)) == 0.0          # went both ways
+    assert float(ob.strength(100, 101, 94, 95, 5)) == -1.0          # one-sided down day
+    lv = ob.zone_levels({"top": 101, "bot": 98, "ext": 109, "status": "fresh", "born": "x"}, "bull", 104)
+    assert lv["where"] == "above zone" and lv["rr"] == 2.7
+    rows = [{"symbol": f"S{i}", "industry": "Banks" if i < 4 else "IT", "last": 100, "pchange": 1,
+             "strength": 1 - i / 10, "zones": {}} for i in range(6)]
+    b = ob.board(rows, top=20, per_sector=2)
+    assert [r["symbol"] for r in b["bullish"]] == ["S0", "S1", "S4", "S5"] and b["bearish"] == []
+
+
+def test_orderblock_strategy_signals_flow_into_backtest():
+    import orderblock
+    P, f = _panel(OB_BARS + [(102, 106, 101.8, 105.5)] * 3)
+    ob = orderblock.compute(P, f, CFG)
+    idx = P["C"].index
+    f.update({k: v for k, v in ob.items() if k != "zones"})
+    f.update({"market_ok": pd.Series(True, index=idx), "sma50": P["C"] * 0 + 90, "sma200": P["C"] * 0 + 80,
+              "sma200_prev": P["C"] * 0 + 79, "ema20": P["C"], "avgvol20": P["C"] * 0 + 1, "avgturn20": P["C"] * 0 + 100,
+              "hh20": P["H"], "low3": P["L"], "low10": P["L"], "days": P["C"] * 0 + 500, "ret63": P["C"] * 0,
+              "mom_pct": P["C"] * 0 + 0.5})
+    P["V"] = P["C"] * 0 + 1
+    cands, counts, risk = signals(f, P, 14, CFG, "orderblock", set())
+    assert [c["symbol"] for c in cands] == ["AAA"] and abs(cands[0]["stop"] - 98 * 0.995) < 1e-9
+    assert risk == CFG["risk_pct"] and cands[0]["setup"] == "Order block retest"
+    assert signals(f, P, 13, CFG, "orderblock", set())[0] == []
 
 
 if __name__ == "__main__":  # noqa

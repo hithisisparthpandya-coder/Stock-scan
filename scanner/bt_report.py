@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -220,6 +221,100 @@ def research_wide_trail(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> dic
     return out
 
 
+# Research d: order-block first retest on daily candles (rules fixed in orderblock.py from what
+# order-block.com publishes; nothing tuned). Runs through the same portfolio engine and exits as the
+# baseline, plus a plain "does the zone hold?" study of every signal.
+def zone_hold_study(P: dict, f: dict, cfg: dict, split, start_i: int, horizon: int = 20) -> dict:
+    """Every first-retest signal (no market filter, no position limits): buy the next open, then see
+    which comes first within `horizon` days – the stop (zone bottom − buffer) or R1 (high since the
+    break). Same-day touches of both count as the stop. R is measured from the actual open."""
+    O, H, L = P["O"].values, P["H"].values, P["L"].values
+    sig = f["ob_sig"].values
+    bot, tgt = f["ob_bot"].values, f["ob_tgt"].values
+    dates = P["C"].index
+    T = len(dates)
+    rows = []
+    for i, j in zip(*np.nonzero(sig)):
+        if i < start_i or i + 1 >= T:
+            continue
+        o, stop, t = O[i + 1, j], bot[i, j] * (1 - cfg["stop_buffer"]), tgt[i, j]
+        if not (o > stop > 0) or not (t > o):
+            continue
+        R = o - stop
+        out, r = "open", None
+        for d in range(i + 1, min(T, i + 1 + horizon)):
+            if L[d, j] <= stop:
+                out, r = "stop", (min(O[d, j], stop) - o) / R if d > i + 1 else -1.0
+                break
+            if H[d, j] >= t:
+                out, r = "R1", (t - o) / R
+                break
+        if r is None:
+            last = P["C"].values[min(T - 1, i + horizon), j]
+            r = (last - o) / R if last > 0 else 0.0
+        rows.append((dates[i], out, r, (t - o) / R))
+    if not rows:
+        return {}
+    df = pd.DataFrame(rows, columns=["date", "out", "r", "rr"])
+
+    def summ(x):
+        if not len(x):
+            return {}
+        return {"signals": int(len(x)), "r1_first_pct": round(float((x["out"] == "R1").mean() * 100), 1),
+                "stop_first_pct": round(float((x["out"] == "stop").mean() * 100), 1),
+                "neither_pct": round(float((x["out"] == "open").mean() * 100), 1),
+                "avg_r": round(float(x["r"].mean()), 3), "median_rr_offered": round(float(x["rr"].median()), 2),
+                "breakeven_hit_pct": round(float(100 / (1 + x["rr"].median())), 1)}
+    return {"horizon_days": horizon, "all": summ(df), "in_sample": summ(df[df["date"] < split]),
+            "out_of_sample": summ(df[df["date"] >= split]),
+            "note": "Before costs. Breakeven hit rate = the share of R1-first trades needed to break even at the "
+                    "median R:R offered; a zone 'works' only if R1-first is clearly above it."}
+
+
+def research_order_block(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> dict:
+    t1 = time.time()
+    from orderblock import OB, compute
+    ob = compute(P, f, cfg)
+    f2 = {**f, **{k: v for k, v in ob.items() if k != "zones"}}
+    print(f"order blocks computed ({time.time() - t1:.0f}s): {int(ob['ob_sig'].values.sum())} first-retest signals")
+    res = run_backtest(P, f2, cfg, "orderblock")
+    e = res.equity
+    ne = n.reindex(e.index).ffill() / n.reindex(e.index).ffill().iloc[0] * cfg["bt_capital"]
+
+    def nif(a=None, b=None):
+        m = pd.Series(True, index=ne.index)
+        if a is not None:
+            m &= ne.index >= pd.Timestamp(a)
+        if b is not None:
+            m &= ne.index < pd.Timestamp(b)
+        nm = metrics(ne[m], None)
+        nm.pop("trades", None)
+        return nm
+    ins, oos = slice_metrics(res, end=split), slice_metrics(res, start=split)
+    v = {"label": "Order-block first retest (daily)", "all": metrics(e, res.trades),
+         "in_sample": {"strategy": ins, "nifty": nif(None, split)},
+         "out_of_sample": {"strategy": oos, "nifty": nif(split, None)},
+         "has_edge": has_edge(oos, ins, cfg), "yearly": yearly_returns(e),
+         "by_exit": group_stats(res.trades, "reason"),
+         "equity": {d.date().isoformat(): round(x) for d, x in e.resample("W").last().dropna().items()},
+         "recent_trades": res.trades.tail(15).to_dict("records") if len(res.trades) else []}
+    out = {"id": "d_order_block", "label": "Order-block first retest on daily candles (order-block.com rules)",
+           "status": "test only – not used live",
+           "settings": {**OB, "entry": "first return into the zone without a close below it; buy next open",
+                        "stop": "zone bottom − 0.5%", "filters": "Nifty > 50 DMA, close > 50-day average, stop 1.5–8%",
+                        "exits": "same as baseline (breakeven at +1R, half at +2R, trail on 20-day low, 15-day time stop)",
+                        "ranking": "R:R to the high since the break"},
+           "variants": {"orderblock": v},
+           "in_sample": v["in_sample"], "out_of_sample": v["out_of_sample"],
+           "zone_hold": zone_hold_study(P, f2, cfg, split, cfg["bt_warmup"]),
+           "notes": ["order-block.com uses 5-minute candles for intraday trades; free data only allows daily "
+                     "candles, so this tests the same rules on swing trades.",
+                     "Rules were written down from the site before this test and were not adjusted afterwards.",
+                     "Long only – bearish zones appear in the app but can't be traded in a cash account."]}
+    print(f"research d: IS {ins} | OOS {oos} | zone hold {out['zone_hold'].get('out_of_sample')} ({time.time() - t1:.0f}s)")
+    return out
+
+
 def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: set | None = None) -> dict:
     t0 = time.time()
     if exclude:
@@ -283,7 +378,8 @@ def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: se
     rep["research_all"] = [research_momentum_portfolio(P, f, cfg, n, split),
                            research_market_filter(P, f, cfg, n, split),
                            research_breakout_only(P, f, cfg, n, split),
-                           research_wide_trail(P, f, cfg, n, split)]
+                           research_wide_trail(P, f, cfg, n, split),
+                           research_order_block(P, f, cfg, n, split)]
     rep["research"] = rep["research_all"][-1]          # the latest idea
     t2 = time.time()
     from bt_factors import factor_study

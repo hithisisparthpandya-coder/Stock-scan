@@ -105,6 +105,69 @@ def to_pick(c: dict, cfg: dict, risk: float, names: dict) -> dict:
             "turnover_cr": round(c["turnover_cr"], 1), "score": round(c["score"] * 100, 1)}
 
 
+def orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands, data_dir: Path, now) -> dict:
+    """Writes orderblock.json (daily boards + first retests, test only) and charts.json (zone charts), and
+    adds the board universe (average range + zones) to universe.json for the intraday board."""
+    import math
+    import orderblock as obm
+    ob = obm.compute(P, feat, cfg)
+    i = len(P["C"]) - 1
+    as_of = P["C"].index[-1].date()
+    # board universe: the 200 most-traded stocks (OrderBlock uses ~200 F&O stocks)
+    tight = {s for s, b in bands.items() if b in set(cfg.get("exclude_bands", [2, 5]))}
+    turn = feat["avgturn20"].iloc[i]
+    ok = (P["C"].iloc[i] >= cfg["min_price"]) & turn.notna() & ~turn.index.isin(list(set(excluded) | tight))
+    uni = list(turn[ok].nlargest(200).index)
+    uj = data_dir / "universe.json"
+    try:
+        universe = json.loads(uj.read_text())
+    except Exception:
+        universe = {"stocks": {}}
+    ind = {s: (v or {}).get("industry", "") for s, v in universe.get("stocks", {}).items()}
+    soon = {s for s, d in results.items() if 0 <= (d - as_of).days <= cfg["results_window_days"]} if results else set()
+    adr_prev = (P["H"] - P["L"]).iloc[-51:-1].mean()         # today's board: range of the 50 sessions before today
+    adr_next = obm.avg_daily_range(P)                          # tomorrow's intraday board
+    o, h, l, c = P["O"].iloc[i], P["H"].iloc[i], P["L"].iloc[i], P["C"].iloc[i]
+    pc = P["C"].iloc[i - 1]
+    st = obm.strength(o[uni].values, h[uni].values, l[uni].values, c[uni].values, adr_prev[uni].values)
+    num = lambda x: None if x is None or pd.isna(x) else round(float(x), 2)
+    rows = [{"symbol": s, "name": names.get(s, ""), "industry": ind.get(s, ""), "last": num(c[s]),
+             "pchange": num((c[s] / pc[s] - 1) * 100) if pc[s] > 0 else None, "strength": float(st[k]),
+             "zones": ob["zones"].get(s), "event": "results soon" if s in soon else None}
+            for k, s in enumerate(uni)]
+    boards = obm.board(rows)
+    # first retests today (the research-d rules), sized like a pick
+    f2 = {**feat, **{k: v for k, v in ob.items() if k != "zones"}}
+    raw, counts, risk = signals(f2, P, i, cfg, "orderblock", set(excluded) | tight)
+    retests = []
+    for x in raw[:15]:
+        r = x["close"] - x["stop"]
+        qty = int(min(math.floor(cfg["capital"] * risk / r), math.floor(cfg["capital"] * cfg["max_position_pct"] / x["close"]))) if r > 0 else 0
+        retests.append({"symbol": x["symbol"], "name": names.get(x["symbol"], ""), "entry": num(x["close"]),
+                        "stop": num(x["stop"]), "r1": num(x.get("target")), "qty": qty, "max_loss": round(qty * r),
+                        "rr": None if not x.get("target") else round((x["target"] - x["close"]) / r, 1),
+                        "risk_pct": round(x["risk_pct"] * 100, 2), "event": "results soon" if x["symbol"] in soon else None,
+                        "zone": (ob["zones"].get(x["symbol"]) or {}).get("bull")})
+    # charts: board universe + anything the app shows
+    show = set(uni) | {p["symbol"] for p in picks} | {p["symbol"] for p in led.get("open_positions", [])} | \
+        {r["symbol"] for r in retests}
+    charts = obm.chart_pack(P, feat, sorted(show), bars=60)
+    charts["zones"] = {s: ob["zones"][s] for s in charts["stocks"] if s in ob["zones"]}
+    charts["names"] = {s: names.get(s, "") for s in charts["stocks"]}
+    charts["as_of"] = as_of.isoformat()
+    (data_dir / "charts.json").write_text(json.dumps(charts, ensure_ascii=False, separators=(",", ":")))
+    universe["board"] = {s: {"adr": num(adr_next[s]), "zones": ob["zones"].get(s)} for s in uni}
+    uj.write_text(json.dumps(universe, ensure_ascii=False, default=str))
+    doc = {"as_of": as_of.isoformat(), "generated_at": now.isoformat(timespec="minutes"),
+           "universe": len(uni), "zones_found": sum(1 for s in uni if (ob["zones"].get(s) or {})),
+           "boards": boards, "retests": retests, "retest_funnel": [{"stage": k, "count": v} for k, v in counts],
+           "rules": obm.__doc__.split("\n\n", 1)[1].strip(), "status": "test only – not used for live picks"}
+    (data_dir / "orderblock.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False, default=str))
+    print(f"Order blocks: {doc['zones_found']} of {len(uni)} board stocks have a zone; {len(retests)} first retests today")
+    return {"retests": [r["symbol"] for r in retests], "bullish_top": [r["symbol"] for r in boards["bullish"][:5]],
+            "bearish_top": [r["symbol"] for r in boards["bearish"][:5]]}
+
+
 def expected_session(now: dt.datetime, publish_hour: int = 18) -> dt.date:
     """Latest weekday whose NSE bhavcopy should be out by `now` (IST). Before 6 pm the day's file
     isn't expected yet, so a run that GitHub's scheduler starts late (e.g. 4 am the next day) still
@@ -227,6 +290,13 @@ def main():
         import traceback
         traceback.print_exc()
         result.setdefault("warnings_internal", []).append(f"Breakout paper ledger failed: {type(e).__name__}")
+    try:   # research (d): order-block zones, strength boards and zone charts for the app – never the live picks
+        result["orderblock"] = orderblock_outputs(P, feat, cfg, picks, led, names, results, excluded, bands,
+                                                  OUT.parent, now)
+    except Exception as e:  # optional layer – never lose the main scan over it
+        import traceback
+        traceback.print_exc()
+        result.setdefault("warnings_internal", []).append(f"Order-block layer failed: {type(e).__name__}")
     result["generated_at"] = now.isoformat(timespec="minutes")
     result["config"] = {k: cfg[k] for k in ("capital", "risk_pct", "max_position_pct", "reward_risk",
                                             "min_turnover_cr", "vol_mult", "max_stop_pct", "min_roe",
