@@ -10,6 +10,10 @@ on:
         description: "Last slot already handled (set automatically; leave empty)"
         type: string
         default: ""
+      budget_min:
+        description: "Minutes before handing off (default 340; a small value tests the hand-off)"
+        type: string
+        default: "340"
   schedule:
     - cron: "11,41 * * * *"
 
@@ -34,4 +38,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           AFTER: ${{ inputs.after }}
+          BUDGET_MIN: ${{ inputs.budget_min || '340' }}
         run: python3 scanner/keeper.py
