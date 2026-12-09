@@ -261,6 +261,7 @@ async function load(){
     let live = null, sc = null;
     try{ live = await getJSON("live.json"); }catch(e){}
     try{ sc = await getJSON("scorecard.json"); }catch(e){}
+    try{ BT_VERDICT = (await getJSON("backtest.json")).verdict || null; }catch(e){ BT_VERDICT = null; }
     render(d, live, sc);
   }catch(e){
     $("#asof").textContent = "Couldn't load the latest scan.";
@@ -288,12 +289,22 @@ async function renderSetup(){
   $("#demo").onclick = async () => { await desktop.saveSettings({dataUrl:"demo", autoStart:$("#autostart").checked}); load(); };
 }
 
+let BT_VERDICT = null;
+// the strategy behind today's picks, judged by its own 10-year backtest on unseen years
+function verdictBanner(strategy){
+  const v = BT_VERDICT;
+  if(!v || v.recommended === strategy) return "";
+  const passed = v[strategy + "_has_edge"];
+  if(passed) return "";
+  return `<div class="banner bad">The ${esc(strategy)} strategy behind these picks did not beat the bar on unseen years in its 10-year backtest. Treat them as a watchlist to paper-test, not as buy signals – details in Strategy lab.</div>`;
+}
 function render(d, live, sc){
   const gen = d.generated_at ? new Date(d.generated_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "";
   $("#asof").textContent = `Close of ${new Date(d.as_of+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}` + (gen ? ` · scanned ${gen}` : "");
   const m = d.market || {};
   let top = "";
   if(d.demo) top += `<div class="banner warn">Demo data – these are not real stocks. Real picks appear after the first live scan.</div>`;
+  top += verdictBanner(d.strategy || "baseline");
   top += m.ok === true ? `<div class="banner ok">● Market filter ON – Nifty ${m.close?.toLocaleString("en-IN")} is above its 50 DMA (${m.sma50?.toLocaleString("en-IN")}). New trades allowed.</div>`
        : m.ok === false ? `<div class="banner bad">● Market filter OFF – Nifty below its 50 DMA. No new trades today; watch only.</div>`
        : `<div class="banner warn">● Market filter unknown – check Nifty vs its 50 DMA manually.</div>`;
@@ -961,8 +972,8 @@ function renderLibrary(d){
   const rows2 = [["Selector", S], ["All strategies, equal weight", d.equal_weight_all || {}], ["Nifty 50", N]];
   h += `<h2>Selector, unseen vs design years</h2><div class="card scroll"><table class="mt"><tr><th></th><th>CAGR unseen</th><th>Worst fall</th><th>Sharpe</th><th>CAGR design</th></tr>` +
     rows2.map(([lab, x]) => `<tr><td>${lab}</td><td>${pct((x.out_of_sample||{}).cagr_pct)}</td><td>${pct((x.out_of_sample||{}).max_drawdown_pct,false)}</td><td>${num((x.out_of_sample||{}).sharpe)}</td><td>${pct((x.in_sample||{}).cagr_pct)}</td></tr>`).join("") +
-    Object.entries(S.sensitivity || {}).map(([k, x]) => `<tr><td class="sub">Check: ${k.replace("lookback_", "").replace("m", "-month")} lookback</td><td>${pct((x.out_of_sample||{}).cagr_pct)}</td><td>${pct((x.out_of_sample||{}).max_drawdown_pct,false)}</td><td>${num((x.out_of_sample||{}).sharpe)}</td><td>–</td></tr>`).join("") +
-    `</table><p class="sub" style="margin:8px 0 0">The selector's rules (36-month Sharpe, best 3 that beat cash, max 1 crypto, 0.5% switching cost) were fixed before testing. Other lookbacks are shown only to check it isn't fragile – they are not used.</p></div>`;
+    Object.entries(S.sensitivity || {}).map(([k, x]) => `<tr><td class="sub">Check: ${esc(x.label || k.replace("lookback_", "").replace("m", "-month") + " lookback")}</td><td>${pct((x.out_of_sample||{}).cagr_pct)}</td><td>${pct((x.out_of_sample||{}).max_drawdown_pct,false)}</td><td>${num((x.out_of_sample||{}).sharpe)}</td><td>–</td></tr>`).join("") +
+    `</table><p class="sub" style="margin:8px 0 0">The selector's rules (36-month Sharpe, best 3 that beat cash, max 1 crypto, 0.5% switching cost) were fixed before testing. The checks below the line are shown only to see whether it is fragile, or what costs and tax take – they are never used to choose its rules.</p></div>`;
   h += `</div><div>`;
   h += `<h2>Recent choices</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(S.recent||[]).map(x => `<li><b>${fmtDate(x.month)}</b>: ${x.chosen.length ? x.chosen.map(id => esc((byId[id]||{}).label ? byId[id].label.split(" (")[0].split(":")[0] : id)).join(" · ") : "cash"}</li>`).join("")}</ul></div>`;
   const CH = d.current_holdings || {};

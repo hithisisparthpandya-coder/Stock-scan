@@ -370,6 +370,32 @@ def walk_forward(M: pd.DataFrame, crypto: set, lookback: int = SEL["lookback"], 
     return pd.Series(dict(eq), dtype=float), log
 
 
+STCG = 0.208      # Indian short-term capital-gains tax on listed equity: 20% (from 23 Jul 2024) + 4% cess
+
+
+def after_tax(e: pd.Series, rate: float = STCG) -> pd.Series:
+    """Month-end equity after paying `rate` on each calendar year's gain at the December month end, with
+    losses carried forward. A rough check for a strategy that switches monthly (so almost every gain is
+    short-term); the year-to-date gain at the end of the series is left untaxed."""
+    e = e.dropna()
+    if len(e) < 2:
+        return e.copy()
+    out, a, a0, loss = [e.iloc[0]], float(e.iloc[0]), float(e.iloc[0]), 0.0
+    for t in range(1, len(e)):
+        a *= e.iloc[t] / e.iloc[t - 1]
+        if e.index[t].month == 12:
+            g = a - a0
+            if g > 0:
+                taxable = max(0.0, g - loss)
+                loss = max(0.0, loss - g)
+                a -= rate * taxable
+            else:
+                loss += -g
+            a0 = a
+        out.append(a)
+    return pd.Series(out, index=e.index, dtype=float)
+
+
 def deflated_sharpe(r: pd.Series, n_trials: int, sr_var: float) -> float | None:
     """Bailey & López de Prado: probability that the best of n_trials strategies has a true Sharpe > 0,
     given the spread of Sharpe ratios across trials (all per-period, monthly)."""
@@ -480,10 +506,17 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
         log[-1]["data_to"] = pd.Timestamp(data_end).date().isoformat()
     ew = (1 + M.pct_change(fill_method=None).mean(axis=1, skipna=True)).cumprod() * 100
     sens = {}
+
+    def check(key, label, s2, sliced=False):
+        s2 = s2.iloc[first:] if first is not None and not sliced else s2
+        sens[key] = {"label": label, "all": stats(s2), "out_of_sample": stats(s2[s2.index >= sp - pd.offsets.MonthEnd(1)])}
+    # checks only: shown next to the fixed rules, never used to pick them
     for lb in (12, 24, 60):
-        s2, _ = walk_forward(M, crypto, lookback=lb, min_hist=min(SEL["min_hist"], lb))
-        sens[f"lookback_{lb}m"] = {"all": stats(s2.iloc[first:] if first is not None else s2),
-                                   "out_of_sample": stats(s2[s2.index >= sp - pd.offsets.MonthEnd(1)])}
+        check(f"lookback_{lb}m", f"{lb}-month lookback", walk_forward(M, crypto, lookback=lb, min_hist=min(SEL["min_hist"], lb))[0])
+    check("switch_cost_1pct", "1% switch cost", walk_forward(M, crypto, switch_cost=0.01)[0])
+    check("top_2", "Best 2, not 3", walk_forward(M, crypto, top=2)[0])
+    check("top_5", "Best 5, not 3", walk_forward(M, crypto, top=5)[0])
+    check("after_tax", "After 20.8% tax", after_tax(sel), sliced=True)
     srs = [r["all"].get("sharpe") for r in rows if r["all"].get("sharpe") is not None]
     best = max(rows, key=lambda r: r["all"].get("sharpe") or -9)
     best_r = M[best["id"]].pct_change(fill_method=None).dropna()
@@ -511,6 +544,7 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
            "notes": ["Every strategy uses its published textbook settings; none was tuned to this data.",
                      "Stock strategies trade ₹35,000 with whole shares and the app's costs; asset strategies pay 0.2% per unit of turnover.",
                      "Global assets are in rupees; indices exclude dividends (understates buy-and-hold by ~1–2% a year). Debt/cash = 6% a year.",
+                     "The after-tax check charges 20.8% (20% short-term capital gains + 4% cess) on each calendar year's gain, losses carried forward. Crypto (30%, losses can't be set off) and debt (slab rate) would be taxed more; the ₹1.25 lakh long-term exemption isn't applied because a monthly switcher rarely holds a year.",
                      "Crypto: at most one of the selector's three slots. Indian tax on crypto (30% + 1% TDS) is not deducted.",
                      "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
                      "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."]}

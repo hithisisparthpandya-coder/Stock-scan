@@ -32,7 +32,7 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Post-results drift – only once a results-date history is collected
 
 ## Checks to add to the selector (shown as sensitivity, never used to choose settings)
-- [ ] Switching cost 1% · top 2 and top 5 slots · Indian capital-gains tax drag
+- [x] 2026-12-10 Switching cost 1% · top 2 and top 5 slots · Indian capital-gains tax drag (20.8% STCG on each year's gain)
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done

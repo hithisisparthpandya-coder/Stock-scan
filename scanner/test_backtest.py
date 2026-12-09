@@ -432,6 +432,34 @@ def test_selector_caps_crypto_and_holds_cash_when_nothing_beats_it():
     assert log[-1]["chosen"] == [] and eq.iloc[-1] > 100       # all cash, earning the cash rate
 
 
+def test_after_tax_curve_taxes_each_years_gain_and_carries_losses_forward():
+    import library
+    idx = pd.to_datetime(["2020-12-31", "2021-12-31", "2022-12-31", "2023-12-31"])
+    e = pd.Series([100.0, 110.0, 99.0, 121.0], index=idx)      # +10, -10%, +22.2%
+    a = library.after_tax(e, rate=0.2)
+    assert abs(a.iloc[1] - 108.0) < 1e-9                         # 10 gain → 2 tax
+    assert abs(a.iloc[2] - 108.0 * 0.9) < 1e-9                   # loss year: no tax, 10.8 loss carried forward
+    g = 97.2 * (121 / 99 - 1)                                    # 2023 gain on the after-tax balance
+    assert abs(a.iloc[3] - (97.2 + g - 0.2 * max(0, g - 10.8))) < 1e-9
+    m = pd.Series(100 * 1.01 ** np.arange(25), index=pd.date_range("2021-01-31", periods=25, freq="ME"))
+    am = library.after_tax(m, rate=0.2)
+    assert am.iloc[-1] < m.iloc[-1] and np.allclose(am.iloc[:11], m.iloc[:11])   # taxed only at the year end
+
+
+def test_selector_checks_are_reported_but_settings_unchanged():
+    import library
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    import bt_report
+    rep = bt_report.run(hist, nifty, CFG, demo=True)
+    lib = rep.pop("_library")
+    s = lib["selector"]["sensitivity"]
+    assert {"lookback_12m", "lookback_24m", "lookback_60m", "switch_cost_1pct", "top_2", "top_5", "after_tax"} <= set(s)
+    assert all(x["label"] for x in s.values())
+    assert lib["selector"]["settings"] == library.SEL == {"lookback": 36, "min_hist": 24, "top": 3, "switch_cost": 0.005, "max_crypto": 1}
+    so, at = lib["selector"]["all"], s["after_tax"]["all"]
+    assert at["cagr_pct"] <= so["cagr_pct"]
+
+
 def test_signal_portfolio_accounting():
     import library
     P, _ = _panel([(100, 101, 99, 100)] * 5 + [(110, 111, 109, 110)] * 3)

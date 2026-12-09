@@ -122,7 +122,8 @@ Inspired by order-block.com, rebuilt on free NSE data and checked against 10 yea
 The **walk-forward selector** picks, at each month end and using only earlier months, the 3 strategies with the best
 36-month Sharpe that beat a 6% liquid fund (max one crypto; empty slots in cash; 0.5% cost per switch). Its record on
 years it never saw is compared with Nifty, and a deflated Sharpe ratio shows how likely the best strategy's edge is real
-after trying this many. Built by `scanner/library.py` and `global_assets.py` during **Strategy backtest** → `docs/data/library.json`.
+after trying this many. Checks shown beside it (never used to pick its rules): other lookbacks, a 1% switching cost,
+best 2 or 5 instead of 3, and an after-tax line (20.8% short-term gains tax on each year's gain). Built by `scanner/library.py` and `global_assets.py` during **Strategy backtest** → `docs/data/library.json`.
 **What the stock strategies hold** (`current_holdings` in `library.json`): each rule strategy's open paper positions
 (entry date, entry price, return) plus the buys/sells its last close triggers for the next open; each monthly
 strategy's list from the last month end, sized for a fresh ₹35,000 account (15 slots), with a preview of what
