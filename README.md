@@ -24,7 +24,7 @@ Picks go to Telegram and to the web app on your iPhone. Free to run.
 6. **iPhone / iPad** — open `https://<your-github-username>.github.io/stock-scan/` in **Safari** → Share → **Add to Home Screen**.
 
 ## Windows app
-1. Run `ATM-Stock-Scan-Setup-1.4.0.exe`. It installs for your user only (no admin rights) with Start-menu and desktop shortcuts.
+1. Run `ATM-Stock-Scan-Setup-1.5.0.exe`. It installs for your user only (no admin rights) with Start-menu and desktop shortcuts.
    The installer is not code-signed, so Windows SmartScreen may say "Windows protected your PC": click **More info → Run anyway**.
 2. On first launch, paste your GitHub Pages address (step 6 above) and tick **Start with Windows** if you want it in the tray.
 3. The app checks for a new scan every 30 minutes while it runs and shows a Windows notification when one lands.

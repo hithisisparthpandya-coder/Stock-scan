@@ -19,7 +19,7 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [x] 2026-12-09 cm-market connector as the first live price + index source (`scanner/cm_market.py`); needs the
       `CM_MARKET_URL` repo secret
 - [x] 2026-12-10 Live session every 2 minutes from cm-market only; live-data branch read by the app via GitHub's API
-- [ ] Windows app: read live.json from the live-data branch too (it gets the ~10-minute Pages copy until rebuilt)
+- [x] 2026-12-10 Windows app 1.5.0 reads live.json from the live-data branch too
 
 ## Strategies to add (textbook settings only, one or two per session)
 - [ ] Donchian 20/10 breakout · MACD(12,26,9) trend · ADX(14) > 25 trend · Keltner channel breakout

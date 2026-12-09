@@ -57,6 +57,27 @@ async function fetchJSON(name = "picks.json") {
 }
 const fetchScan = () => fetchJSON("picks.json");
 
+// live.json: the live-data branch (updated every 2 minutes) via GitHub's API, if newer than the Pages copy (~10 min)
+async function fetchLive() {
+  const pages = await fetchJSON("live.json");
+  const m = (getSettings().dataUrl || "").match(/^https?:\/\/([^./]+)\.github\.io\/([^/?#]+)/i);
+  if (!m) return pages;
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(`https://api.github.com/repos/${m[1]}/${m[2]}/contents/live.json?ref=live-data`,
+      { headers: { Accept: "application/vnd.github.raw+json", "User-Agent": "atm-stock-scan" }, signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) return pages;
+    const data = await r.json();
+    if (pages.data && (pages.data.generated_at || "") > (data.generated_at || "")) return pages;
+    fs.writeFileSync(userFile("last-live.json"), JSON.stringify(data));
+    return { ok: true, data };
+  } catch {
+    return pages;
+  }
+}
+
 async function checkForNewScan() {
   const s = getSettings();
   if (!s.dataUrl || s.dataUrl === "demo") return;
@@ -133,7 +154,7 @@ if (!app.requestSingleInstanceLock()) {
       return true;
     });
     ipcMain.handle("fetch-scan", () => fetchScan());
-    ipcMain.handle("fetch-json", (_e, name) => fetchJSON(String(name)));
+    ipcMain.handle("fetch-json", (_e, name) => String(name) === "live.json" ? fetchLive() : fetchJSON(String(name)));
     ipcMain.handle("open-external", (_e, url) => { if (/^https:\/\//i.test(String(url))) shell.openExternal(url); });
 
     tray = new Tray(nativeImage.createFromPath(TRAY_ICON));
