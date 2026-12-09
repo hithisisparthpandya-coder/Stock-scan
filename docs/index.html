@@ -414,7 +414,7 @@ function pickTracker(picks, live, d){
   const have = rows.filter(r => r[1]);
   let h = `<h2>Live tracker</h2><div class="card">`;
   if(!fresh){
-    h += `<div class="sub" style="margin:0">These picks are from the close of ${fmtDate(d.as_of)}, so the price is still the entry price. Live prices start at 9:15 am IST on the next trading day and refresh about every 15 minutes.</div></div>`;
+    h += `<div class="sub" style="margin:0">These picks are from the close of ${fmtDate(d.as_of)}, so the price is still the entry price. Live prices start at 9:15 am IST on the next trading day and refresh about every 2 minutes.</div></div>`;
     return {html: h, line: () => ""};
   }
   const tot = have.reduce((a, [p, x]) => a + x.pnl, 0), up = have.filter(r => r[1].diff > 0).length, down = have.filter(r => r[1].diff < 0).length;
@@ -449,7 +449,7 @@ async function loadLive(silent){
   }catch(e){
     if(silent) return;
     $("#asof").textContent = "Live market";
-    $("#app").innerHTML = `<div class="card empty">Live data starts with the next market session (Mon–Fri, 9:15 am – 3:30 pm IST). It refreshes about every 15 minutes.</div>`;
+    $("#app").innerHTML = `<div class="card empty">Live data starts with the next market session (Mon–Fri, 9:15 am – 3:30 pm IST). It refreshes about every 2 minutes.</div>`;
   }
 }
 const sgn = (v, d=2) => v == null ? "–" : `<span class="${v>=0?"pos":"neg"}">${v>0?"+":""}${Number(v).toFixed(d)}%</span>`;
