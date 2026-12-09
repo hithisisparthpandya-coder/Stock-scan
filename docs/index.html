@@ -133,7 +133,7 @@
   .bar .t b{position:absolute;top:0;bottom:0}
   .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0B8A4A;margin-right:6px;animation:pulse 1.6s infinite}
   @keyframes pulse{50%{opacity:.25}}
-  .two{display:grid;gap:12px} @media (min-width:700px){ .two{grid-template-columns:1fr 1fr} }
+  .two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)} .two > div{min-width:0} .mv .name,.hl{overflow-wrap:anywhere} @media (min-width:700px){ .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
   .trk td{white-space:nowrap} .trk th{white-space:normal} .trk td:first-child{color:var(--ink)}
   .prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:4px;min-width:70px}
   .prog b{display:block;height:100%;border-radius:3px}
@@ -448,7 +448,11 @@ function renderLive(d){
   const mins = (Date.now() - Date.parse(d.generated_at)) / 60000;
   $("#asof").innerHTML = `${open ? '<span class="live-dot"></span>' : ""}Market ${esc(d.market_status || "–")} · updated ${new Date(d.generated_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})} (${ago(d.generated_at)}) · app re-checks every minute`;
   let h = d.demo ? `<div class="banner warn">Demo data – real live data appears in market hours.</div>` : "";
-  if(open && mins > 35) h += `<div class="banner warn">This snapshot is ${Math.round(mins)} minutes old – GitHub's scheduler may be running late.</div>`;
+  // market hours by the IST clock, whatever the (possibly old) snapshot says
+  const ist = new Date(Date.now() + 330 * 60000), im = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const hours = ist.getUTCDay() >= 1 && ist.getUTCDay() <= 5 && im >= 9 * 60 + 20 && im <= 15 * 60 + 30;
+  if((open || hours) && mins > 35) h += `<div class="banner bad">Live data is ${mins > 120 ? Math.round(mins / 60) + " hours" : Math.round(mins) + " minutes"} old – the updater is behind. Don't act on these prices; check your broker app.</div>`;
+  if(!d.demo && /^Yahoo/.test((d.sources || {}).prices || "")) h += `<div class="banner warn">NSE refused this update, so prices are from Yahoo (~15 minutes delayed); Nifty/VIX, sector and FII/DII figures may be missing.</div>`;
   h += `<div class="sub" style="margin-top:-6px">${esc(d.delay_note || "")}</div>`;
   const ad = d.advance_decline || {}, fl = d.flows || {};
   h += `<div class="card"><div class="nums">

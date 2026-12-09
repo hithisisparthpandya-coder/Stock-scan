@@ -152,6 +152,30 @@ def test_expected_session_handles_late_runs():
     assert expected_session(at(2026, 11, 16, 2, 0)) == dt.date(2026, 11, 13)     # Mon 2 am -> Friday
 
 
+def test_missing_nse_file_alerts_once_when_overdue():
+    import tempfile
+    from run import missing_file_alert
+    IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    want, latest = dt.date(2026, 12, 8), dt.date(2026, 12, 7)
+    with tempfile.TemporaryDirectory() as d:
+        mark = Path(d) / "alerted.txt"
+        early = dt.datetime(2026, 12, 8, 19, 40, tzinfo=IST)
+        assert missing_file_alert(early, want, latest, mark, holidays=set()) is None        # may still be published
+        late = dt.datetime(2026, 12, 9, 6, 3, tzinfo=IST)
+        msg = missing_file_alert(late, want, latest, mark, holidays=set())
+        assert msg and "2026-12-08" in msg
+        assert missing_file_alert(late, want, latest, mark, holidays=set()) is None         # once per date
+        mark.unlink()
+        assert missing_file_alert(late, want, latest, mark, holidays={want}) is None        # NSE holiday: quiet
+
+
+def test_trading_holidays_parse():
+    from nse import parse_holidays
+    data = {"CM": [{"tradingDate": "25-Dec-2026", "description": "Christmas"}, {"tradingDate": "bad"}]}
+    assert parse_holidays(data) == {dt.date(2026, 12, 25)}
+    assert parse_holidays(None) == set()
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

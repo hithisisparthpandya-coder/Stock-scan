@@ -33,6 +33,20 @@ Picks go to Telegram and to the web app on your iPhone. Free to run.
   or locally on Linux with `cd desktop && npm ci && npm run dist` (needs `makensis`).
 - `docs/index.html` is the single UI for both the iPhone and Windows apps; `desktop/sync-ui.js` copies it in.
 
+## ⏱ Keeper – the app's own clock (from 2026-12-09)
+GitHub's built-in scheduler is best-effort, and for this repo it dropped about 90% of the live runs (4 of ~500 landed in
+market hours over 18 trading days) and started the evening scan up to 11 hours late. **Keeper (reliable clock)**
+(`.github/workflows/keeper.yml`, `scanner/keeper.py`) now keeps time instead: it starts **Live market update** every 15 min
+from 9:05 am to 3:50 pm IST (plus 4:05 pm for the closing snapshot) and **Daily stock scan** at 7:35 pm (backup 9:35 pm),
+Mon–Fri, by dispatching them. Dispatched runs start within seconds. It restarts itself before GitHub's 6-hour job limit,
+and a half-hourly schedule revives it if the chain ever breaks. The old schedules stay as a fallback; duplicate runs are
+harmless. To stop everything: Actions → Keeper → ⋯ → Disable workflow.
+- If NSE's file for a trading day still can't be downloaded after 9 pm IST, Telegram gets one "Scan missing" warning
+  (it used to look exactly like a holiday and pass silently).
+- When NSE refuses the live update (HTTP 403, seen from GitHub's servers in market hours), prices fall back to Yahoo
+  (~15 min delayed): the Live tab and every intraday Telegram alert say so. The Live tab also turns red if its data is
+  more than 35 minutes old during market hours.
+
 ## ⚡ Live market tab (intraday)
 Every ~15 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update** (`.github/workflows/live.yml`) writes
 `docs/data/live.json`; the app's **⚡ Live** tab re-checks it every minute while open. It shows:

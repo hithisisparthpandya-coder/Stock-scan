@@ -205,6 +205,21 @@ def expected_session(now: dt.datetime, publish_hour: int = 18) -> dt.date:
     return d
 
 
+def missing_file_alert(now: dt.datetime, want: dt.date, latest: dt.date, mark: Path, holidays: set) -> str | None:
+    """Telegram text when the session's NSE file is 3+ hours overdue (after 9 pm IST) and that day wasn't an NSE
+    holiday – once per date. A download failure used to look exactly like a holiday and passed in silence."""
+    if want in holidays or now.astimezone(IST) < dt.datetime.combine(want, dt.time(21, 0), IST):
+        return None
+    done = set(mark.read_text().split()) if mark.exists() else set()
+    if want.isoformat() in done:
+        return None
+    mark.parent.mkdir(parents=True, exist_ok=True)
+    mark.write_text("\n".join(sorted(done | {want.isoformat()})[-30:]))
+    return (f"⚠️ <b>Scan missing for {want.isoformat()}</b>: NSE's price file couldn't be downloaded "
+            f"(latest on file: {latest.isoformat()}). No picks or paper-ledger update until it arrives; "
+            "the next scheduled run will retry.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true")
@@ -236,7 +251,12 @@ def main():
     latest = hist["date"].max().date()
     want = expected_session(now)
     if not args.demo and latest < want and not os.environ.get("FORCE"):
-        print(f"No NSE file for {want} yet (latest {latest}). Holiday or not published; no alert.")
+        print(f"No NSE file for {want} yet (latest {latest}). Holiday, not yet published, or the download failed.")
+        msg = missing_file_alert(now, want, latest, CACHE / "missing_alerts.txt", nse.trading_holidays())
+        if msg:
+            print("Overdue and not an NSE holiday: alerting.")
+            if not args.no_telegram:
+                send_telegram(msg)
         return
     if not args.demo and OUT.exists() and not os.environ.get("FORCE"):
         prev = json.loads(OUT.read_text())

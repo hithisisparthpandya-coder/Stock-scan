@@ -62,6 +62,15 @@ class NSE:
                 pass
             self._warm = True
 
+    def trading_holidays(self) -> set[dt.date]:
+        """NSE's equity trading holidays for this year (best effort: empty if NSE refuses)."""
+        self._warm_www()
+        try:
+            r = self.s.get(WWW + "/api/holiday-master?type=trading", timeout=20)
+            return parse_holidays(r.json()) if r.status_code == 200 else set()
+        except Exception:
+            return set()
+
     # ---------- daily equity prices ----------
     def bhavcopy(self, d: dt.date) -> pd.DataFrame | None:
         """EQ-series OHLC + volume for one trading day, or None (holiday / not yet published).
@@ -249,6 +258,16 @@ def parse_udiff(content: bytes, d: dt.date) -> pd.DataFrame | None:
 ETF_PATTERN = re.compile(
     r"(ETF\d*$|BEES$|IETF|^LIQUID|^CASH|^MON100$|^MAFANG|^HNGSNG|^NIFTY|^SETF|^GILT|BHARATBOND|^MOM\d|"
     r"^MID150|^NEXT50|^SENSEX|^GOLD\d*$|^SILVER\d*$|^ABSLBANETF|^NASD|^MAKEINDIA|^CPSE|^EBBETF)")
+
+
+def parse_holidays(data) -> set[dt.date]:
+    out = set()
+    for row in (data or {}).get("CM", []) if isinstance(data, dict) else []:
+        try:
+            out.add(dt.datetime.strptime(row.get("tradingDate", ""), "%d-%b-%Y").date())
+        except ValueError:
+            pass
+    return out
 
 
 def is_fund(symbol: str) -> bool:

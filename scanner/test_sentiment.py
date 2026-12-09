@@ -265,6 +265,76 @@ def test_live_holiday_date_and_escaped_alerts():
     (k, txt), = live.alerts_for(w, set(), "2026-12-08")
     assert "M&amp;M" in txt and "M&M (" not in txt
 
+# ---------------------------------------------------------------- keeper: the reliable clock for live + scan
+def _ist(s):
+    return dt.datetime.fromisoformat(s).replace(tzinfo=IST)
+
+
+def test_keeper_slots_cover_the_session_and_the_evening_scan():
+    from keeper import slots
+    wed = slots(dt.date(2026, 12, 9))
+    live = [t for t, wf in wed if wf == "live.yml"]
+    assert live[0].strftime("%H:%M") == "09:05" and live[-1].strftime("%H:%M") == "16:05"
+    assert all((b - a) == dt.timedelta(minutes=15) for a, b in zip(live[:-2], live[1:-1]))   # every 15 min to 15:50
+    assert len([t for t in live if t.strftime("%H:%M") <= "15:50"]) == 28
+    assert [t.strftime("%H:%M") for t, wf in wed if wf == "scan.yml"] == ["19:35", "21:35"]
+    assert slots(dt.date(2026, 12, 12)) == []                      # Saturday
+
+
+def test_keeper_dispatches_each_slot_once_and_hands_off_before_its_time_limit():
+    import keeper
+    clock = [_ist("2026-12-09T08:50")]
+    sent = []
+
+    def sleep_until(t):
+        assert t >= clock[0]
+        clock[0] = t
+    keeper.run(now=lambda: clock[0], sleep_until=sleep_until, dispatch=sent.append, budget=dt.timedelta(hours=5, minutes=40))
+    live = [w for t, w in sent if w == "live.yml"]
+    assert sent[-1][1] == "keeper.yml"                             # successor started before the limit
+    assert clock[0] - _ist("2026-12-09T08:50") <= dt.timedelta(hours=5, minutes=40)
+    assert sent[0] == (_ist("2026-12-09T09:05"), "live.yml") and len(live) == len(set(t for t, w in sent if w == "live.yml"))
+    # the successor starts 2 minutes later and continues without repeating or skipping a slot
+    clock[0] += dt.timedelta(minutes=2)
+    more = []
+    keeper.run(now=lambda: clock[0], sleep_until=sleep_until, dispatch=more.append, budget=dt.timedelta(hours=5, minutes=40))
+    times = [t for t, w in sent + more if w != "keeper.yml"]
+    assert times == sorted(times) and len(times) == len(set(times))
+    assert (_ist("2026-12-09T19:35"), "scan.yml") in more and (_ist("2026-12-09T15:50"), "live.yml") in sent + more
+
+
+def test_keeper_sleeps_through_the_weekend_in_handoffs():
+    import keeper
+    clock = [_ist("2026-12-11T22:00")]                            # Friday night
+    sent = []
+
+    def sleep_until(t):
+        clock[0] = t
+    for _ in range(12):
+        keeper.run(now=lambda: clock[0], sleep_until=sleep_until, dispatch=sent.append, budget=dt.timedelta(hours=5, minutes=40))
+        clock[0] += dt.timedelta(minutes=1)
+    work = [(t, w) for t, w in sent if w != "keeper.yml"]
+    assert work[0] == (_ist("2026-12-14T09:05"), "live.yml")      # first job is Monday's open
+
+
+def test_keeper_dispatch_posts_to_the_github_api():
+    import keeper
+    calls = []
+
+    class R:
+        status_code = 204
+    keeper.dispatch_workflow("live.yml", token="t", repo="o/r", post=lambda url, **kw: calls.append((url, kw)) or R())
+    url, kw = calls[0]
+    assert url == "https://api.github.com/repos/o/r/actions/workflows/live.yml/dispatches"
+    assert kw["json"] == {"ref": "main"} and kw["headers"]["Authorization"] == "Bearer t"
+
+
+def test_delayed_prices_are_labelled_in_alerts():
+    from live import alert_header
+    assert "delayed" not in alert_header({"prices": "NSE Nifty 500 snapshot"})
+    assert "~15 min delayed" in alert_header({"prices": "Yahoo Finance (~15 min delayed)"})
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

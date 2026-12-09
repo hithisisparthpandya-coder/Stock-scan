@@ -16,6 +16,9 @@ Everything is research or paper trading: no broker integration, no order placeme
       to new money.
 - [x] 2026-12-08 Fix the backtest schedule (now every Sunday; the old cron ORed day-of-month and day-of-week)
 
+- [ ] **NSE 403 in market hours**: watch how often the keeper's live runs fall back to Yahoo; if most do, find a free
+      source that isn't blocked from GitHub's servers (don't scrape around NSE's block)
+
 ## Strategies to add (textbook settings only, one or two per session)
 - [ ] Donchian 20/10 breakout · MACD(12,26,9) trend · ADX(14) > 25 trend · Keltner channel breakout
 - [ ] IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day)
@@ -31,6 +34,8 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done
+- [x] 2026-12-09 Reliability: Keeper workflow replaces GitHub's dropped cron for live updates (every 15 min) and the
+      evening scan; "scan missing" Telegram alert; delayed-Yahoo labels in the Live tab and alerts; phone overflow fix
 - [x] 2026-12-08 Data fix: NSE's Nifty 500 snapshot (old endpoint retired, 404) moved to its current API, with Yahoo for
       watched stocks outside it; evening sector moves now come from official closes (they had been silently missing)
 - [x] 2026-12-08 Strategy library (28 strategies) + walk-forward selector + global assets in INR + Library tab

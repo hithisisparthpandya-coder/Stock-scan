@@ -140,10 +140,15 @@ def alerts_for(watch: list[dict], sent: set[str], today: str) -> list[tuple[str,
     return new
 
 
-def send_alerts(lines: list[str], app_url: str):
+def alert_header(sources: dict) -> str:
+    delayed = (sources.get("prices") or "").startswith("Yahoo")
+    return "⚡ <b>Intraday alert</b>" + (" <i>(NSE unavailable: Yahoo prices, ~15 min delayed)</i>" if delayed else "")
+
+
+def send_alerts(lines: list[str], app_url: str, header: str = "⚡ <b>Intraday alert</b>"):
     from notify import send_telegram
     if lines:
-        send_telegram("⚡ <b>Intraday alert</b>\n" + "\n".join(lines) + (f"\n{app_url}" if app_url else ""))
+        send_telegram(header + "\n" + "\n".join(lines) + (f"\n{app_url}" if app_url else ""))
 
 
 def demo_inputs(universe: dict, now: dt.datetime):
@@ -334,7 +339,7 @@ def main():
     sent = set(prev.get("alerts_sent", [])) if prev.get("generated_at", "")[:10] == today else set()
     new = alerts_for(watch, sent, today)
     if new and not args.demo and not args.no_telegram and not catch_up:
-        send_alerts([t for _, t in new], app_url)
+        send_alerts([t for _, t in new], app_url, alert_header(sources))
     sent |= {k for k, _ in new}
 
     out = {
