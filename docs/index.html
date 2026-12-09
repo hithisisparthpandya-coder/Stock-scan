@@ -908,6 +908,23 @@ function selectorCard(L){
     ${p ? `<div class="sub" style="margin:8px 0 0">Paper switch at the first close after ${fmtDate(p.decided)} (${fmtDate(p.month)} choice):</div>` + p.slots.map(s => slot(s, false)).join("") : ""}
     <p class="sub" style="margin:8px 0 0">Follows finished month-end choices only, with the backtest's costs. Paper only – no orders are placed.</p></div>`;
 }
+// what a stock strategy holds now (rule strategies: open paper positions; monthly: last month-end list)
+function holdingsHtml(x){
+  if(!x) return "";
+  const sg = v => `${v >= 0 ? "+" : ""}${v}%`, open = s => `<span class="chip" data-open="${esc(s)}" style="cursor:pointer">${esc(s)}</span>`;
+  if(x.kind === "rules"){
+    let t = x.hold.length ? `<div class="chips">${x.hold.map(h => `<span class="chip" data-open="${esc(h.symbol)}" style="cursor:pointer" title="since ${esc(h.since)} at ${inr(h.entry)}">${esc(h.symbol)} ${sg(h.ret_pct)}</span>`).join("")}</div>`
+                          : `<div class="sub" style="margin:4px 0 0">No open position – all ${x.slots} slots in cash.</div>`;
+    if(x.buy_next_open.length) t += `<div class="sub" style="margin:6px 0 0">Buy at the next open: ${x.buy_next_open.map(esc).join(", ")}</div>`;
+    if(x.sell_next_open.length) t += `<div class="sub" style="margin:6px 0 0">Sell at the next open: ${x.sell_next_open.map(esc).join(", ")}</div>`;
+    return t + `<div class="sub" style="margin:4px 0 0">${x.hold.length}/${x.slots} slots · after the ${fmtDate(x.as_of)} close</div>`;
+  }
+  if(x.cash) return `<div class="sub" style="margin:4px 0 0">In cash for the month – Nifty was below its 200-day average at the ${fmtDate(x.picked_on)} month end.</div>`;
+  const nw = (x.today||[]).map(h => h.symbol).filter(s => !x.hold.some(h => h.symbol === s));
+  return (x.hold.length ? `<div class="chips">${x.hold.map(h => open(h.symbol)).join("")}</div>` : `<div class="sub" style="margin:4px 0 0">No stock fits a ₹${x.slot} slot.</div>`) +
+    `<div class="sub" style="margin:4px 0 0">${x.hold.length} stocks, ~₹${Number(x.slot).toLocaleString("en-IN")} each · ${fmtDate(x.picked_on)} month-end list` +
+    (x.cash_today ? ` · on today's close it would go to cash` : nw.length ? ` · on today's close it would swap in ${nw.map(esc).join(", ")}` : ` · unchanged on today's close`) + `</div>`;
+}
 const ASSET_BUY = {NIFTY:"Nifty 50 index fund", SP500:"S&P 500 fund-of-fund", NASDAQ100:"Nasdaq 100 fund-of-fund", GOLD:"Gold ETF / FoF", USBOND:"US Treasury ETF (LRS)", BTC:"Bitcoin", ETH:"Ether", CASH:"Liquid fund"};
 async function loadLibrary(){
   try{ SEL = await getJSON("ledger_selector.json"); }catch(e){ SEL = null; }
@@ -927,7 +944,7 @@ function renderLibrary(d){
   h += `<h2>${cur.data_to ? "If the month ended now (provisional)" : "Latest choice"}</h2><div class="card">` + ((cur.chosen||[]).length ? (cur.chosen.map(id => { const r = byId[id] || {}, w = (d.current_allocations||{})[id];
       return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(r.label || id)}</b><span class="tag p">⅓ of capital</span></div>
         <div class="sub" style="margin:4px 0 0">${esc(r.market || "")} · trailing Sharpe ${num((cur.scores||{})[id])} · ${esc(r.source || "")}</div>
-        ${w ? `<div class="chips">${Object.entries(w).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>` : ""}</div>`; }).join("") +
+        ${w ? `<div class="chips">${Object.entries(w).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>` : holdingsHtml((d.current_holdings||{})[id])}</div>`; }).join("") +
       ((cur.chosen.length < (S.settings||{}).top) ? `<div class="sub" style="margin:8px 0 0">${(S.settings.top - cur.chosen.length)} slot(s) in a liquid fund – nothing else beat cash.</div>` : ""))
     : `<div class="empty" style="padding:8px">All in a liquid fund – no strategy beat cash over the last ${(S.settings||{}).lookback || 36} months.</div>`) +
     `<p class="sub" style="margin:8px 0 0">Chosen ${cur.data_to ? "with prices to " + fmtDate(cur.data_to) : cur.month ? "at the " + fmtDate(cur.month) + " month end" : ""}, from the last ${(S.settings||{}).lookback} months only; it is re-checked at each month end. Paper and research only – no orders are placed.</p></div>`;
@@ -947,6 +964,10 @@ function renderLibrary(d){
     `</table><p class="sub" style="margin:8px 0 0">The selector's rules (36-month Sharpe, best 3 that beat cash, max 1 crypto, 0.5% switching cost) were fixed before testing. Other lookbacks are shown only to check it isn't fragile – they are not used.</p></div>`;
   h += `</div><div>`;
   h += `<h2>Recent choices</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(S.recent||[]).map(x => `<li><b>${fmtDate(x.month)}</b>: ${x.chosen.length ? x.chosen.map(id => esc((byId[id]||{}).label ? byId[id].label.split(" (")[0].split(":")[0] : id)).join(" · ") : "cash"}</li>`).join("")}</ul></div>`;
+  const CH = d.current_holdings || {};
+  if(Object.keys(CH).length) h += `<h2>What the stock strategies hold</h2><div class="card">` + Object.entries(CH).map(([id, x]) =>
+      `<details style="padding:6px 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer"><b>${esc(((byId[id]||{}).label || id).split(" (")[0])}</b> <span class="sub">${x.kind === "rules" ? `${x.hold.length}/${x.slots}` : x.cash ? "cash" : x.hold.length}</span></summary>${holdingsHtml(x)}</details>`).join("") +
+    `<p class="sub" style="margin:8px 0 0">Tap a stock to see its chart. Paper and research only – not buy signals, no orders are placed.</p></div>`;
   h += `<h2>How it was tested</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(d.notes||[]).map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
   h += `</div></div>`;
   const mk = ["All", ...new Set((d.strategies||[]).map(r => r.market))];

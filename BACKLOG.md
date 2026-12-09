@@ -9,7 +9,7 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] **Selector paper ledger, stock strategies** (do before a month end picks one; none was picked in the 12 months to
       Dec 2026). Until then such a slot waits in the liquid fund, marked "untracked". Monthly strategies from their
       top-15 lists, rule strategies from their open positions; needs the next item first.
-- [ ] **Current holdings for stock strategies** in `library.json`: today's top-15 list for each monthly strategy and
+- [x] 2026-12-09 **Current holdings for stock strategies** in `library.json`: today's top-15 list for each monthly strategy and
       the open positions / today's entries for each rule strategy, so the Library tab can show exactly what to hold.
 - [ ] **Map asset holdings to real funds**: use the top fund of each bucket in `mf.json` (Nifty 50 index fund,
       gold FoF, liquid fund…) and name the S&P 500 / Nasdaq fund-of-funds, noting when overseas FoFs are closed

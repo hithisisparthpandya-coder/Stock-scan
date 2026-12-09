@@ -279,6 +279,15 @@ def test_report_has_research_section():
     assert lib and lib["n_strategies"] >= 25 and lib["selector"]["current"]["latest"]
     assert {r["market"] for r in lib["strategies"]} >= {"Indian stocks – swing", "Indian stocks – rules",
                                                          "Indian stocks – monthly", "Global assets (INR)", "Crypto", "Mutual funds"}
+    stock_ids = {r["id"] for r in lib["strategies"] if r["market"] in ("Indian stocks – rules", "Indian stocks – monthly")}
+    ch = lib["current_holdings"]
+    assert set(ch) == stock_ids, set(ch) ^ stock_ids
+    syms = set(hist["symbol"])
+    for sid, x in ch.items():
+        assert x["kind"] in ("rules", "monthly") and x["as_of"]
+        assert {s["symbol"] for s in x["hold"]} <= syms
+        assert len(x["hold"]) <= (5 if x["kind"] == "rules" else 15)
+    assert any(x["hold"] for x in ch.values())
     json.dumps(lib, default=str)
     s = json.dumps(rep, default=str)
     assert "NaN" not in s
@@ -433,6 +442,54 @@ def test_signal_portfolio_accounting():
     e = library.run_signal_portfolio(P, cfg, entry, exit_, np.zeros((T, 1)), np.ones((T, 1), bool), 0, k=1)
     # bought 100 shares at day-3 open (100), sold at day-6 open (110): +1,000, no costs
     assert abs(e.iloc[-1] - 11000) < 1e-6, e.tolist()
+
+
+def test_signal_portfolio_reports_open_positions_and_next_open_orders():
+    import library
+    P, _ = _panel([(100, 101, 99, 100)] * 5 + [(110, 111, 109, 110)] * 3)
+    T = len(P["C"])
+    cfg = dict(ZERO, bt_capital=10000)
+    entry = np.zeros((T, 1), bool); entry[2, 0] = True
+    st = {}
+    library.run_signal_portfolio(P, cfg, entry, np.zeros((T, 1), bool), np.zeros((T, 1)), np.ones((T, 1), bool), 0, k=1, state=st)
+    assert st["holding"] == [{"j": 0, "entry_i": 3, "entry": 100.0, "last": 110.0}] and st["buy"] == [] and st["sell"] == []
+    exit_ = np.zeros((T, 1), bool); exit_[T - 1, 0] = True       # exit fires on the last close → sell at the next open
+    st = {}
+    library.run_signal_portfolio(P, cfg, entry, exit_, np.zeros((T, 1)), np.ones((T, 1), bool), 0, k=1, state=st)
+    assert st["sell"] == [0] and len(st["holding"]) == 1
+    entry2 = np.zeros((T, 1), bool); entry2[T - 1, 0] = True     # entry fires on the last close → buy at the next open
+    st = {}
+    e = library.run_signal_portfolio(P, cfg, entry2, np.zeros((T, 1), bool), np.zeros((T, 1)), np.ones((T, 1), bool), 0, k=1, state=st)
+    assert st["holding"] == [] and st["buy"] == [0] and abs(e.iloc[-1] - 10000) < 1e-9
+    h = library.rule_holdings(P, st, 1)
+    assert h["kind"] == "rules" and h["buy_next_open"] == ["AAA"] and h["hold"] == [] and h["as_of"] == P["C"].index[-1].date().isoformat()
+
+
+def test_monthly_holdings_use_the_last_month_end_list_and_no_future_data():
+    import library
+    from strategy import momentum_ranking
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    P = build_panel(hist); f = features(P, nifty, CFG)
+    dates = P["C"].index
+    h = library.monthly_holdings(P, f, CFG, momentum_ranking, n_hold=10, universe=30)
+    ends = [k for k in range(len(dates) - 1) if dates[k + 1].month != dates[k].month]
+    pk = ends[-1]
+    assert h["kind"] == "monthly" and h["picked_on"] == dates[pk].date().isoformat() and h["as_of"] == dates[-1].date().isoformat()
+    r = momentum_ranking(f, P, pk, CFG, 30)
+    want = list(r[r["close"] <= CFG["bt_capital"] / 10 * 0.95].index[:10])
+    assert [x["symbol"] for x in h["hold"]] == want and len(want) == 10 and not h["cash"]
+    assert len(h["today"]) == 10 and all(x["close"] > 0 for x in h["today"])
+    # change prices after the month end: the held list must not move
+    h2 = hist.copy()
+    later = h2["date"] > dates[pk]
+    h2.loc[later, ["open", "high", "low", "close"]] *= 1.7
+    h2.loc[later, "prev_close"] = np.nan
+    P2 = build_panel(h2); f2 = features(P2, nifty, CFG)
+    assert [x["symbol"] for x in library.monthly_holdings(P2, f2, CFG, momentum_ranking, n_hold=10, universe=30)["hold"]] == want
+    # market filter off → cash, no list
+    f3 = dict(f); nf = f["nifty"].copy(); nf.iloc[-60:] = f["nifty200"].iloc[-60:] * 0.9; f3["nifty"] = nf
+    h3 = library.monthly_holdings(P, f3, CFG, momentum_ranking, market_filter=True, n_hold=10, universe=30)
+    assert h3["cash"] and h3["hold"] == [] and h3["cash_today"] and h3["today"] == []
 
 
 def test_allocation_rules_on_demo_assets():

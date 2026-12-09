@@ -123,6 +123,10 @@ The **walk-forward selector** picks, at each month end and using only earlier mo
 36-month Sharpe that beat a 6% liquid fund (max one crypto; empty slots in cash; 0.5% cost per switch). Its record on
 years it never saw is compared with Nifty, and a deflated Sharpe ratio shows how likely the best strategy's edge is real
 after trying this many. Built by `scanner/library.py` and `global_assets.py` during **Strategy backtest** → `docs/data/library.json`.
+**What the stock strategies hold** (`current_holdings` in `library.json`): each rule strategy's open paper positions
+(entry date, entry price, return) plus the buys/sells its last close triggers for the next open; each monthly
+strategy's list from the last month end, sized for a fresh ₹35,000 account (15 slots), with a preview of what
+today's close would change. Shown in the Library tab, including under a chosen stock strategy.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
 **Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished

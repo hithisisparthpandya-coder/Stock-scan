@@ -33,9 +33,11 @@ SIGNAL_SLOTS = 5          # equal-weight positions for the rule-based stock stra
 
 # ============================================================== Indian stocks: rule-based signal engine
 def run_signal_portfolio(P: dict, cfg: dict, entry: np.ndarray, exit_: np.ndarray, rank: np.ndarray,
-                         liquid: np.ndarray, start_i: int, k: int = SIGNAL_SLOTS, max_hold: int | None = None) -> pd.Series:
+                         liquid: np.ndarray, start_i: int, k: int = SIGNAL_SLOTS, max_hold: int | None = None,
+                         state: dict | None = None) -> pd.Series:
     """Long-only, equal-weight slots. Signals on day-i close → trades at day i+1 open. Same costs as the
-    swing backtest. Returns daily equity."""
+    swing backtest. Returns daily equity. If `state` is a dict, it is filled with the end state: open
+    positions and the orders the last close triggers for the next open (column indices)."""
     O, C = P["O"].values, P["C"].values
     T, N = C.shape
     cs = cfg["cost_per_side"] + cfg["slippage_per_side"]
@@ -66,9 +68,8 @@ def run_signal_portfolio(P: dict, cfg: dict, entry: np.ndarray, exit_: np.ndarra
             else:
                 p[3] += 1
         eq.append(cash + sum(p[0] * p[2] for p in pos.values()))
-        if i + 1 >= T:
-            break
-        for j, p in pos.items():
+        for j, p in pos.items():          # on the last day these are the orders for the next open
+
             if p[3] > 5 or exit_[i, j] or (max_hold and i - p[1] >= max_hold):
                 sell.add(j)
         free = k - len(pos) + len(sell)
@@ -77,8 +78,23 @@ def run_signal_portfolio(P: dict, cfg: dict, entry: np.ndarray, exit_: np.ndarra
             cand = [j for j in cand if j not in pos]
             if cand:
                 order = np.argsort(-np.nan_to_num(rank[i, cand], nan=-1e18))
-                buy = [cand[x] for x in order[:free]]
+                buy = [int(cand[x]) for x in order[:free]]
+    if state is not None:
+        state["holding"] = [{"j": int(j), "entry_i": int(p[1]), "entry": float(O[p[1], j]), "last": float(p[2])}
+                            for j, p in sorted(pos.items(), key=lambda kv: kv[1][1])]
+        state["buy"], state["sell"] = buy, sorted(int(j) for j in sell)
     return pd.Series(eq, index=P["C"].index[start_i:start_i + len(eq)], dtype=float)
+
+
+def rule_holdings(P: dict, state: dict, slots: int = SIGNAL_SLOTS) -> dict:
+    """What a rule strategy holds after the last close, and what that close tells it to do at the next open."""
+    cols, idx = list(P["C"].columns), P["C"].index
+    return {"kind": "rules", "as_of": idx[-1].date().isoformat(), "slots": slots,
+            "hold": [{"symbol": cols[h["j"]], "since": idx[h["entry_i"]].date().isoformat(), "entry": round(h["entry"], 2),
+                      "close": round(h["last"], 2), "ret_pct": round((h["last"] / h["entry"] - 1) * 100, 1)}
+                     for h in state.get("holding", [])],
+            "buy_next_open": [cols[j] for j in state.get("buy", [])],
+            "sell_next_open": [cols[j] for j in state.get("sell", [])]}
 
 
 def _rsi(C: pd.DataFrame, n: int) -> pd.DataFrame:
@@ -145,6 +161,32 @@ def rank_reversal(f, P, i, cfg, universe=200):
     s = _base(f, P, i, cfg, universe)
     s["score"] = -(P["C"].iloc[i] / P["C"].iloc[i - 21] - 1).reindex(s.index)
     return s.dropna(subset=["score"]).sort_values("score", ascending=False)
+
+
+def monthly_holdings(P: dict, f: dict, cfg: dict, rank_fn, market_filter: bool = False, n_hold: int = 15,
+                     universe: int = 200, capital: float | None = None) -> dict:
+    """A monthly strategy's list, chosen exactly as run_momentum_portfolio chooses it: `hold` is the list from
+    the last finished month end (what the strategy holds now), `today` is the same ranking on the latest
+    close (a preview of the next month end, not a trade). Slot size = capital / n_hold (a fresh paper account
+    of `capital`, default bt_capital), so a stock whose one share costs more than 95% of a slot is left out."""
+    dates = P["C"].index
+    T = len(dates)
+    slot = float(capital if capital is not None else cfg["bt_capital"]) / n_hold
+
+    def pick(i):
+        n_c, n_200 = f["nifty"].iloc[i], f["nifty200"].iloc[i]
+        if market_filter and n_200 > 0 and n_c < n_200:
+            return True, []
+        r = rank_fn(f, P, i, cfg, universe)
+        r = r[r["close"] <= slot * 0.95]
+        return False, [{"symbol": s, "close": round(float(c), 2)} for s, c in r["close"].iloc[:n_hold].items()]
+
+    ends = [i for i in range(cfg["bt_warmup"], T - 1) if dates[i + 1].month != dates[i].month]
+    cash, hold = pick(ends[-1]) if ends else (False, [])
+    cash_t, today = pick(T - 1)
+    return {"kind": "monthly", "as_of": dates[-1].date().isoformat(),
+            "picked_on": dates[ends[-1]].date().isoformat() if ends else None,
+            "slot": round(slot), "cash": cash, "hold": hold, "cash_today": cash_t, "today": today}
 
 
 # ============================================================== global assets (monthly allocation)
@@ -349,7 +391,7 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
     from backtest import run_backtest, run_momentum_portfolio
     from strategy import momentum_ranking
     t0 = time.time()
-    curves, meta = {}, {}
+    curves, meta, holdings = {}, {}, {}
     warm = cfg["bt_warmup"]
 
     def add(sid, label, source, market, e):
@@ -379,8 +421,11 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
     # --- textbook rule strategies
     liquid = ((f["avgturn20"] >= cfg["min_turnover_cr"]) & (P["C"] >= cfg["min_price"]) & (f["days"] >= 200)).values
     for sid, r in signal_rules(P, f, cfg).items():
-        e = run_signal_portfolio(P, cfg, r["entry"], r["exit"], r["rank"], liquid, warm, max_hold=r.get("max_hold"))
+        st = {}
+        e = run_signal_portfolio(P, cfg, r["entry"], r["exit"], r["rank"], liquid, warm, max_hold=r.get("max_hold"), state=st)
         add(sid, r["label"], r["source"], "Indian stocks – rules", e)
+        if sid in curves:
+            holdings[sid] = rule_holdings(P, st)
     print(f"library: rule strategies ({time.time() - t0:.0f}s)")
 
     # --- monthly portfolios
@@ -392,6 +437,8 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
             ("m_high52", "Top-15 closest to their 52-week high", "George & Hwang (2004)", {"rank_fn": rank_high52}),
             ("m_reversal", "15 biggest 1-month losers (short-term reversal)", "Jegadeesh (1990), Lehmann (1990)", {"rank_fn": rank_reversal})]:
         add(sid, label, source, "Indian stocks – monthly", run_momentum_portfolio(P, f, cfg, n_hold=15, universe=200, **kw).equity)
+        if sid in curves:
+            holdings[sid] = monthly_holdings(P, f, cfg, kw["rank_fn"], market_filter=kw.get("market_filter", False))
     print(f"library: monthly portfolios ({time.time() - t0:.0f}s)")
 
     # --- global assets, mutual funds, crypto
@@ -459,11 +506,13 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
                                  "deflated_sharpe_prob": dsr,
                                  "note": "Probability that the best full-period Sharpe is real after allowing for how many strategies were tried."},
            "current_allocations": current,
+           "current_holdings": holdings,
            "n_strategies": len(rows), "oos_start": sp.date().isoformat(),
            "notes": ["Every strategy uses its published textbook settings; none was tuned to this data.",
                      "Stock strategies trade ₹35,000 with whole shares and the app's costs; asset strategies pay 0.2% per unit of turnover.",
                      "Global assets are in rupees; indices exclude dividends (understates buy-and-hold by ~1–2% a year). Debt/cash = 6% a year.",
                      "Crypto: at most one of the selector's three slots. Indian tax on crypto (30% + 1% TDS) is not deducted.",
+                     "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
                      "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."]}
     print(f"library: {len(rows)} strategies, selector OOS {selector['out_of_sample']} vs Nifty {out['nifty']['out_of_sample']} "
           f"({time.time() - t0:.0f}s)")
