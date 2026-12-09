@@ -156,7 +156,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 13.7,
+    "cagr_pct": 13.6,
     "vol_pct": 11.6,
     "sharpe": 0.66,
     "max_drawdown_pct": -13.9,
@@ -199,39 +199,6 @@
    }
   },
   {
-   "id": "bh_nasdaq",
-   "label": "Buy & hold Nasdaq 100 (in rupees)",
-   "source": "Benchmark",
-   "market": "Global assets (INR)",
-   "all": {
-    "cagr_pct": 18.2,
-    "vol_pct": 17.4,
-    "sharpe": 0.72,
-    "max_drawdown_pct": -35.5,
-    "months": 261,
-    "start": "2005-03-31",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 18.5,
-    "vol_pct": 16.4,
-    "sharpe": 0.77,
-    "max_drawdown_pct": -35.5,
-    "months": 189,
-    "start": "2005-03-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 17.4,
-    "vol_pct": 20.0,
-    "sharpe": 0.62,
-    "max_drawdown_pct": -26.4,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
    "id": "m_mom12_1",
    "label": "Top-15 by 12-month return skipping the last month",
    "source": "Jegadeesh & Titman (1993)",
@@ -259,6 +226,39 @@
     "vol_pct": 26.1,
     "sharpe": 0.61,
     "max_drawdown_pct": -38.2,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "bh_nasdaq",
+   "label": "Buy & hold Nasdaq 100 (in rupees)",
+   "source": "Benchmark",
+   "market": "Global assets (INR)",
+   "all": {
+    "cagr_pct": 18.2,
+    "vol_pct": 17.4,
+    "sharpe": 0.72,
+    "max_drawdown_pct": -35.5,
+    "months": 261,
+    "start": "2005-03-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 18.5,
+    "vol_pct": 16.4,
+    "sharpe": 0.77,
+    "max_drawdown_pct": -35.5,
+    "months": 189,
+    "start": "2005-03-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 17.4,
+    "vol_pct": 20.0,
+    "sharpe": 0.61,
+    "max_drawdown_pct": -26.4,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -338,7 +338,7 @@
    "all": {
     "cagr_pct": 10.9,
     "vol_pct": 7.1,
-    "sharpe": 0.68,
+    "sharpe": 0.67,
     "max_drawdown_pct": -7.0,
     "months": 250,
     "start": "2006-02-28",
@@ -420,9 +420,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 11.4,
+    "cagr_pct": 11.3,
     "vol_pct": 12.7,
-    "sharpe": 0.46,
+    "sharpe": 0.45,
     "max_drawdown_pct": -15.5,
     "months": 72,
     "start": "2020-12-31",
@@ -486,7 +486,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 10.9,
+    "cagr_pct": 10.8,
     "vol_pct": 14.2,
     "sharpe": 0.39,
     "max_drawdown_pct": -14.8,
@@ -954,7 +954,7 @@
   "out_of_sample": {
    "cagr_pct": 17.0,
    "vol_pct": 20.0,
-   "sharpe": 0.6,
+   "sharpe": 0.59,
    "max_drawdown_pct": -30.6,
    "months": 72,
    "start": "2020-12-31",
@@ -971,7 +971,7 @@
    "latest": true,
    "scores": {
     "mf_rotation": 1.23,
-    "faber_trend": 1.22,
+    "faber_trend": 1.21,
     "top2_rotation": 1.16
    },
    "data_to": "2026-12-09"
@@ -987,7 +987,7 @@
     "latest": true,
     "scores": {
      "mf_rotation": 1.23,
-     "faber_trend": 1.22,
+     "faber_trend": 1.21,
      "top2_rotation": 1.16
     },
     "data_to": "2026-12-09"
@@ -1373,15 +1373,16 @@
    "2026-09-30": 3600.8,
    "2026-10-31": 3417.7,
    "2026-11-30": 3274.5,
-   "2026-12-31": 3246.2
+   "2026-12-31": 3243.9
   },
   "sensitivity": {
    "lookback_12m": {
+    "label": "12-month lookback",
     "all": {
-     "cagr_pct": 23.2,
-     "vol_pct": 19.3,
-     "sharpe": 0.88,
-     "max_drawdown_pct": -26.6,
+     "cagr_pct": 23.9,
+     "vol_pct": 19.6,
+     "sharpe": 0.9,
+     "max_drawdown_pct": -23.0,
      "months": 236,
      "start": "2007-04-30",
      "end": "2026-12-31"
@@ -1397,10 +1398,11 @@
     }
    },
    "lookback_24m": {
+    "label": "24-month lookback",
     "all": {
-     "cagr_pct": 17.5,
-     "vol_pct": 19.6,
-     "sharpe": 0.62,
+     "cagr_pct": 18.3,
+     "vol_pct": 19.9,
+     "sharpe": 0.65,
      "max_drawdown_pct": -42.4,
      "months": 236,
      "start": "2007-04-30",
@@ -1417,6 +1419,7 @@
     }
    },
    "lookback_60m": {
+    "label": "60-month lookback",
     "all": {
      "cagr_pct": 19.5,
      "vol_pct": 20.3,
@@ -1431,6 +1434,90 @@
      "vol_pct": 20.7,
      "sharpe": 0.42,
      "max_drawdown_pct": -35.9,
+     "months": 72,
+     "start": "2020-12-31",
+     "end": "2026-12-31"
+    }
+   },
+   "switch_cost_1pct": {
+    "label": "1% switch cost",
+    "all": {
+     "cagr_pct": 18.2,
+     "vol_pct": 20.5,
+     "sharpe": 0.64,
+     "max_drawdown_pct": -35.1,
+     "months": 236,
+     "start": "2007-04-30",
+     "end": "2026-12-31"
+    },
+    "out_of_sample": {
+     "cagr_pct": 15.3,
+     "vol_pct": 19.9,
+     "sharpe": 0.52,
+     "max_drawdown_pct": -31.6,
+     "months": 72,
+     "start": "2020-12-31",
+     "end": "2026-12-31"
+    }
+   },
+   "top_2": {
+    "label": "Best 2, not 3",
+    "all": {
+     "cagr_pct": 23.8,
+     "vol_pct": 26.9,
+     "sharpe": 0.71,
+     "max_drawdown_pct": -49.9,
+     "months": 236,
+     "start": "2007-04-30",
+     "end": "2026-12-31"
+    },
+    "out_of_sample": {
+     "cagr_pct": 23.1,
+     "vol_pct": 25.4,
+     "sharpe": 0.71,
+     "max_drawdown_pct": -37.3,
+     "months": 72,
+     "start": "2020-12-31",
+     "end": "2026-12-31"
+    }
+   },
+   "top_5": {
+    "label": "Best 5, not 3",
+    "all": {
+     "cagr_pct": 15.8,
+     "vol_pct": 15.7,
+     "sharpe": 0.65,
+     "max_drawdown_pct": -31.0,
+     "months": 236,
+     "start": "2007-04-30",
+     "end": "2026-12-31"
+    },
+    "out_of_sample": {
+     "cagr_pct": 14.7,
+     "vol_pct": 16.0,
+     "sharpe": 0.58,
+     "max_drawdown_pct": -23.2,
+     "months": 72,
+     "start": "2020-12-31",
+     "end": "2026-12-31"
+    }
+   },
+   "after_tax": {
+    "label": "After 20.8% tax",
+    "all": {
+     "cagr_pct": 15.7,
+     "vol_pct": 20.7,
+     "sharpe": 0.52,
+     "max_drawdown_pct": -35.7,
+     "months": 236,
+     "start": "2007-04-30",
+     "end": "2026-12-31"
+    },
+    "out_of_sample": {
+     "cagr_pct": 13.3,
+     "vol_pct": 20.7,
+     "sharpe": 0.43,
+     "max_drawdown_pct": -35.5,
      "months": 72,
      "start": "2020-12-31",
      "end": "2026-12-31"
@@ -1487,7 +1574,7 @@
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 10.9,
+   "cagr_pct": 10.8,
    "vol_pct": 14.2,
    "sharpe": 0.39,
    "max_drawdown_pct": -14.8,
@@ -1727,7 +1814,7 @@
    "2026-09-30": 450.5,
    "2026-10-31": 459.1,
    "2026-11-30": 520.8,
-   "2026-12-31": 517.1
+   "2026-12-31": 516.5
   }
  },
  "best_in_hindsight": {
@@ -1755,7 +1842,7 @@
    "CASH": 0.4
   },
   "all_weather": {
-   "NIFTY": 0.142,
+   "NIFTY": 0.143,
    "SP500": 0.197,
    "GOLD": 0.109,
    "USBOND": 0.551
@@ -2769,11 +2856,12 @@
   "Every strategy uses its published textbook settings; none was tuned to this data.",
   "Stock strategies trade ₹35,000 with whole shares and the app's costs; asset strategies pay 0.2% per unit of turnover.",
   "Global assets are in rupees; indices exclude dividends (understates buy-and-hold by ~1–2% a year). Debt/cash = 6% a year.",
+  "The after-tax check charges 20.8% (20% short-term capital gains + 4% cess) on each calendar year's gain, losses carried forward. Crypto (30%, losses can't be set off) and debt (slab rate) would be taxed more; the ₹1.25 lakh long-term exemption isn't applied because a monthly switcher rarely holds a year.",
   "Crypto: at most one of the selector's three slots. Indian tax on crypto (30% + 1% TDS) is not deducted.",
   "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
   "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."
  ],
- "generated_at": "2026-12-09T23:59+05:30",
+ "generated_at": "2026-12-10T00:33+05:30",
  "demo": false,
  "assets_ok": true
 }
