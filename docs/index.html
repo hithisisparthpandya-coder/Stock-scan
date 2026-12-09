@@ -1015,7 +1015,25 @@ document.addEventListener("keydown", e => {
   if($("#sheet").classList.contains("on") && e.target.tagName !== "INPUT" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) stepChart(e.key === "ArrowLeft" ? -1 : 1);
   const b = e.target.closest && e.target.closest(".brow"); if(b && e.key === "Enter") b.click();
 });
-$("#refresh").onclick = load;
+// New app version? The phone's home-screen app resumes the old page from memory, so compare the page on the
+// server with the one this copy started from and reload when it changed (on Refresh and on reopening the app).
+let APP_SIG = null;
+async function pageSig(){
+  if(desktop) return null;
+  try{ const t = await (await fetch("index.html?v=" + Date.now(), {cache:"no-store"})).text();
+       let h = 0; for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + h; }
+  catch(e){ return null; }
+}
+async function checkForUpdate(){
+  const s = await pageSig();
+  if(!s) return false;
+  if(APP_SIG && s !== APP_SIG){ toast("New version – reloading"); setTimeout(() => location.reload(), 400); return true; }
+  APP_SIG = APP_SIG || s;
+  return false;
+}
+pageSig().then(s => { APP_SIG = s; });
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkForUpdate(); });
+$("#refresh").onclick = async () => { if(!(await checkForUpdate())) load(); };
 $("#tab-today").onclick = () => { TAB = "today"; load(); };
 $("#tab-live").onclick = () => { TAB = "live"; load(); };
 $("#tab-lab").onclick = () => { TAB = "lab"; load(); };

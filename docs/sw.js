@@ -1,5 +1,5 @@
 // App shell cached for offline; scan data always fetched fresh, falling back to the last copy.
-const CACHE = "atm-scan-v8";
+const CACHE = "atm-scan-v9";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "atm-mark.svg", "fonts/oswald-latin-700-normal.woff2", "fonts/archivo-latin-400-normal.woff2", "fonts/archivo-latin-600-normal.woff2", "fonts/archivo-latin-700-normal.woff2", "fonts/archivo-latin-800-normal.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -19,7 +19,9 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match(key)));
     return;
   }
-  e.respondWith(fetch(e.request).then(r => {
-    const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
+  // app shell: always the network, skipping the browser's 10-minute HTTP cache, so a new version shows at once
+  e.respondWith(fetch(e.request, {cache: "no-store"}).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return r;
   }).catch(() => caches.match(e.request)));
 });
