@@ -94,7 +94,8 @@
   .setup label{display:block;font-weight:600;margin:6px 0}
   .setup input{width:100%;font:15px "Archivo",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
   .setup p{color:var(--muted);font-size:13px}
-  nav.tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  nav.tabs button{flex:0 0 auto;white-space:nowrap}
   nav.tabs.mode button{font-size:15px;padding:9px 16px}
   nav.tabs.mode button.on{background:var(--gold-grad);color:#0B4D2E}
   .seg{display:flex;gap:6px;flex-wrap:wrap} .seg button.on{background:var(--forest);color:#FFFDF5;box-shadow:none}
