@@ -2,13 +2,13 @@
  "demo": false,
  "strategy": "adaptive",
  "started": "2026-11-20",
- "last_date": "2026-12-08",
+ "last_date": "2026-12-09",
  "capital": 35000,
  "equity": 35000.0,
  "return_pct": 0.0,
  "metrics": {
   "start": "2026-11-20",
-  "end": "2026-12-08",
+  "end": "2026-12-09",
   "total_return_pct": 0.0,
   "cagr_pct": 0.0,
   "max_drawdown_pct": 0.0,
@@ -16,7 +16,18 @@
   "trades": 0
  },
  "open_positions": [],
- "queued": [],
+ "queued": [
+  {
+   "symbol": "NYKAA",
+   "limit": 385.21,
+   "stop": 352.32
+  },
+  {
+   "symbol": "MOTILALOFS",
+   "limit": 1292.3,
+   "stop": 1194.7
+  }
+ ],
  "recent_trades": [],
  "events_latest": [],
  "events_log": [],
@@ -33,16 +44,36 @@
   "2026-12-03": 35000.0,
   "2026-12-04": 35000.0,
   "2026-12-07": 35000.0,
-  "2026-12-08": 35000.0
+  "2026-12-08": 35000.0,
+  "2026-12-09": 35000.0
  },
  "sim": {
   "cash": 35000.0,
   "peak": 35000.0,
   "halt_until": -1,
-  "n": 11,
+  "n": 12,
   "equity": 35000.0,
   "positions": {},
-  "pending": [],
+  "pending": [
+   {
+    "symbol": "NYKAA",
+    "stop": 352.32,
+    "setup": "Breakout from base",
+    "limit": 385.214,
+    "risk": 0.01,
+    "regime": "green",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "MOTILALOFS",
+    "stop": 1194.7,
+    "setup": "Breakout from base",
+    "limit": 1292.295,
+    "risk": 0.01,
+    "regime": "green",
+    "partial_R": 2.0
+   }
+  ],
   "trades": []
  }
 }

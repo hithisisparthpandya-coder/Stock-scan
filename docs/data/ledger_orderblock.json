@@ -2,129 +2,151 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-08",
+ "last_date": "2026-12-09",
  "capital": 35000,
- "equity": 35000.0,
- "return_pct": 0.0,
+ "equity": 35106.86,
+ "return_pct": 0.31,
  "metrics": {
+  "start": "2026-12-08",
+  "end": "2026-12-09",
+  "total_return_pct": 0.3,
+  "cagr_pct": 204.5,
+  "max_drawdown_pct": 0.0,
+  "sharpe": 0.0,
   "trades": 0
  },
- "open_positions": [],
- "queued": [
+ "open_positions": [
   {
    "symbol": "ANTHEM",
-   "limit": 1028.28,
-   "stop": 992.61
+   "qty": 8,
+   "entry": 1020.0,
+   "stop": 992.61,
+   "last": 1041.8,
+   "entry_date": "2026-12-09",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": 158.0,
+   "r": 0.72
   },
   {
    "symbol": "WOCKPHARMA",
-   "limit": 2422.18,
-   "stop": 2333.87
+   "qty": 3,
+   "entry": 2400.0,
+   "stop": 2333.87,
+   "last": 2420.6,
+   "entry_date": "2026-12-09",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": 47.0,
+   "r": 0.24
   },
   {
    "symbol": "HITECH",
-   "limit": 79.9,
-   "stop": 74.62
-  },
-  {
-   "symbol": "GESHIP",
-   "limit": 1672.76,
-   "stop": 1597.97
-  },
-  {
-   "symbol": "TATAELXSI",
-   "limit": 3966.27,
-   "stop": 3721.3
-  },
-  {
-   "symbol": "DODLA",
-   "limit": 1091.41,
-   "stop": 1024.85
-  },
-  {
-   "symbol": "MAXHEALTH",
-   "limit": 1082.92,
-   "stop": 1029.63
+   "qty": 71,
+   "entry": 79.52,
+   "stop": 74.62,
+   "last": 78.29,
+   "entry_date": "2026-12-09",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": -99.0,
+   "r": -0.28
   }
  ],
+ "queued": [],
  "recent_trades": [],
- "events_latest": [],
- "events_log": [],
+ "events_latest": [
+  "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
+  "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
+  "2026-12-09: BOUGHT HITECH 71 @ ₹79.52, stop ₹74.62"
+ ],
+ "events_log": [
+  "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
+  "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
+  "2026-12-09: BOUGHT HITECH 71 @ ₹79.52, stop ₹74.62"
+ ],
  "equity_curve": {
-  "2026-12-08": 35000.0
+  "2026-12-08": 35000.0,
+  "2026-12-09": 35106.86
  },
  "sim": {
-  "cash": 35000.0,
-  "peak": 35000.0,
+  "cash": 13952.07,
+  "peak": 35106.86,
   "halt_until": -1,
-  "n": -1,
-  "equity": 35000.0,
-  "positions": {},
-  "pending": [
-   {
-    "symbol": "ANTHEM",
+  "n": 0,
+  "equity": 35106.86,
+  "positions": {
+   "ANTHEM": {
+    "sym": "ANTHEM",
+    "qty": 8,
+    "entry": 1020.0,
     "stop": 992.61,
+    "R": 27.389999999999986,
+    "risk_amt": 219.1199999999999,
+    "entry_n": 0,
+    "entry_date": "2026-12-09",
     "setup": "Order block retest",
-    "limit": 1028.281,
-    "risk": 0.01,
     "regime": "green",
-    "partial_R": 2.0
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": true,
+    "be_next": true,
+    "exit_next": null,
+    "mfe": 1.0222709017889746,
+    "last_close": 1041.8,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 16.32
    },
-   {
-    "symbol": "WOCKPHARMA",
+   "WOCKPHARMA": {
+    "sym": "WOCKPHARMA",
+    "qty": 3,
+    "entry": 2400.0,
     "stop": 2333.87,
+    "R": 66.13000000000011,
+    "risk_amt": 198.39000000000033,
+    "entry_n": 0,
+    "entry_date": "2026-12-09",
     "setup": "Order block retest",
-    "limit": 2422.182,
-    "risk": 0.01,
     "regime": "green",
-    "partial_R": 2.0
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.7863299561469819,
+    "last_close": 2420.6,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 14.4
    },
-   {
-    "symbol": "HITECH",
+   "HITECH": {
+    "sym": "HITECH",
+    "qty": 71,
+    "entry": 79.52,
     "stop": 74.62,
+    "R": 4.8999999999999915,
+    "risk_amt": 347.8999999999994,
+    "entry_n": 0,
+    "entry_date": "2026-12-09",
     "setup": "Order block retest",
-    "limit": 79.9011,
-    "risk": 0.01,
     "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "GESHIP",
-    "stop": 1597.97,
-    "setup": "Order block retest",
-    "limit": 1672.7620000000002,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "TATAELXSI",
-    "stop": 3721.3,
-    "setup": "Order block retest",
-    "limit": 3966.27,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "DODLA",
-    "stop": 1024.85,
-    "setup": "Order block retest",
-    "limit": 1091.406,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "MAXHEALTH",
-    "stop": 1029.63,
-    "setup": "Order block retest",
-    "limit": 1082.922,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.07755102040816537,
+    "last_close": 78.29,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 11.29184
    }
-  ],
+  },
+  "pending": [],
   "trades": []
  }
 }
