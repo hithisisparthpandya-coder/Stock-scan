@@ -60,7 +60,9 @@ Every ~15 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update*
 If GitHub starts a run only after the close (it often runs hours late), the job saves one closing snapshot of the
 last session instead of skipping, with no Telegram pings.
 
-Prices come from NSE's own website snapshot (Yahoo Finance as fallback, ~15 min delayed). Watched stocks outside the
+Prices come first from the **cm-market connector** (NSE live data, all equities refreshed every minute, plus Nifty, VIX
+and sector indices), once its address is saved as the repo secret `CM_MARKET_URL` (Settings → Secrets and variables →
+Actions). Data more than 20 minutes old is refused. Next comes NSE's own website snapshot, then Yahoo Finance (~15 min delayed). Watched stocks outside the
 Nifty 500 always come from Yahoo. This isn't a licensed
 real-time feed, and GitHub's scheduler can start runs 5–20 minutes late. It never places orders.
 

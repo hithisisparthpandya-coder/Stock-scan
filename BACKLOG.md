@@ -16,6 +16,8 @@ Everything is research or paper trading: no broker integration, no order placeme
       to new money.
 - [x] 2026-12-08 Fix the backtest schedule (now every Sunday; the old cron ORed day-of-month and day-of-week)
 
+- [x] 2026-12-09 cm-market connector as the first live price + index source (`scanner/cm_market.py`); needs the
+      `CM_MARKET_URL` repo secret
 - [ ] **NSE 403 in market hours**: watch how often the keeper's live runs fall back to Yahoo; if most do, find a free
       source that isn't blocked from GitHub's servers (don't scrape around NSE's block)
 

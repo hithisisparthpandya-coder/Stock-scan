@@ -140,6 +140,18 @@ def alerts_for(watch: list[dict], sent: set[str], today: str) -> list[tuple[str,
     return new
 
 
+def live_prices(cm, nse_snapshot, symbols: set[str], now: dt.datetime):
+    """(quotes, advance/decline, source): the cm-market connector first (NSE live, ~1 min), then NSE's own snapshot.
+    Yahoo stays the caller's last resort."""
+    if cm is not None:
+        import cm_market
+        q, ad = cm_market.quotes(cm, symbols, now)
+        if len(q):
+            return q, ad, "cm-market (NSE live data, ~1 min)"
+    q, ad = nse_snapshot()
+    return q, ad, ("NSE Nifty 500 snapshot" if len(q) else None)
+
+
 def alert_header(sources: dict) -> str:
     delayed = (sources.get("prices") or "").startswith("Yahoo")
     return "⚡ <b>Intraday alert</b>" + (" <i>(NSE unavailable: Yahoo prices, ~15 min delayed)</i>" if delayed else "")
@@ -256,13 +268,15 @@ def main():
             if last_run[:10] == now.date().isoformat() and last_run[11:16] >= "15:30":
                 print(f"Market {status['status']} and today's closing snapshot is already saved.")
                 return
-        quotes, adv = nifty500_snapshot(nse)
-        sources["prices"] = "NSE Nifty 500 snapshot" if len(quotes) else None
         want = {p["symbol"] for p in picks} | {p["symbol"] for p in ledger.get("open_positions", [])} | \
                {o["symbol"] for o in ledger.get("queued", [])} | {s["symbol"] for s in sent_doc.get("list", [])}
+        n500 = nifty500_list(nse)
+        import cm_market
+        cm = cm_market.from_env()
+        quotes, adv, sources["prices"] = live_prices(cm, lambda: nifty500_snapshot(nse),
+                                                     (set(n500) or set(list(universe.get("stocks", {}))[:600])) | want, now)
         if len(quotes):
             quotes = fill_missing(quotes, want, yahoo_quotes)
-        n500 = nifty500_list(nse)
         if not len(quotes):
             syms = list(n500) or list(universe.get("stocks", {}))[:600]
             quotes = yahoo_quotes(sorted(set(syms) | want))
@@ -279,7 +293,7 @@ def main():
             if not quotes.at[s, "industry"] and u.get("industry"):
                 quotes.at[s, "industry"] = u["industry"]
         sources["industries"] = int((quotes["industry"].astype(str) != "").sum())
-        indices = parse_all_indices(nse_json(nse, "/api/allIndices"))
+        indices = (cm_market.indices(cm, now) if cm else {}) or parse_all_indices(nse_json(nse, "/api/allIndices"))
         sources["indices"] = bool(indices)
         flows = parse_fii_dii(nse_json(nse, "/api/fiidiiTradeReact"))
         sources["fii_dii"] = bool(flows)
@@ -347,8 +361,9 @@ def main():
         "market_status": status.get("status") or ("Open" if in_session(now) else "Closed"),
         "snapshot": f"closing snapshot of {session_date} (saved late)" if catch_up else "",
         "session_date": session_date.isoformat(),
-        "delay_note": "NSE website snapshot, refreshed about every 15 minutes in market hours (GitHub's scheduler can run late)."
-                      if sources.get("prices", "").startswith("NSE") else "Prices ~15 min delayed (Yahoo), refreshed about every 15 minutes.",
+        "delay_note": {"cm": "NSE live data via the cm-market connector (about 1 minute old when saved), refreshed every 15 minutes in market hours.",
+                       "NS": "NSE website snapshot, refreshed about every 15 minutes in market hours."}.get(
+                          (sources.get("prices") or "")[:2], "Prices ~15 min delayed (Yahoo), refreshed about every 15 minutes."),
         "sources": sources,
         "nifty": {"last": nifty.get("last"), "pchange": nifty.get("pchange")},
         "vix": {"last": vix.get("last"), "pchange": vix.get("pchange")},

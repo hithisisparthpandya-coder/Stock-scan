@@ -335,6 +335,94 @@ def test_delayed_prices_are_labelled_in_alerts():
     assert "~15 min delayed" in alert_header({"prices": "Yahoo Finance (~15 min delayed)"})
 
 
+# ---------------------------------------------------------------- cm-market connector (first live price source)
+class _FakeMCP:
+    """Speaks just enough MCP over HTTP: initialize → session id, then tools/call answered from `tools`."""
+    def __init__(self, tools, sse=False):
+        self.tools, self.sse, self.calls = tools, sse, []
+
+    def __call__(self, url, headers=None, json=None, timeout=None):
+        import json as js
+        self.calls.append((json.get("method"), headers.get("Mcp-Session-Id"), json.get("params")))
+        if json["method"] == "initialize":
+            body = {"jsonrpc": "2.0", "id": json["id"], "result": {"protocolVersion": "2025-03-26", "capabilities": {}}}
+        elif "id" not in json:
+            return type("R", (), {"status_code": 202, "headers": {}, "text": ""})()
+        else:
+            name, args = json["params"]["name"], json["params"]["arguments"]
+            body = {"jsonrpc": "2.0", "id": json["id"], "result": {"content": [{"type": "text", "text": js.dumps(self.tools[name](args))}]}}
+        text = ("event: message\ndata: " + js.dumps(body) + "\n\n") if self.sse else js.dumps(body)
+        return type("R", (), {"status_code": 200, "text": text,
+                              "headers": {"Mcp-Session-Id": "abc", "Content-Type": "text/event-stream" if self.sse else "application/json"}})()
+
+
+def _stock(sym, ltp, pc):
+    return {"symbol": sym, "series": "EQ", "openPrice": pc, "highPrice": ltp + 1, "lowPrice": pc - 1, "preClosePrice": pc,
+            "lastTradedPrice": ltp, "change": ltp - pc, "perChange": round((ltp / pc - 1) * 100, 2), "volume": 1000,
+            "value": 12.5, "fiftyTwoWeekHigh": 200, "fiftyTwoWeekLow": 50, "perChange30d": 1.0, "latestTimestamp": "2026-12-09 11:00:00"}
+
+
+def _cm_tools(updated="2026-12-09T05:30:00Z"):
+    book = {"RELIANCE": _stock("RELIANCE", 1324.9, 1327.1), "RELAXO": _stock("RELAXO", 500, 490),
+            "TCS": _stock("TCS", 3000, 2970), "360ONE": _stock("360ONE", 1100, 1100)}
+    eq = lambda a: {"segment": "EQUITY", "updatedAt": updated,
+                    "stocks": [v for k, v in book.items() if k.startswith(a["symbolFilter"])]}
+    idx = lambda a: {"nseTimestamp": "09-Dec-2026 11:00:00", "updatedAt": updated, "indices": {
+        "derivatives": [{"indexName": "NIFTY 50", "last": 25963.35, "previousClose": 25935.35, "percChange": 0.11}],
+        "broad": [{"indexName": "INDIA VIX", "last": 14.44, "previousClose": 14.43, "percChange": 0.06}],
+        "sectoral": [{"indexName": "NIFTY IT", "last": 35143.75, "previousClose": 34655.9, "percChange": 1.41}]}}
+    return {"cm_get_equity_stocks": eq, "cm_get_live_indices": idx}
+
+
+def test_cm_market_quotes_match_the_nse_snapshot_shape():
+    import cm_market
+    from market_intel import parse_index_quotes
+    now = dt.datetime(2026, 12, 9, 11, 5, tzinfo=IST)
+    for sse in (False, True):
+        fake = _FakeMCP(_cm_tools(), sse=sse)
+        c = cm_market.Client("https://example.test/mcp", post=fake)
+        q, ad = cm_market.quotes(c, {"RELIANCE", "TCS", "360ONE"}, now)
+        assert sorted(q.index) == ["360ONE", "RELIANCE", "TCS"]                  # RELAXO not wanted
+        assert set(parse_index_quotes({"data": []})[0].columns) <= set(q.columns) | {"symbol"}
+        r = q.loc["RELIANCE"]
+        assert r["last"] == 1324.9 and r["prev_close"] == 1327.1 and r["pchange"] == -0.17 and r["value_cr"] == 12.5
+        assert ad == {"advances": 1, "declines": 1, "unchanged": 1}
+        assert fake.calls[0][0] == "initialize" and all(sid == "abc" for _, sid, _ in fake.calls[1:])
+        assert sorted(p["arguments"]["symbolFilter"] for m, _, p in fake.calls if m == "tools/call") == ["3", "R", "T"]
+    idx = cm_market.indices(c, now)
+    assert idx["NIFTY 50"]["last"] == 25963.35 and idx["INDIA VIX"]["pchange"] == 0.06 and idx["NIFTY IT"]["prev_close"] == 34655.9
+
+
+def test_cm_market_refuses_stale_or_thin_data():
+    import cm_market
+    now = dt.datetime(2026, 12, 9, 11, 5, tzinfo=IST)
+    c = cm_market.Client("u", post=_FakeMCP(_cm_tools(updated="2026-12-09T05:00:00Z")))   # crawler 35 min behind
+    q, _ = cm_market.quotes(c, {"RELIANCE", "TCS"}, now)
+    assert q.empty and cm_market.indices(c, now) == {}
+    c = cm_market.Client("u", post=_FakeMCP(_cm_tools()))
+    q, _ = cm_market.quotes(c, {"RELIANCE"} | {f"X{i}" for i in range(10)}, now)          # covers far too few
+    assert q.empty
+    broken = cm_market.Client("u", post=lambda *a, **k: (_ for _ in ()).throw(OSError("down")))
+    assert cm_market.quotes(broken, {"TCS"}, now)[0].empty and cm_market.indices(broken, now) == {}
+    assert cm_market.from_env({}) is None and cm_market.from_env({"CM_MARKET_URL": " https://x/mcp "}).url == "https://x/mcp"
+
+
+def test_live_prefers_cm_market_and_falls_back_to_nse():
+    import cm_market
+    from live import live_prices
+    now = dt.datetime(2026, 12, 9, 11, 5, tzinfo=IST)
+    nse_q = pd.DataFrame({"last": [1.0]}, index=pd.Index(["NSEONLY"], name="symbol"))
+    snap = lambda: (nse_q, {"advances": 1, "declines": 0, "unchanged": 0})
+    cm = cm_market.Client("u", post=_FakeMCP(_cm_tools()))
+    q, ad, src = live_prices(cm, snap, {"RELIANCE", "TCS"}, now)
+    assert src.startswith("cm-market") and sorted(q.index) == ["RELIANCE", "TCS"]
+    stale = cm_market.Client("u", post=_FakeMCP(_cm_tools(updated="2026-12-08T10:00:00Z")))
+    q, ad, src = live_prices(stale, snap, {"RELIANCE", "TCS"}, now)
+    assert src == "NSE Nifty 500 snapshot" and list(q.index) == ["NSEONLY"]
+    q, ad, src = live_prices(None, lambda: (pd.DataFrame(), {}), {"TCS"}, now)
+    assert q.empty and src is None
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
