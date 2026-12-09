@@ -194,7 +194,29 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on
 
 let TAB = "live";
 let LIVE_TIMER = null;
+// live.json: newest copy from the live-data branch via GitHub's API (updated every 2 minutes, no CDN delay);
+// Pages has a copy every ~10 minutes and is the fallback (also if the 60-requests-an-hour API limit is hit)
+let LIVE_API_OFF = 0;
+async function liveFromBranch(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split("/").filter(Boolean)[0];
+  if(!m || !repo || Date.now() < LIVE_API_OFF) return null;
+  try{
+    const r = await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/live.json?ref=live-data`,
+                          {cache:"no-cache", headers:{Accept:"application/vnd.github.raw+json"}});
+    if(r.ok) return await r.json();
+    if(r.status === 403 || r.status === 429) LIVE_API_OFF = Date.now() + 10 * 60000;
+  }catch(e){}
+  return null;
+}
 async function getJSON(name){
+  if(name === "live.json" && !desktop){
+    const b = await liveFromBranch();
+    if(b){
+      try{ const p = await (await fetch("data/live.json?t=" + Date.now(), {cache:"no-store"})).json();   // whichever is newer
+           if((p.generated_at || "") > (b.generated_at || "")) return p; }catch(e){}
+      return b;
+    }
+  }
   if(desktop){
     const r = await desktop.fetchJSON(name);
     if(!r.ok && !r.data) throw new Error(r.error || "fetch failed");
@@ -451,7 +473,7 @@ function renderLive(d){
   // market hours by the IST clock, whatever the (possibly old) snapshot says
   const ist = new Date(Date.now() + 330 * 60000), im = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   const hours = ist.getUTCDay() >= 1 && ist.getUTCDay() <= 5 && im >= 9 * 60 + 20 && im <= 15 * 60 + 30;
-  if((open || hours) && mins > 35) h += `<div class="banner bad">Live data is ${mins > 120 ? Math.round(mins / 60) + " hours" : Math.round(mins) + " minutes"} old – the updater is behind. Don't act on these prices; check your broker app.</div>`;
+  if((open || hours) && mins > 8) h += `<div class="banner bad">Live data is ${mins > 120 ? Math.round(mins / 60) + " hours" : Math.round(mins) + " minutes"} old – the updater is behind. Don't act on these prices; check your broker app.</div>`;
   if(!d.demo && /^Yahoo/.test((d.sources || {}).prices || "")) h += `<div class="banner warn">NSE refused this update, so prices are from Yahoo (~15 minutes delayed); Nifty/VIX, sector and FII/DII figures may be missing.</div>`;
   h += `<div class="sub" style="margin-top:-6px">${esc(d.delay_note || "")}</div>`;
   const ad = d.advance_decline || {}, fl = d.flows || {};

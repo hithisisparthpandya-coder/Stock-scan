@@ -1,19 +1,25 @@
 name: Live market update
 
-# Every 15 minutes, Mon–Fri, 03:30–10:15 UTC (9:00 am – 3:45 pm IST). The script exits at once outside
+# Started by the keeper (keeper.yml): a session that updates every 2 minutes in market hours, plus a 16:05 closing
+# snapshot. The schedules below are only a fallback. Previously: every 15 minutes, Mon–Fri, 03:30–10:15 UTC (9:00 am – 3:45 pm IST). The script exits at once outside
 # market hours or on NSE holidays, and saves one closing snapshot after 3:30 pm.
 # GitHub's scheduler is best-effort: runs can start 5–20 minutes late at busy times.
+# (No schedule of its own any more: a late GitHub-scheduled run could replace the keeper's queued session.)
 on:
-  schedule:
-    - cron: "*/15 4-9 * * 1-5"
-    - cron: "30,45 3 * * 1-5"
-    - cron: "0,15 10 * * 1-5"
   workflow_dispatch:
     inputs:
       force:
         description: "Run even outside market hours"
         type: boolean
         default: false
+      session:
+        description: "Live session: update every 2 minutes until 15:52 IST (the keeper starts this)"
+        type: boolean
+        default: false
+      budget_min:
+        description: "Session length cap in minutes (default 335)"
+        type: string
+        default: "335"
 
 permissions:
   contents: write
@@ -25,7 +31,7 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,7 +41,21 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Tests
         run: python scanner/test_sentiment.py
+      - name: Live session (every 2 minutes)
+        if: ${{ inputs.session }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          CM_MARKET_URL: ${{ secrets.CM_MARKET_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          BUDGET_MIN: ${{ inputs.budget_min || '335' }}
+        run: |
+          git config user.name "scan-bot"
+          git config user.email "scan-bot@users.noreply.github.com"
+          python scanner/live_session.py
       - name: Live update
+        if: ${{ !inputs.session }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -44,6 +64,7 @@ jobs:
           CM_MARKET_URL: ${{ secrets.CM_MARKET_URL }}
         run: python scanner/live.py
       - name: Publish to the app
+        if: ${{ !inputs.session }}
         run: |
           git config user.name "scan-bot"
           git config user.email "scan-bot@users.noreply.github.com"

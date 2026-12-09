@@ -273,10 +273,9 @@ def _ist(s):
 def test_keeper_slots_cover_the_session_and_the_evening_scan():
     from keeper import slots
     wed = slots(dt.date(2026, 12, 9))
-    live = [t for t, wf in wed if wf == "live.yml"]
-    assert live[0].strftime("%H:%M") == "09:05" and live[-1].strftime("%H:%M") == "16:05"
-    assert all((b - a) == dt.timedelta(minutes=15) for a, b in zip(live[:-2], live[1:-1]))   # every 15 min to 15:50
-    assert len([t for t in live if t.strftime("%H:%M") <= "15:50"]) == 28
+    sess = [t.strftime("%H:%M") for t, wf in wed if wf == "live.yml#session"]
+    assert sess[0] == "09:05" and sess[-1] == "15:35" and len(sess) == 14       # every 30 min: restarts a dead session
+    assert [t.strftime("%H:%M") for t, wf in wed if wf == "live.yml"] == ["16:05"]        # closing snapshot
     assert [t.strftime("%H:%M") for t, wf in wed if wf == "scan.yml"] == ["19:35", "21:35"]
     assert slots(dt.date(2026, 12, 12)) == []                      # Saturday
 
@@ -290,17 +289,17 @@ def test_keeper_dispatches_each_slot_once_and_hands_off_before_its_time_limit():
         assert t >= clock[0]
         clock[0] = t
     keeper.run(now=lambda: clock[0], sleep_until=sleep_until, dispatch=sent.append, budget=dt.timedelta(hours=5, minutes=40))
-    live = [w for t, w in sent if w == "live.yml"]
+    live = [t for t, w in sent if w.startswith("live.yml")]
     assert sent[-1][1] == "keeper.yml"                             # successor started before the limit
     assert clock[0] - _ist("2026-12-09T08:50") <= dt.timedelta(hours=5, minutes=40)
-    assert sent[0] == (_ist("2026-12-09T09:05"), "live.yml") and len(live) == len(set(t for t, w in sent if w == "live.yml"))
+    assert sent[0] == (_ist("2026-12-09T09:05"), "live.yml#session") and len(live) == len(set(live))
     # the successor starts 2 minutes later and continues without repeating or skipping a slot
     clock[0] += dt.timedelta(minutes=2)
     more = []
     keeper.run(now=lambda: clock[0], sleep_until=sleep_until, dispatch=more.append, budget=dt.timedelta(hours=5, minutes=40))
     times = [t for t, w in sent + more if w != "keeper.yml"]
     assert times == sorted(times) and len(times) == len(set(times))
-    assert (_ist("2026-12-09T19:35"), "scan.yml") in more and (_ist("2026-12-09T15:50"), "live.yml") in sent + more
+    assert (_ist("2026-12-09T19:35"), "scan.yml") in more and (_ist("2026-12-09T16:05"), "live.yml") in sent + more
 
 
 def test_keeper_sleeps_through_the_weekend_in_handoffs():
@@ -314,7 +313,7 @@ def test_keeper_sleeps_through_the_weekend_in_handoffs():
         keeper.run(now=lambda: clock[0], sleep_until=sleep_until, dispatch=sent.append, budget=dt.timedelta(hours=5, minutes=40))
         clock[0] += dt.timedelta(minutes=1)
     work = [(t, w) for t, w in sent if w != "keeper.yml"]
-    assert work[0] == (_ist("2026-12-14T09:05"), "live.yml")      # first job is Monday's open
+    assert work[0] == (_ist("2026-12-14T09:05"), "live.yml#session")      # first job is Monday's open
 
 
 def test_keeper_dispatch_posts_to_the_github_api():
@@ -327,6 +326,8 @@ def test_keeper_dispatch_posts_to_the_github_api():
     url, kw = calls[0]
     assert url == "https://api.github.com/repos/o/r/actions/workflows/live.yml/dispatches"
     assert kw["json"] == {"ref": "main"} and kw["headers"]["Authorization"] == "Bearer t"
+    keeper.dispatch_workflow("live.yml#session", token="t", repo="o/r", post=lambda url, **kw: calls.append((url, kw)) or R())
+    assert calls[1][0].endswith("/live.yml/dispatches") and calls[1][1]["json"] == {"ref": "main", "inputs": {"session": "true"}}
 
 
 def test_delayed_prices_are_labelled_in_alerts():
@@ -407,20 +408,103 @@ def test_cm_market_refuses_stale_or_thin_data():
     assert cm_market.from_env({}) is None and cm_market.from_env({"CM_MARKET_URL": " https://x/mcp "}).url == "https://x/mcp"
 
 
-def test_live_prefers_cm_market_and_falls_back_to_nse():
+def test_live_prices_come_only_from_cm_market():
     import cm_market
     from live import live_prices
     now = dt.datetime(2026, 12, 9, 11, 5, tzinfo=IST)
-    nse_q = pd.DataFrame({"last": [1.0]}, index=pd.Index(["NSEONLY"], name="symbol"))
-    snap = lambda: (nse_q, {"advances": 1, "declines": 0, "unchanged": 0})
-    cm = cm_market.Client("u", post=_FakeMCP(_cm_tools()))
-    q, ad, src = live_prices(cm, snap, {"RELIANCE", "TCS"}, now)
-    assert src.startswith("cm-market") and sorted(q.index) == ["RELIANCE", "TCS"]
+    q, ad, src, sess = live_prices(cm_market.Client("u", post=_FakeMCP(_cm_tools())), {"RELIANCE", "TCS"}, now)
+    assert src.startswith("cm-market") and sorted(q.index) == ["RELIANCE", "TCS"] and sess == dt.date(2026, 12, 9)
     stale = cm_market.Client("u", post=_FakeMCP(_cm_tools(updated="2026-12-08T10:00:00Z")))
-    q, ad, src = live_prices(stale, snap, {"RELIANCE", "TCS"}, now)
-    assert src == "NSE Nifty 500 snapshot" and list(q.index) == ["NSEONLY"]
-    q, ad, src = live_prices(None, lambda: (pd.DataFrame(), {}), {"TCS"}, now)
-    assert q.empty and src is None
+    assert live_prices(stale, {"RELIANCE", "TCS"}, now)[0].empty                     # no NSE / Yahoo fallback
+    assert live_prices(None, {"TCS"}, now)[2] is None
+
+
+def test_cm_market_reports_the_session_its_prices_belong_to():
+    import cm_market
+    now = dt.datetime(2026, 12, 9, 11, 5, tzinfo=IST)
+    tools = _cm_tools()
+    old = tools["cm_get_equity_stocks"]
+    tools["cm_get_equity_stocks"] = lambda a: {**old(a), "stocks": [dict(x, latestTimestamp="2026-12-08 16:00:28") for x in old(a)["stocks"]]}
+    q, _ = cm_market.quotes(cm_market.Client("u", post=_FakeMCP(tools)), {"RELIANCE", "TCS"}, now)
+    assert q.attrs["session_date"] == dt.date(2026, 12, 8)          # a holiday: the crawler still shows the last session
+
+
+def test_slow_sources_refresh_every_15_minutes():
+    from live import slow_due
+    now = dt.datetime(2026, 12, 9, 11, 0, tzinfo=IST)
+    assert slow_due(None, now) and slow_due({}, now)
+    assert not slow_due({"at": "2026-12-09T10:50+05:30"}, now)
+    assert slow_due({"at": "2026-12-09T10:45+05:30"}, now) and slow_due({"at": "2026-12-08T10:59+05:30"}, now)
+
+
+# ---------------------------------------------------------------- live session: a 2-minute loop in one job
+def test_live_session_updates_every_2_minutes_and_publishes_to_pages_every_10():
+    import live_session as ls
+    clock = [_ist("2026-12-09T09:05")]
+    log = []
+
+    def sleep_until(t):
+        clock[0] = max(clock[0], t)
+
+    def update():
+        clock[0] += dt.timedelta(seconds=35)
+        log.append(("update", clock[0]))
+        return True
+    end = ls.session_end(clock[0], dt.timedelta(minutes=335))
+    assert end == _ist("2026-12-09T14:40")
+    ls.run(lambda: clock[0], sleep_until, update, lambda: log.append(("fast", clock[0])),
+           lambda: log.append(("main", clock[0])), lambda m: log.append(("warn", m)), end)
+    ups = [t for k, t in log if k == "update"]
+    assert len(ups) == 168 and all(dt.timedelta(minutes=2) - dt.timedelta(seconds=1) <= b - a <= dt.timedelta(minutes=2, seconds=1)
+                                   for a, b in zip(ups, ups[1:]))
+    assert sum(1 for k, _ in log if k == "fast") == 168
+    mains = [t for k, t in log if k == "main"]
+    assert 33 <= len(mains) <= 35 and log[-1][0] == "main"                 # ~every 10 min, and once at the end
+    assert ls.session_end(_ist("2026-12-09T14:40"), dt.timedelta(minutes=335)) == _ist("2026-12-09T15:52")
+    assert ls.session_end(_ist("2026-12-09T16:10"), dt.timedelta(minutes=335)) <= _ist("2026-12-09T16:10")
+
+
+def test_live_session_warns_once_when_the_connector_fails_and_once_when_it_recovers():
+    import live_session as ls
+    clock = [_ist("2026-12-09T10:00")]
+    results = iter([True] + [False] * 5 + [True] * 3)
+    warns, fast = [], []
+
+    def sleep_until(t):
+        clock[0] = max(clock[0], t)
+    ls.run(lambda: clock[0], sleep_until, lambda: next(results), lambda: fast.append(1), lambda: None, warns.append,
+           _ist("2026-12-09T10:17"))
+    assert len(fast) == 4 and len(warns) == 2 and "not updating" in warns[0] and "back" in warns[1]
+
+
+def test_live_session_publishes_only_new_snapshots():
+    import live_session as ls
+    clock = [_ist("2026-12-09T15:40")]
+    res = iter([True, None, None, True])          # None: live.py ran fine but had nothing new (e.g. after the close)
+    fast = []
+
+    def sleep_until(t):
+        clock[0] = max(clock[0], t)
+    ls.run(lambda: clock[0], sleep_until, lambda: next(res), lambda: fast.append(clock[0]), lambda: None,
+           lambda m: fast.append("warn"), _ist("2026-12-09T15:48"))
+    assert fast == [_ist("2026-12-09T15:40"), _ist("2026-12-09T15:46")]
+
+
+def test_publish_to_the_live_branch_replaces_its_single_commit():
+    import live_session as ls
+    calls = []
+
+    def req(method, path, body=None):
+        calls.append((method, path, body))
+        if method == "PATCH":
+            return 422, {"message": "Reference does not exist"}
+        return 201, {"sha": f"sha{len(calls)}"}
+    assert ls.publish_branch(b'{"a": 1}', "live.json", req, branch="live-data")
+    m = [(c[0], c[1]) for c in calls]
+    assert m == [("POST", "git/blobs"), ("POST", "git/trees"), ("POST", "git/commits"),
+                 ("PATCH", "git/refs/heads/live-data"), ("POST", "git/refs")]
+    assert calls[2][2]["parents"] == [] and calls[3][2]["force"] is True        # no history piles up
+    assert calls[1][2]["tree"][0]["path"] == "live.json" and calls[4][2]["ref"] == "refs/heads/live-data"
 
 
 if __name__ == "__main__":

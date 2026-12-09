@@ -33,22 +33,24 @@ Picks go to Telegram and to the web app on your iPhone. Free to run.
   or locally on Linux with `cd desktop && npm ci && npm run dist` (needs `makensis`).
 - `docs/index.html` is the single UI for both the iPhone and Windows apps; `desktop/sync-ui.js` copies it in.
 
-## ⏱ Keeper – the app's own clock (from 2026-12-09)
-GitHub's built-in scheduler is best-effort, and for this repo it dropped about 90% of the live runs (4 of ~500 landed in
-market hours over 18 trading days) and started the evening scan up to 11 hours late. **Keeper (reliable clock)**
-(`.github/workflows/keeper.yml`, `scanner/keeper.py`) now keeps time instead: it starts **Live market update** every 15 min
-from 9:05 am to 3:50 pm IST (plus 4:05 pm for the closing snapshot) and **Daily stock scan** at 7:35 pm (backup 9:35 pm),
-Mon–Fri, by dispatching them. Dispatched runs start within seconds. It restarts itself before GitHub's 6-hour job limit,
-and a half-hourly schedule revives it if the chain ever breaks. The old schedules stay as a fallback; duplicate runs are
-harmless. To stop everything: Actions → Keeper → ⋯ → Disable workflow.
-- If NSE's file for a trading day still can't be downloaded after 9 pm IST, Telegram gets one "Scan missing" warning
-  (it used to look exactly like a holiday and pass silently).
-- When NSE refuses the live update (HTTP 403, seen from GitHub's servers in market hours), prices fall back to Yahoo
-  (~15 min delayed): the Live tab and every intraday Telegram alert say so. The Live tab also turns red if its data is
-  more than 35 minutes old during market hours.
+## ⏱ Keeper and the 2-minute live session (from 2026-12-10)
+GitHub's built-in scheduler is best-effort; for this repo it dropped ~90% of the live runs and started the evening scan
+up to 11 hours late. **Keeper (reliable clock)** (`keeper.yml`, `scanner/keeper.py`) keeps time instead, Mon–Fri IST:
+- **9:05 am: live session** (`live.yml` with `session`, `scanner/live_session.py`): one job that updates every
+  **2 minutes** until 3:52 pm. Prices and indices come **only from the cm-market connector** (NSE live data, 1–3 min lag);
+  NSE's website is used only for FII/DII flows and announcements, and news feeds, all refreshed every ~15 minutes.
+  The keeper re-dispatches the session every 30 minutes: while one runs this only queues, and if one died it restarts it.
+- **4:05 pm** closing snapshot · **7:35 pm** evening scan (backup 9:35 pm).
+- Publishing: every cycle to the `live-data` branch (one replaceable commit, so no history piles up), which the
+  web app reads through GitHub's API (fresh within seconds; 60 requests an hour per network, after which it falls back);
+  every ~10 minutes to main, for GitHub Pages and the Windows app.
+- Telegram: intraday alerts within one cycle (~2–4 min of the move); one warning if prices stop updating for ~6 minutes,
+  and one when they're back. The Live tab turns red if its data is more than 8 minutes old in market hours.
+- If NSE's file for a trading day still can't be downloaded after 9 pm IST, Telegram gets one "Scan missing" warning.
+- To stop everything: Actions → Keeper → ⋯ → Disable workflow.
 
 ## ⚡ Live market tab (intraday)
-Every ~15 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update** (`.github/workflows/live.yml`) writes
+Every 2 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update** (`.github/workflows/live.yml`) writes
 `docs/data/live.json`; the app's **⚡ Live** tab re-checks it every minute while open. It shows:
 - Nifty, India VIX, advances/declines, FII/DII flows and sector moves.
 - **Top 10 gainers and losers** in the Nifty 500, each with a "why it moved" read: NSE announcements, results dates,
@@ -60,11 +62,9 @@ Every ~15 minutes from 9:15 am to 3:30 pm IST (Mon–Fri), **Live market update*
 If GitHub starts a run only after the close (it often runs hours late), the job saves one closing snapshot of the
 last session instead of skipping, with no Telegram pings.
 
-Prices come first from the **cm-market connector** (NSE live data, all equities refreshed every minute, plus Nifty, VIX
-and sector indices), once its address is saved as the repo secret `CM_MARKET_URL` (Settings → Secrets and variables →
-Actions). Data more than 20 minutes old is refused. Next comes NSE's own website snapshot, then Yahoo Finance (~15 min delayed). Watched stocks outside the
-Nifty 500 always come from Yahoo. This isn't a licensed
-real-time feed, and GitHub's scheduler can start runs 5–20 minutes late. It never places orders.
+Prices come only from the **cm-market connector** (NSE live data, 1–3 min lag; repo secret `CM_MARKET_URL`). Data more
+than 20 minutes old is refused; if the connector is down the app keeps the last snapshot and says how old it is. Watched stocks outside
+the Nifty 500 come from the connector too. This isn't a licensed real-time feed. It never places orders.
 
 ## Sentiment layer (paper test)
 All formulas live in `scanner/sentiment.py`; the weights were fixed by hand, **not fitted to past prices** (there is no

@@ -140,16 +140,22 @@ def alerts_for(watch: list[dict], sent: set[str], today: str) -> list[tuple[str,
     return new
 
 
-def live_prices(cm, nse_snapshot, symbols: set[str], now: dt.datetime):
-    """(quotes, advance/decline, source): the cm-market connector first (NSE live, ~1 min), then NSE's own snapshot.
-    Yahoo stays the caller's last resort."""
-    if cm is not None:
-        import cm_market
-        q, ad = cm_market.quotes(cm, symbols, now)
-        if len(q):
-            return q, ad, "cm-market (NSE live data, ~1 min)"
-    q, ad = nse_snapshot()
-    return q, ad, ("NSE Nifty 500 snapshot" if len(q) else None)
+def live_prices(cm, symbols: set[str], now: dt.datetime):
+    """(quotes, advance/decline, source, session date) from the cm-market connector only (NSE live data, 1–3 min lag).
+    No fallback: NSE's website refuses GitHub's servers in market hours and Yahoo is ~15 min late."""
+    import cm_market
+    q, ad = cm_market.quotes(cm, symbols, now) if cm is not None else (pd.DataFrame(), {})
+    return (q, ad, "cm-market (NSE live data, 1–3 min lag)", q.attrs.get("session_date")) if len(q) else (q, ad, None, None)
+
+
+SLOW_EVERY = dt.timedelta(minutes=14)        # NSE flows/announcements, market headlines, Nifty 500 list
+
+
+def slow_due(slow: dict | None, now: dt.datetime) -> bool:
+    try:
+        return now - dt.datetime.fromisoformat(slow["at"]) >= SLOW_EVERY
+    except (TypeError, KeyError, ValueError):
+        return True
 
 
 def alert_header(sources: dict) -> str:
@@ -249,59 +255,60 @@ def main():
         nse = None
         sources = {"prices": "demo"}
     else:
+        import cm_market
         from nse import NSE
         nse = NSE(pause=0.2)
-        status = parse_market_status(nse_json(nse, "/api/marketStatus"))
-        session = trade_date(status.get("trade_date"))
-        is_open = (status.get("status") or "").lower() == "open"
-        if session:
-            session_date = session
-        if not os.environ.get("FORCE") and status.get("status") and not is_open:
-            if session and session < now.date():
-                # holiday or before the open: NSE still shows the last session – save it once, labelled with
-                # its own date, and send no alerts (they'd repeat yesterday's moves)
-                if prev.get("session_date") == session.isoformat():
-                    print(f"Market {status['status']}: the {session} session is already saved; nothing new.")
-                    return
-                catch_up = True
-            last_run = prev.get("generated_at", "")
-            if last_run[:10] == now.date().isoformat() and last_run[11:16] >= "15:30":
-                print(f"Market {status['status']} and today's closing snapshot is already saved.")
-                return
+        cm = cm_market.from_env()
         want = {p["symbol"] for p in picks} | {p["symbol"] for p in ledger.get("open_positions", [])} | \
                {o["symbol"] for o in ledger.get("queued", [])} | {s["symbol"] for s in sent_doc.get("list", [])}
-        n500 = nifty500_list(nse)
-        import cm_market
-        cm = cm_market.from_env()
-        quotes, adv, sources["prices"] = live_prices(cm, lambda: nifty500_snapshot(nse),
-                                                     (set(n500) or set(list(universe.get("stocks", {}))[:600])) | want, now)
-        if len(quotes):
-            quotes = fill_missing(quotes, want, yahoo_quotes)
+        # slow sources (not prices): refreshed every ~15 min, kept between the 2-minute cycles in data_cache
+        slow_path = ROOT / "data_cache" / "live_slow.json"
+        slow = load_json(slow_path, None)
+        if slow_due(slow, now):
+            old = slow or {}
+            items, feeds = market_headlines(nse)
+            slow = {"at": now.isoformat(timespec="minutes"),
+                    "n500": nifty500_list(nse) or old.get("n500", {}),
+                    "flows": parse_fii_dii(nse_json(nse, "/api/fiidiiTradeReact")) or old.get("flows", {}),
+                    "anns_raw": nse_json(nse, "/api/corporate-announcements?index=equities") or old.get("anns_raw"),
+                    "mkt_items": [{**it, "published": it["published"].isoformat() if it.get("published") else None}
+                                  for it in items] or old.get("mkt_items", []),
+                    "feeds": feeds or old.get("feeds", [])}
+            slow_path.parent.mkdir(parents=True, exist_ok=True)
+            import jsonsafe
+            jsonsafe.write(slow_path, slow)
+        n500, flows = slow["n500"], slow["flows"]
+        mkt_items = [{**it, "published": dt.datetime.fromisoformat(it["published"]) if it.get("published") else None}
+                     for it in slow["mkt_items"]]
+        anns = parse_announcements(slow["anns_raw"], now - dt.timedelta(hours=24))
+        sources["announcements"], sources["news_feeds"] = bool(anns), slow["feeds"]
+
+        quotes, adv, sources["prices"], cm_session = live_prices(
+            cm, (set(n500) or set(list(universe.get("stocks", {}))[:600])) | want, now)
         if not len(quotes):
-            syms = list(n500) or list(universe.get("stocks", {}))[:600]
-            quotes = yahoo_quotes(sorted(set(syms) | want))
-            sources["prices"] = "Yahoo Finance (~15 min delayed)" if len(quotes) else None
-            adv = {"advances": int((quotes.get("pchange", pd.Series(dtype=float)) > 0).sum()),
-                   "declines": int((quotes.get("pchange", pd.Series(dtype=float)) < 0).sum()), "unchanged": 0}
-        if not len(quotes):
-            print("No live prices from NSE or Yahoo; keeping the previous snapshot.")
+            print("No live prices from cm-market; keeping the previous snapshot."
+                  + ("" if cm else " The CM_MARKET_URL secret is not set."))
             sys.exit(1)
-        for s in quotes.index:            # fill names/industries from the Nifty 500 list and the evening universe
+        if cm_session:
+            session_date = cm_session
+        if not os.environ.get("FORCE") and cm_session and cm_session < now.date():
+            # holiday or before the open: the connector still shows the last session – save it once, labelled with
+            # its own date, and send no alerts (they'd repeat yesterday's moves)
+            if prev.get("session_date") == cm_session.isoformat() and not catch_up:
+                print(f"Prices are still from the {cm_session} session (holiday or before the open); nothing new.")
+                return
+            catch_up = True
+        status = {"status": "Open" if in_session(now) and cm_session == now.date() else "Closed"}
+        for s in quotes.index:            # names/industries from the Nifty 500 list and the evening universe
             u = {**universe.get("stocks", {}).get(s, {}), **{k: v for k, v in n500.get(s, {}).items() if v}}
-            if u.get("name"):             # NSE's snapshot has names in capitals; the list has them properly cased
+            if u.get("name"):
                 quotes.at[s, "name"] = u["name"]
             if not quotes.at[s, "industry"] and u.get("industry"):
                 quotes.at[s, "industry"] = u["industry"]
         sources["industries"] = int((quotes["industry"].astype(str) != "").sum())
-        indices = (cm_market.indices(cm, now) if cm else {}) or parse_all_indices(nse_json(nse, "/api/allIndices"))
+        indices = cm_market.indices(cm, now)
         sources["indices"] = bool(indices)
-        flows = parse_fii_dii(nse_json(nse, "/api/fiidiiTradeReact"))
         sources["fii_dii"] = bool(flows)
-        anns = parse_announcements(nse_json(nse, "/api/corporate-announcements?index=equities"),
-                                   now - dt.timedelta(hours=24))
-        sources["announcements"] = bool(anns)
-        mkt_items, ok = market_headlines(nse)
-        sources["news_feeds"] = ok
         demo_stock_items = None
 
     # sector + peer moves
@@ -361,9 +368,8 @@ def main():
         "market_status": status.get("status") or ("Open" if in_session(now) else "Closed"),
         "snapshot": f"closing snapshot of {session_date} (saved late)" if catch_up else "",
         "session_date": session_date.isoformat(),
-        "delay_note": {"cm": "NSE live data via the cm-market connector (about 1 minute old when saved), refreshed every 15 minutes in market hours.",
-                       "NS": "NSE website snapshot, refreshed about every 15 minutes in market hours."}.get(
-                          (sources.get("prices") or "")[:2], "Prices ~15 min delayed (Yahoo), refreshed about every 15 minutes."),
+        "delay_note": "NSE live data via the cm-market connector (1–3 min lag), refreshed every 2 minutes in market hours."
+                      if (sources.get("prices") or "").startswith("cm") else "Demo prices.",
         "sources": sources,
         "nifty": {"last": nifty.get("last"), "pchange": nifty.get("pchange")},
         "vix": {"last": vix.get("last"), "pchange": vix.get("pchange")},

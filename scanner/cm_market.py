@@ -91,7 +91,7 @@ def quotes(client: Client, symbols: set[str], now: dt.datetime) -> tuple[pd.Data
                                  "prev_close": d.get("preClosePrice"), "pchange": d.get("perChange"),
                                  "volume": d.get("volume"), "value_cr": d.get("value"),
                                  "year_high": d.get("fiftyTwoWeekHigh"), "year_low": d.get("fiftyTwoWeekLow"),
-                                 "chg30d": d.get("perChange30d")})
+                                 "chg30d": d.get("perChange30d"), "ts": d.get("latestTimestamp")})
     except Exception as e:
         print(f"cm-market unavailable: {type(e).__name__}: {e}")
         return pd.DataFrame(), {}
@@ -99,6 +99,9 @@ def quotes(client: Client, symbols: set[str], now: dt.datetime) -> tuple[pd.Data
     if len(df) < MIN_COVER * len(symbols):
         print(f"cm-market returned {len(df)} of {len(symbols)} stocks; not using it.")
         return pd.DataFrame(), {}
+    stamps = pd.to_datetime([r.get("ts") for r in rows if r.get("ts")], errors="coerce").dropna()
+    df = df.drop(columns="ts", errors="ignore")
+    df.attrs["session_date"] = stamps.max().date() if len(stamps) else None
     ch = df["pchange"]
     return df, {"advances": int((ch > 0).sum()), "declines": int((ch < 0).sum()), "unchanged": int((ch == 0).sum())}
 

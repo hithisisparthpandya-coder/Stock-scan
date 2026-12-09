@@ -6,7 +6,8 @@ which GitHub runs within seconds. It sleeps until each slot, dispatches the righ
 limit dispatches its own successor, passing on the last slot it handled. A half-hourly schedule restarts the chain if it
 ever breaks; GitHub's concurrency group keeps only one keeper running.
 
-Slots (IST, Mon–Fri): live update every 15 min 09:05–15:50 plus 16:05 (closing snapshot); scan 19:35 and 21:35 (backup).
+Slots (IST, Mon–Fri): the live session (a 2-minute loop, scanner/live_session.py) at 09:05 and every 30 min after, which
+only queues while one is running and restarts it if it died; 16:05 closing snapshot; scan 19:35 and 21:35 (backup).
 On NSE holidays the dispatched jobs exit by themselves.
 """
 from __future__ import annotations
@@ -27,8 +28,10 @@ def slots(day: dt.date) -> list[tuple[dt.datetime, str]]:
     if day.weekday() >= 5:
         return []
     at = lambda h, m: dt.datetime.combine(day, dt.time(h, m), IST)
-    live = [at(9, 5) + dt.timedelta(minutes=15 * k) for k in range(28)] + [at(16, 5)]
-    return sorted([(t, "live.yml") for t in live] + [(at(19, 35), "scan.yml"), (at(21, 35), "scan.yml")])
+    # the live session loops every 2 min in one job; a dispatch while it runs just queues (restarts it if it died)
+    sess = [at(9, 5) + dt.timedelta(minutes=30 * k) for k in range(14)]
+    return sorted([(t, "live.yml#session") for t in sess] + [(at(16, 5), "live.yml"),
+                                                             (at(19, 35), "scan.yml"), (at(21, 35), "scan.yml")])
 
 
 def next_slot(after: dt.datetime) -> tuple[dt.datetime, list[str]] | None:
@@ -74,6 +77,8 @@ def _urllib_post(url, headers=None, json=None, timeout=30):
 
 
 def dispatch_workflow(wf: str, token: str, repo: str, inputs: dict | None = None, post=_urllib_post) -> bool:
+    if wf.endswith("#session"):
+        wf, inputs = wf.split("#")[0], {**(inputs or {}), "session": "true"}
     body = {"ref": "main", **({"inputs": inputs} if inputs else {})}
     hdr = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
            "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"}
