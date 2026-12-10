@@ -109,6 +109,10 @@ Inspired by order-block.com, rebuilt on free NSE data and checked against 10 yea
 - Rules live in `scanner/orderblock.py`; written down from the site before testing, not tuned. Daily, not 5-minute,
   because intraday history isn't free. Live picks stay on the baseline funnel.
 
+**Research e (test only):** would the baseline funnel do better with up to 5 positions instead of 3, or by
+swapping a stale holding (held ≥5 days, never reached +0.5R) for a new signal when all slots are full? Rules fixed
+before the test; shown in the Strategy lab; the live 3-position rule is unchanged.
+
 ## 🧠 Library tab (strategy library + selector – research and paper only)
 28 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
 - **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).

@@ -755,7 +755,7 @@ function renderLab(d){
   }
   const RA = d.research_all || [];
   if(RA.length){
-    const rowsR = RA.flatMap(r => r.variants ? Object.values(r.variants).map(v => [v.label, v.out_of_sample, v.has_edge])
+    const rowsR = RA.flatMap(r => r.variants ? Object.values(r.variants).map(v => [v.label + (v.swaps ? ` (${v.swaps} swaps)` : ""), v.out_of_sample, v.has_edge])
                                              : [[r.label, r.out_of_sample, r.beats_nifty_in_sample && r.beats_nifty_out_of_sample]]);
     h += `<h2>Research ideas (test only)</h2><div class="card scroll"><table class="mt"><tr><th>Idea · unseen years</th><th>CAGR</th><th>Nifty</th><th>Worst fall</th><th>Passes</th></tr>` +
       rowsR.map(([lab, o, ok]) => `<tr><td style="white-space:normal">${esc(lab)}</td><td>${pct(o.strategy.cagr_pct)}</td><td>${pct(o.nifty.cagr_pct)}</td><td>${pct(o.strategy.max_drawdown_pct,false)}</td><td>${ok ? "✓" : "✗"}</td></tr>`).join("") +

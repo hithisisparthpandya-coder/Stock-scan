@@ -223,6 +223,54 @@ def research_wide_trail(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> dic
     return out
 
 
+def research_slots_and_swap(P: dict, f: dict, cfg: dict, n: pd.Series, split) -> dict:
+    """Research e (asked for on 10 Dec 2026): would more slots, or swapping a stale holding for a new signal,
+    have helped the live baseline funnel? Rules written down before the test; nothing tuned; never live."""
+    from backtest import SWAP_MAX_MFE, SWAP_MIN_DAYS
+    t1 = time.time()
+    out = {"id": "e_slots_and_swap", "label": "More slots, or swap a stale holding for a new signal (baseline funnel)",
+           "status": "test only – not used live",
+           "settings": {"five_slots": "up to 5 positions instead of 3; 1% risk a trade and the 2.5% total-risk cap unchanged",
+                        "swap": f"3 positions; when all are full and a new signal appears, sell the holding that has been held "
+                                f"≥{SWAP_MIN_DAYS} trading days and never reached +{SWAP_MAX_MFE}R (lowest best-so-far first) at the "
+                                "next open – only if the new signal's buy fills at that open; one swap a day"},
+           "variants": {}}
+    for key, label, over in [("current", "Current rule: 3 positions (reference)", {}),
+                             ("five_slots", "Up to 5 positions", {"max_positions": 5}),
+                             ("swap", "3 positions + swap a stale holding", {"swap_stale": True})]:
+        res = run_backtest(P, f, dict(cfg, **over), "baseline")
+        e = res.equity
+        ne = n.reindex(e.index).ffill() / n.reindex(e.index).ffill().iloc[0] * cfg["bt_capital"]
+
+        def nif(a=None, b=None):
+            m = pd.Series(True, index=ne.index)
+            if a is not None:
+                m &= ne.index >= pd.Timestamp(a)
+            if b is not None:
+                m &= ne.index < pd.Timestamp(b)
+            nm = metrics(ne[m], None)
+            nm.pop("trades", None)
+            return nm
+        ins, oos = slice_metrics(res, end=split), slice_metrics(res, start=split)
+        t = res.trades
+        out["variants"][key] = {
+            "label": label, "all": metrics(e, t),
+            "in_sample": {"strategy": ins, "nifty": nif(None, split)},
+            "out_of_sample": {"strategy": oos, "nifty": nif(split, None)},
+            "has_edge": has_edge(oos, ins, cfg), "yearly": yearly_returns(e), "by_exit": group_stats(t, "reason"),
+            "swaps": int((t["reason"] == "swap").sum()) if len(t) else 0,
+        }
+        print(f"research e {key}: IS {ins} | OOS {oos} | swaps {out['variants'][key]['swaps']}")
+    out["in_sample"] = out["variants"]["current"]["in_sample"]
+    out["out_of_sample"] = out["variants"]["current"]["out_of_sample"]
+    out["notes"] = ["Each swap pays costs twice (sell + buy, about 0.4% plus ₹16) – it has to beat that to help.",
+                    "The 5-day / 0.5R definition of 'stale' was fixed before running; no other values were tried.",
+                    "With 5 slots the 2.5% total-risk cap still applies, so a 4th or 5th trade often only fits once "
+                    "earlier ones have moved their stops up to entry."]
+    print(f"research e done ({time.time() - t1:.0f}s)")
+    return out
+
+
 # Research d: order-block first retest on daily candles (rules fixed in orderblock.py from what
 # order-block.com publishes; nothing tuned). Runs through the same portfolio engine and exits as the
 # baseline, plus a plain "does the zone hold?" study of every signal.
@@ -403,7 +451,8 @@ def run(hist: pd.DataFrame, nifty: pd.Series, cfg: dict, demo: bool, exclude: se
                            research_market_filter(P, f, cfg, n, split),
                            research_breakout_only(P, f, cfg, n, split),
                            research_wide_trail(P, f, cfg, n, split),
-                           research_order_block(P, f, cfg, n, split)]
+                           research_order_block(P, f, cfg, n, split),
+                           research_slots_and_swap(P, f, cfg, n, split)]
     rep["research"] = rep["research_all"][-1]          # the latest idea
     t2 = time.time()
     from bt_factors import factor_study

@@ -27,6 +27,12 @@ import pandas as pd
 from strategy import signals
 
 
+# Research swap rule (backtest only, cfg "swap_stale"): a holding is "stale" once held SWAP_MIN_DAYS trading
+# days without ever reaching +SWAP_MAX_MFE R (the time stop's own 0.5R yardstick). Fixed in advance, not tuned.
+SWAP_MIN_DAYS = 5
+SWAP_MAX_MFE = 0.5
+
+
 @dataclass
 class Pos:
     sym: str
@@ -120,6 +126,19 @@ class PortfolioSim:
                 f = factors.get(sig["symbol"])
                 if f and abs(f - 1) > 0.02:
                     sig["stop"] *= f; sig["limit"] *= f
+
+        # 0) research only (cfg "swap_stale", never set live): a stale holding marked for a swap is sold at the
+        #    open only if a queued signal fills at the same open; otherwise it is kept.
+        swaps = [p for p in self.pos.values() if p.exit_next == "swap"]
+        if swaps:
+            fills = any(s["symbol"] not in self.pos and 0 < O.get(s["symbol"], np.nan) <= s["limit"]
+                        and O.get(s["symbol"], np.nan) > s["stop"] for s in self.pending)
+            for p in swaps:
+                o = O.get(p.sym, np.nan)
+                if fills and o > 0:
+                    self._close(p, o, date, "swap")
+                else:
+                    p.exit_next = None
 
         # 1) fills at the open
         equity_prev = self.equity
@@ -248,10 +267,18 @@ def run_backtest(P: dict, f: dict, cfg: dict, strategy: str, start=None, end=Non
         sim.step(d, O.iloc[i], H.iloc[i], L.iloc[i], C.iloc[i], trail.iloc[i], f["atr14"].iloc[i], reg)
         eq.append(sim.equity); expo.append(len(sim.pos)); regs.append(reg)
         mult = sim.risk_multiplier()
-        if i + 1 >= i1 or len(sim.pos) >= cfg["max_positions"] or mult == 0:
+        full = len(sim.pos) >= cfg["max_positions"]
+        if i + 1 >= i1 or mult == 0 or (full and not cfg.get("swap_stale")):
             continue
         excl = excluded_by_date(dates[i]) if excluded_by_date else set()
         cands, _, risk = signals(f, P, i, cfg, strategy, excl)
+        if full:                       # research swap rule: trade the stalest holding for today's best new signal
+            cands = [c for c in cands if c["symbol"] not in sim.pos][:1]
+            stale = [p for p in sim.pos.values() if p.exit_next is None
+                     and sim.n - p.entry_n >= SWAP_MIN_DAYS and p.mfe < SWAP_MAX_MFE]
+            if not cands or not stale or risk * mult <= 0:
+                continue
+            min(stale, key=lambda p: (p.mfe, p.entry_n)).exit_next = "swap"
         sim.queue(cands, risk * mult, reg)
     if eq:
         sim.close_all(dates[i1 - 1].date().isoformat())

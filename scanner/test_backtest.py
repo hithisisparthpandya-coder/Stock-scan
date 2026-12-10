@@ -49,6 +49,47 @@ def _run(bars, signal_day=9, stop=95.0, cfg=ZERO, setup="Breakout from base"):
 FLAT = [(100, 100.5, 99.5, 100)] * 10           # days 0–9, signal on day 9 close = 100
 
 
+def _swap_run(bbb_open=50.0, bbb_from=20, swap=True):
+    """Two stocks. AAA signals on day 9 and then goes nowhere; BBB signals every day from `bbb_from`."""
+    T = 40
+    idx = pd.bdate_range("2025-01-01", periods=T)
+    mk = lambda a, b: pd.DataFrame({"AAA": a, "BBB": b}, index=idx)
+    P = {"O": mk([100.0] * T, [bbb_open] * T), "H": mk([100.5] * T, [max(bbb_open, 50.2)] * T),
+         "L": mk([99.5] * T, [49.8] * T), "C": mk([100.0] * T, [50.0] * T)}
+    f = {"ll20_prev": P["L"].shift(1).rolling(20, min_periods=1).min(), "atr14": mk([2.0] * T, [1.0] * T),
+         "regime": pd.Series("green", index=idx)}
+    cfg = dict(ZERO, max_positions=1, time_stop_days=100, **({"swap_stale": True} if swap else {}))
+    orig = bt.signals
+
+    def fake(f_, P_, i, cfg_, strategy, excl):
+        out = []
+        if i == 9:
+            out.append({"symbol": "AAA", "close": 100.0, "stop": 95.0, "setup": "Breakout from base"})
+        if i >= bbb_from:
+            out.append({"symbol": "BBB", "close": 50.0, "stop": 47.0, "setup": "Breakout from base"})
+        return out, [], cfg_["risk_pct"]
+    bt.signals = fake
+    try:
+        return bt.run_backtest(P, f, cfg, "baseline"), idx
+    finally:
+        bt.signals = orig
+
+
+def test_swap_rule_sells_a_stale_holding_for_a_new_signal_only_when_the_buy_fills():
+    res, idx = _swap_run()
+    t = res.trades.set_index("symbol")
+    assert t.loc["AAA", "reason"] == "swap" and t.loc["AAA", "exit_date"] == idx[21].date().isoformat()
+    assert t.loc["BBB", "entry_date"] == idx[21].date().isoformat()
+    assert res.exposure.max() == 1                              # never more than the slot limit
+    early, idx = _swap_run(bbb_from=11)                         # AAA held only 1 day when BBB appears
+    a = early.trades.set_index("symbol").loc["AAA"]
+    assert a["reason"] == "swap" and a["exit_date"] == idx[16].date().isoformat()   # waits until held 5 days
+    gap, _ = _swap_run(bbb_open=52.0)                           # BBB gaps above its limit: keep AAA
+    assert list(gap.trades["symbol"]) == ["AAA"] and gap.trades.iloc[0]["reason"] == "end of test"
+    off, _ = _swap_run(swap=False)                              # rule off (the live setting): no swap
+    assert list(off.trades["symbol"]) == ["AAA"] and "swap_stale" not in CFG
+
+
 def test_stop_hit_is_minus_1R():
     res = _run(FLAT + [(100, 101, 99, 100), (99, 99.5, 94, 95)])
     t = res.trades.iloc[0]
@@ -263,7 +304,7 @@ def test_report_has_research_section():
     hist, nifty = make_long_history(years=3, n_stocks=40)
     rep = bt_report.run(hist, nifty, CFG, demo=True)
     r = rep["research_all"][1]
-    assert r["id"] == "a2_momentum_market_filter" and len(rep["research_all"]) == 5
+    assert r["id"] == "a2_momentum_market_filter" and len(rep["research_all"]) == 6
     assert "time_in_market_pct" in r["out_of_sample"]["strategy"] and r["idle_cash_variant"]["all"]
     b = rep["research_all"][2]
     assert b["id"] == "b_breakout_only" and set(b["variants"]) == {"baseline", "adaptive"}
@@ -272,7 +313,11 @@ def test_report_has_research_section():
     assert "cagr_pct" in c["variants"]["baseline"]["out_of_sample"]["nifty"]
     assert "cagr_pct" in b["variants"]["adaptive"]["out_of_sample"]["nifty"]
     assert r["in_sample"]["strategy"]["cagr_pct"] is not None and "cagr_pct" in r["out_of_sample"]["nifty"]
-    d = rep["research"]
+    e = rep["research"]
+    assert e["id"] == "e_slots_and_swap" and set(e["variants"]) == {"current", "five_slots", "swap"}
+    assert all("cagr_pct" in v["out_of_sample"]["strategy"] for v in e["variants"].values())
+    assert e["variants"]["swap"]["swaps"] >= 0 and e["variants"]["current"]["swaps"] == 0
+    d = rep["research_all"][4]
     assert d["id"] == "d_order_block" and set(d["variants"]) == {"orderblock"}
     assert "cagr_pct" in d["variants"]["orderblock"]["out_of_sample"]["nifty"] and "zone_hold" in d
     lib = rep.pop("_library")
