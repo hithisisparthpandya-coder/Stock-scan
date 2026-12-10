@@ -762,6 +762,67 @@ def test_selector_ledger_stock_strategy_waits_in_cash_and_says_so():
     assert s["id"] == "golden_cross" and s["untracked"] and list(s["weights"]) == ["CASH"]
 
 
+def _sel_stocks(start="2026-09-01", end="2027-01-29", growth=None, scale=1.0):
+    idx = pd.bdate_range(start, end)
+    g = {"AAA": .002, "BBB": -.001, "CCC": 0.0}
+    g.update(growth or {})
+    return pd.DataFrame({s: 100 * scale * (1 + r) ** np.arange(len(idx)) for s, r in g.items()}, index=idx)
+
+
+def _mholding(picked_on="2026-11-30", as_of="2026-12-04", hold=("AAA", "BBB"), today=("AAA", "CCC"), cash=False):
+    row = lambda xs: [{"symbol": s, "close": 100.0} for s in xs]
+    return {"kind": "monthly", "as_of": as_of, "picked_on": picked_on, "slot": 2333, "cash": cash,
+            "hold": [] if cash else row(hold), "cash_today": cash, "today": [] if cash else row(today)}
+
+
+def test_selector_ledger_tracks_a_monthly_stock_strategy_with_its_month_end_list():
+    import selector_ledger as sl
+    A, S = _sel_assets(), _sel_stocks()
+    lib = _sel_lib("2026-11-30", ["m_lowvol", "bh_nifty"])
+    lib["current_holdings"] = {"m_lowvol": _mholding()}
+    led = {}
+    for d in ("2026-12-08", "2026-12-10"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000, stocks=S)
+    s = led["slots"][0]
+    assert s["id"] == "m_lowvol" and not s.get("untracked") and s["stocks"] == ["AAA", "BBB"]
+    assert abs(s["weights"]["STK:AAA"] - 1 / 15) < 1e-6 and abs(s["weights"]["CASH"] - 13 / 15) < 1e-6
+    v0 = s["value"]
+    led = sl.step(led, lib, A, _ts("2026-12-17 14:00"), 35000, stocks=S)      # 5 more closes
+    cash = A["CASH"].loc["2026-12-16"] / A["CASH"].loc["2026-12-09"]
+    want = v0 * (1.002 ** 5 / 15 + 0.999 ** 5 / 15 + 13 / 15 * cash)
+    assert abs(led["slots"][0]["value"] - want) < .01, (led["slots"][0]["value"], want)
+
+
+def test_selector_ledger_stock_list_rules_month_end_cash_missing_and_stale():
+    import selector_ledger as sl
+    A, S = _sel_assets(), _sel_stocks()
+    plan = lambda h, stocks=S: sl.step({}, dict(_sel_lib("2026-11-30", ["m_lowvol"]), current_holdings={"m_lowvol": h}),
+                                       A, _ts("2026-12-08 14:00"), 35000, stocks=stocks)["pending"]["slots"][0]
+    # library built on the month's last bar: its "today" list is the month-end list
+    s = plan(_mholding(picked_on="2026-10-31", as_of="2026-11-30"))
+    assert s["stocks"] == ["AAA", "CCC"]
+    assert plan(_mholding(cash=True))["weights"] == {"CASH": 1.0} and not plan(_mholding(cash=True)).get("untracked")
+    s = plan(_mholding(), stocks=S.drop(columns="BBB"))                     # no price for BBB: its share waits in cash
+    assert s["stocks"] == ["AAA"] and s["missing"] == ["BBB"] and abs(s["weights"]["CASH"] - 14 / 15) < 1e-6
+    s = plan(_mholding(picked_on="2026-10-31", as_of="2026-10-31"))          # list from another month: not tracked
+    assert s["untracked"] and s["weights"] == {"CASH": 1.0}
+    assert sl.step({}, _sel_lib("2026-11-30", ["m_lowvol"]), A, _ts("2026-12-08 14:00"), 35000)["pending"]["slots"][0]["untracked"]
+
+
+def test_selector_ledger_stock_slot_survives_a_split_adjusted_history():
+    import selector_ledger as sl
+    A, S = _sel_assets(), _sel_stocks(growth={"AAA": 0.0, "BBB": 0.0})
+    lib = dict(_sel_lib("2026-11-30", ["m_lowvol"]), current_holdings={"m_lowvol": _mholding()})
+    led = {}
+    for d in ("2026-12-08", "2026-12-10", "2026-12-14"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000, stocks=S)
+    v = led["slots"][0]["value"]
+    S2 = S.copy(); S2["AAA"] = 50.0                                          # 1:2 split: whole history re-scaled
+    led = sl.step(led, lib, A, _ts("2026-12-15 14:00"), 35000, stocks=S2)
+    cash = A["CASH"].loc["2026-12-14"] / A["CASH"].loc["2026-12-11"]
+    assert abs(led["slots"][0]["value"] - v * (2 / 15 + 13 / 15 * cash)) < .01
+
+
 def test_selector_ledger_survives_missing_assets_late_prices_and_dividends():
     import selector_ledger as sl
     A, lib = _sel_assets(daily={"NIFTY": 0.0, "USBOND": 0.0}), _sel_lib("2026-11-30", ["bh_nifty", "all_weather"])

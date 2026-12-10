@@ -132,6 +132,8 @@ best 2 or 5 instead of 3, and an after-tax line (20.8% short-term gains tax on e
 (entry date, entry price, return) plus the buys/sells its last close triggers for the next open; each monthly
 strategy's list from the last month end, sized for a fresh ₹35,000 account (15 slots), with a preview of what
 today's close would change. Shown in the Library tab, including under a chosen stock strategy.
+The **selector paper account** now tracks monthly stock strategies too (their month-end list, 1/15 of the slot
+each, priced from the scan's split-adjusted closes); rule-based stock strategies still wait in the liquid fund.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
 **Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished

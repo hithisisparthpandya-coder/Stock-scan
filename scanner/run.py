@@ -351,7 +351,8 @@ def main():
         lib_path = OUT.parent / "library.json"
         lib = json.loads(lib_path.read_text()) if lib_path.exists() else None
         assets = None if args.demo else fetch_assets(start=f"{now.year - 4}-01-01", cache=CACHE / "global.csv")
-        sel = update_selector(OUT.parent / "ledger_selector.json", lib, assets, cfg["capital"], demo=args.demo)
+        sel = update_selector(OUT.parent / "ledger_selector.json", lib, assets, cfg["capital"], demo=args.demo,
+                              stocks=P["C"])          # split-adjusted closes for monthly stock strategies
         result["selector_paper"] = {k: sel[k] for k in ("changed", "equity", "return_pct", "last_date")}
         print(f"Selector paper ledger: ₹{sel['equity']:,.0f}, marked to {sel['last_date']}, "
               f"{len(sel['slots'])} slots, pending {(sel['pending'] or {}).get('month')}")

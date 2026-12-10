@@ -6,7 +6,9 @@ Everything is research or paper trading: no broker integration, no order placeme
 ## Now
 - [x] 2026-12-08 **Selector paper ledger**, asset strategies: `scanner/selector_ledger.py` → `ledger_selector.json`
       (₹35,000, ⅓ per strategy), Library tab, Paper record, one Telegram line when the selection changes
-- [ ] **Selector paper ledger, stock strategies** (do before a month end picks one; none was picked in the 12 months to
+- [x] 2026-12-10 **Selector paper ledger, monthly stock strategies**: tracked from library.json's month-end list
+      (1/15 each, scan's split-adjusted closes). Remaining slice below.
+- [ ] **Selector paper ledger, rule stock strategies** (do before a month end picks one; none was picked in the 12 months to
       Dec 2026). Until then such a slot waits in the liquid fund, marked "untracked". Monthly strategies from their
       top-15 lists, rule strategies from their open positions; needs the next item first.
 - [x] 2026-12-09 **Current holdings for stock strategies** in `library.json`: today's top-15 list for each monthly strategy and

@@ -911,8 +911,10 @@ function selectorCard(L){
   if(!L) return "";
   const sg = v => v == null ? "–" : `${v >= 0 ? "+" : ""}${v}%`, p = L.pending;
   const slot = (s, val) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(s.label)}</b>${val ? `<span class="tag p">${inr(s.value, 0)}</span>` : ""}</div>
-    <div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>
-    ${s.untracked ? `<div class="sub" style="margin:4px 0 0">⚠ Stock strategy – not tracked yet, so this slot waits in the liquid fund.</div>` : ""}</div>`;
+    ${s.stocks ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`).join("")}${(s.weights.CASH||0) > 0.001 ? `<span class="chip">${Math.round(s.weights.CASH*100)}% Liquid fund</span>` : ""}</div>
+      <div class="sub" style="margin:4px 0 0">${s.stocks.length ? `${s.stocks.length} stocks, 1/15 of the slot each, held for the month` : "In the liquid fund for the month (market filter)"}${s.missing ? ` · no price for ${s.missing.map(esc).join(", ")}, so their share waits in the liquid fund` : ""}</div>`
+      : `<div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>`}
+    ${s.untracked ? `<div class="sub" style="margin:4px 0 0">⚠ Rule-based stock strategy – not tracked yet, so this slot waits in the liquid fund.</div>` : ""}</div>`;
   return `<div class="card">${L.demo ? `<div class="sub">Demo data – made-up prices.</div>` : ""}<b>Selector paper account (test):</b> ${L.started
       ? `${inr(L.equity, 0)} (${sg(L.return_pct)}) · Nifty ${sg(L.nifty_return_pct)} since ${fmtDate(L.started)} · prices to ${fmtDate(L.last_date)}.`
       : `${inr(L.equity, 0)}, not invested yet.`}

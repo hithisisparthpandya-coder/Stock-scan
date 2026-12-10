@@ -7,7 +7,10 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
   • Only finished daily bars are used (dates before today in UTC), so the record is about one day behind.
   • Costs as in the backtest: 0.5% per switched slot, 0.2% of turnover inside each slot. Unlike the backtest, a
     newly chosen strategy pays full entry turnover.
-  • Asset strategies are tracked. A stock strategy's slot waits in the liquid fund and is marked "untracked".
+  • Asset strategies are tracked. Monthly stock strategies are tracked with the month-end list library.json gives
+    for that month (equal 1/15 shares, ₹35,000 sizing; a share that can't be priced, and empty places, wait in the
+    liquid fund), priced from the scan's split-adjusted closes. Rule-based stock strategies are not tracked yet: their
+    slot waits in the liquid fund and is marked "untracked".
 """
 from __future__ import annotations
 
@@ -24,6 +27,8 @@ from library import SEL, _monthly, allocation_rules
 ASSET_COST = 0.002                    # run_allocation's cost per unit of turnover
 # Their price history is re-scaled (dividends / a moving start date), so units are adjusted to match.
 RESCALED = {"USBOND", "CASH"}
+STK = "STK:"                          # stock prices in the combined frame (split-adjusted, so also re-scaled)
+N_HOLD = 15                           # places in a monthly stock strategy (library.build uses n_hold=15)
 
 
 def official_choice(lib: dict) -> tuple[str, list] | None:
@@ -39,12 +44,38 @@ def official_choice(lib: dict) -> tuple[str, list] | None:
     return None
 
 
-def _label(sid: str | None) -> str:
+def _label(sid: str | None, lib: dict | None = None) -> str:
     rules = allocation_rules()
-    return "Liquid fund" if sid is None else rules[sid][0] if sid in rules else sid
+    if sid is None:
+        return "Liquid fund"
+    if sid in rules:
+        return rules[sid][0]
+    return next((r["label"] for r in (lib or {}).get("strategies", []) if r.get("id") == sid), sid)
 
 
-def _plan(month: str, chosen: list, A: pd.DataFrame) -> list[dict] | None:
+def _stock_slot(sid: str, month: str, lib: dict | None, A: pd.DataFrame) -> dict | None:
+    """Weights for a monthly stock strategy from its list for that month end, or None if there isn't one."""
+    h = ((lib or {}).get("current_holdings") or {}).get(sid)
+    if not h or h.get("kind") != "monthly":
+        return None
+    m = pd.Timestamp(month).to_period("M")
+    if h.get("picked_on") and pd.Timestamp(h["picked_on"]).to_period("M") == m:
+        cash, rows = h["cash"], h["hold"]
+    elif pd.Timestamp(h["as_of"]).to_period("M") == m:            # built on the month's last bar: today's list is it
+        cash, rows = h["cash_today"], h["today"]
+    else:
+        return None
+    if cash:
+        return {"weights": {"CASH": 1.0}, "stocks": [], "missing": []}
+    have = lambda sym: STK + sym in A and A[STK + sym].loc[:month].notna().any()
+    stocks = [r["symbol"] for r in rows if have(r["symbol"])]
+    w = {STK + sym: 1 / N_HOLD for sym in stocks}
+    if len(stocks) < N_HOLD:
+        w["CASH"] = 1 - len(stocks) / N_HOLD
+    return {"weights": w, "stocks": stocks, "missing": [r["symbol"] for r in rows if not have(r["symbol"])]}
+
+
+def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) -> list[dict] | None:
     """Target weights per slot from prices up to that month end; None if the prices aren't complete yet."""
     if A.index[-1] < pd.offsets.BDay().rollback(pd.Timestamp(month)) or \
             any(a not in A or pd.isna(A[a].iloc[-1]) for a in ASSETS):
@@ -52,8 +83,16 @@ def _plan(month: str, chosen: list, A: pd.DataFrame) -> list[dict] | None:
     M, rules, slots = _monthly(A.loc[:month]), allocation_rules(), []
     for sid in (list(chosen) + [None] * SEL["top"])[: SEL["top"]]:
         w = rules[sid][3](M, len(M) - 1) if sid in rules else None
-        s = {"id": sid, "label": _label(sid), "weights": {a: round(float(x), 6) for a, x in (w or {"CASH": 1.0}).items()}}
-        if sid is not None and sid not in rules:
+        st = _stock_slot(sid, month, lib, A) if sid is not None and sid not in rules else None
+        if st:
+            w = st["weights"]
+        nd = 12 if st else 6                                         # 1/15 shares must still add up to the whole slot
+        s = {"id": sid, "label": _label(sid, lib), "weights": {a: round(float(x), nd) for a, x in (w or {"CASH": 1.0}).items()}}
+        if st:
+            s["stocks"] = st["stocks"]
+            if st["missing"]:
+                s["missing"] = st["missing"]
+        elif sid is not None and sid not in rules:
             s["untracked"] = True
         slots.append(s)
     return slots
@@ -64,7 +103,7 @@ def _mark(slot: dict, A: pd.DataFrame, d: pd.Timestamp):
         px = A[a].get(d) if a in A else None
         if px is None or pd.isna(px):
             continue                                                 # no price: keep the last known value
-        if a in RESCALED:
+        if a in RESCALED or a.startswith(STK):
             base = A[a].asof(pd.Timestamp(h["date"]))
             if base > 0:
                 h["units"] *= h["px"] / base
@@ -90,8 +129,10 @@ def _trade(led: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
     led["log"] = (led["log"] + [{"date": d.date().isoformat(), "month": led["month"], "chosen": [s["id"] for s in new]}])[-36:]
 
 
-def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Timestamp, capital: float) -> dict:
-    """One evening's update; returns the new ledger. `changed` is text only on the run that first sees a new selection."""
+def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Timestamp, capital: float,
+         stocks: pd.DataFrame | None = None) -> dict:
+    """One evening's update; returns the new ledger. `changed` is text only on the run that first sees a new selection.
+    `stocks`: split-adjusted daily closes (date × symbol) for the monthly stock strategies."""
     led = copy.deepcopy(led) or {"demo": False, "started": None, "last_date": None, "capital": capital, "equity": float(capital),
                                  "return_pct": 0.0, "nifty_return_pct": None, "nifty0": None, "month": None, "slots": [],
                                  "pending": None, "log": [], "equity_curve": {}}
@@ -102,6 +143,9 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
     A = assets[assets.index < today]
     if A.empty:
         return led
+    if stocks is not None and len(stocks):
+        S = stocks[stocks.index < today].add_prefix(STK)
+        A = A.join(S.reindex(A.index), how="left")
     last = pd.Timestamp(led["last_date"]) if led["last_date"] else A.index[-1]
     for d in A.index[A.index > last]:
         for s in led["slots"]:
@@ -128,7 +172,7 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
     pick = official_choice(lib) if lib else None
     known = (led["pending"] or led).get("month")
     if pick and (known is None or pick[0] > known):
-        slots = _plan(*pick, A)
+        slots = _plan(*pick, A, lib)
         if slots:
             held = {s["id"] for s in (led["pending"] or led)["slots"]}
             if not held or held != {s["id"] for s in slots}:
@@ -151,7 +195,7 @@ def _demo() -> dict:
 
 
 def update(path: Path, lib: dict | None, assets: pd.DataFrame | None, capital: float,
-           now: pd.Timestamp | None = None, demo: bool = False) -> dict:
+           now: pd.Timestamp | None = None, demo: bool = False, stocks: pd.DataFrame | None = None) -> dict:
     led = json.loads(path.read_text()) if path.exists() else {}
     if demo:
         out = _demo()
@@ -159,7 +203,7 @@ def update(path: Path, lib: dict | None, assets: pd.DataFrame | None, capital: f
             return out                                               # a local --demo run never touches a real record
     else:
         out = step({} if led.get("demo") else led, None if (lib or {}).get("demo") else lib, assets,
-                   now if now is not None else pd.Timestamp.now("UTC"), capital)
+                   now if now is not None else pd.Timestamp.now("UTC"), capital, stocks=stocks)
     path.parent.mkdir(parents=True, exist_ok=True)
     jsonsafe.write(path, out, indent=1)
     return out
