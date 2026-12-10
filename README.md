@@ -43,7 +43,8 @@ up to 11 hours late. **Keeper (reliable clock)** (`keeper.yml`, `scanner/keeper.
 - **4:05 pm** closing snapshot · **7:35 pm** evening scan (backup 9:35 pm).
 - Publishing: every cycle to the `live-data` branch (one replaceable commit, so no history piles up), which the
   web app reads through GitHub's API (fresh within seconds; 60 requests an hour per network, after which it falls back);
-  every ~10 minutes to main, for GitHub Pages and the Windows app.
+  every ~10 minutes to main, for GitHub Pages and the Windows app. Each push to main rebuilds the live.json commit on
+  main's latest tip (the newest snapshot wins), so a clash with another job's commit can't stall it.
 - Telegram: intraday alerts within one cycle (~2–4 min of the move); one warning if prices stop updating for ~6 minutes,
   and one when they're back. The Live tab turns red if its data is more than 8 minutes old in market hours.
 - If NSE's file for a trading day still can't be downloaded after 9 pm IST, Telegram gets one "Scan missing" warning.

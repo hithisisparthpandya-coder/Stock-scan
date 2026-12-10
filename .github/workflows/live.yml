@@ -68,7 +68,4 @@ jobs:
         run: |
           git config user.name "scan-bot"
           git config user.email "scan-bot@users.noreply.github.com"
-          git add docs/data/live.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Live $(TZ=Asia/Kolkata date +'%F %H:%M') IST"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          python scanner/live_session.py --push-main   # rebuilds on main's tip: a live.json clash can't get stuck

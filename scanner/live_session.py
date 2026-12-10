@@ -100,8 +100,42 @@ def _github(token: str, repo: str):
     return req
 
 
-def _git(*args) -> int:
-    return subprocess.run(["git", *args], cwd=ROOT).returncode
+def _git(*args, quiet=False) -> int:
+    return subprocess.run(["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL if quiet else None).returncode
+
+
+def push_to_main(git, path: Path, message: str, tries: int = 3, wait=lambda: time.sleep(5)) -> bool:
+    """Commit the newest live.json on top of origin/main and push it.
+
+    live.json is a snapshot, so on any clash the newest copy simply wins: each try rebuilds the commit on main's
+    latest tip instead of rebasing. (A rebase conflict on live.json used to leave the checkout stuck mid-rebase,
+    and every later push in that session failed – 10 Dec 2026.)"""
+    def valid(b):
+        try:
+            json.loads(b)
+            return True
+        except ValueError:
+            return False
+    content = path.read_bytes()
+    rel = os.path.relpath(path, ROOT)
+    git("rebase", "--abort", quiet=True)            # clears a rebase left half-done; harmless when there is none
+    if not valid(content):                          # conflict markers from such a rebase: take the restored copy
+        content = path.read_bytes()
+        if not valid(content):
+            return False                            # never publish a broken file; the next update writes a fresh one
+    for i in range(tries):
+        if i:
+            wait()
+        if git("fetch", "-q", "origin", "main") != 0 or git("reset", "-q", "--hard", "origin/main") != 0:
+            continue
+        path.write_bytes(content)
+        git("add", rel)
+        if git("diff", "--cached", "--quiet") == 0:
+            return True                             # main already holds this snapshot
+        if git("commit", "-qm", message) == 0 and git("push", "-q", "origin", "HEAD:main") == 0:
+            return True
+    path.write_bytes(content)
+    return False
 
 
 def main():
@@ -140,15 +174,8 @@ def main():
         print(f"{now():%H:%M:%S} live-data {'published' if ok else 'PUBLISH FAILED'}", flush=True)
 
     def publish_main():
-        _git("add", "docs/data/live.json")
-        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
-            return
-        _git("commit", "-qm", f"Live {now():%Y-%m-%d %H:%M} IST")
-        for _ in range(3):
-            if _git("pull", "-q", "--rebase") == 0 and _git("push", "-q") == 0:
-                return
-            time.sleep(5)
-        print("Push to main failed; will retry next time.")
+        if not push_to_main(_git, LIVE, f"Live {now():%Y-%m-%d %H:%M} IST"):
+            print("Push to main failed; will retry next time.")
 
     def warn(msg):
         print(msg)
@@ -171,4 +198,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--push-main" in sys.argv:                   # the one-off live update (not a session) publishes this way too
+        ok = push_to_main(_git, LIVE, f"Live {dt.datetime.now(IST):%Y-%m-%d %H:%M} IST")
+        print("Pushed live.json to main." if ok else "Push to main failed.")
+        sys.exit(0 if ok else 1)
     main()

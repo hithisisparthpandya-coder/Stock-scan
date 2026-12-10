@@ -507,6 +507,58 @@ def test_publish_to_the_live_branch_replaces_its_single_commit():
     assert calls[1][2]["tree"][0]["path"] == "live.json" and calls[4][2]["ref"] == "refs/heads/live-data"
 
 
+def test_live_push_to_main_rebuilds_on_the_latest_main_and_never_gets_stuck():
+    # 10 Dec 2026: a rebase conflict on live.json left the checkout mid-rebase and every later push failed.
+    import tempfile
+    import live_session as ls
+    from pathlib import Path
+    d = Path(tempfile.mkdtemp())
+    f = d / "live.json"
+    f.write_text('{"generated_at": "15:00"}')
+    origin = {"live.json": '{"generated_at": "14:41"}'}
+    calls, pushes = [], []
+
+    def git(*args, **kw):
+        calls.append(args)
+        if args[0] == "reset":
+            f.write_text(origin["live.json"])       # a hard reset brings back main's (older) copy
+        if args[0] == "push":
+            if len(pushes) == 0:
+                pushes.append("rejected")           # someone else pushed first
+                return 1
+            pushes.append(f.read_text())
+        if args[:2] == ("diff", "--cached"):
+            return 1
+        if args[0] == "rebase":
+            return 128                              # usually nothing to abort
+        return 0
+    assert ls.push_to_main(git, f, "Live test", wait=lambda: None)
+    assert calls[0] == ("rebase", "--abort")
+    assert not any(c[0] == "pull" for c in calls)
+    assert pushes[-1] == '{"generated_at": "15:00"}'                # the newest snapshot wins, never main's older one
+    assert f.read_text() == '{"generated_at": "15:00"}'
+    assert sum(1 for c in calls if c[0] == "reset") == 2              # rebuilt on main's tip for each try
+
+    calls.clear()
+    assert ls.push_to_main(lambda *a, **k: (calls.append(a), 0)[1], f, "Live test", wait=lambda: None)
+    assert not any(c[0] in ("commit", "push") for c in calls)          # nothing changed: nothing to commit
+    assert not ls.push_to_main(lambda *a, **k: 1, f, "Live test", wait=lambda: None)
+    assert f.read_text() == '{"generated_at": "15:00"}'                # a failed try never loses the snapshot
+
+    # a checkout an older version left mid-rebase: live.json holds conflict markers, the abort brings back valid JSON
+    f.write_text('<<<<<<< HEAD\n{"generated_at": "14:41"}\n=======\n{"generated_at": "14:42"}\n>>>>>>> x\n')
+    pushed = []
+
+    def git2(*args, **kw):
+        if args[:2] == ("rebase", "--abort"):
+            f.write_text('{"generated_at": "14:42"}')
+        if args[0] == "push":
+            pushed.append(f.read_text())
+        return 1 if args[:2] == ("diff", "--cached") else 0
+    assert ls.push_to_main(git2, f, "Live test", wait=lambda: None)
+    assert pushed == ['{"generated_at": "14:42"}']
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

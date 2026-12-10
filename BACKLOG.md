@@ -38,6 +38,9 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done
+- [x] 2026-12-10 Fix: the live session's push to main hit a rebase conflict on live.json at 14:42 and stayed stuck
+      mid-rebase, so main (Pages, Windows app) froze at 14:41 until the 16:05 snapshot; the app's live-data branch was
+      unaffected. Pushes now rebuild on main's tip each try (the one-off live update too)
 - [x] 2026-12-09 Reliability: Keeper workflow replaces GitHub's dropped cron for live updates (every 15 min) and the
       evening scan; "scan missing" Telegram alert; delayed-Yahoo labels in the Live tab and alerts; phone overflow fix
 - [x] 2026-12-08 Data fix: NSE's Nifty 500 snapshot (old endpoint retired, 404) moved to its current API, with Yahoo for
