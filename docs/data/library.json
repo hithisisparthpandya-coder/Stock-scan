@@ -41,7 +41,7 @@
    "all": {
     "cagr_pct": 12.5,
     "vol_pct": 13.8,
-    "sharpe": 0.5,
+    "sharpe": 0.51,
     "max_drawdown_pct": -41.2,
     "months": 261,
     "start": "2005-03-31",
@@ -57,7 +57,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 16.0,
+    "cagr_pct": 16.1,
     "vol_pct": 14.7,
     "sharpe": 0.69,
     "max_drawdown_pct": -17.6,
@@ -105,7 +105,7 @@
    "source": "Benchmark",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 14.4,
+    "cagr_pct": 14.5,
     "vol_pct": 17.5,
     "sharpe": 0.53,
     "max_drawdown_pct": -28.6,
@@ -199,6 +199,39 @@
    }
   },
   {
+   "id": "bh_nasdaq",
+   "label": "Buy & hold Nasdaq 100 (in rupees)",
+   "source": "Benchmark",
+   "market": "Global assets (INR)",
+   "all": {
+    "cagr_pct": 18.3,
+    "vol_pct": 17.4,
+    "sharpe": 0.72,
+    "max_drawdown_pct": -35.5,
+    "months": 261,
+    "start": "2005-03-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 18.5,
+    "vol_pct": 16.4,
+    "sharpe": 0.77,
+    "max_drawdown_pct": -35.5,
+    "months": 189,
+    "start": "2005-03-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 17.5,
+    "vol_pct": 19.9,
+    "sharpe": 0.62,
+    "max_drawdown_pct": -26.4,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
    "id": "m_mom12_1",
    "label": "Top-15 by 12-month return skipping the last month",
    "source": "Jegadeesh & Titman (1993)",
@@ -232,39 +265,6 @@
    }
   },
   {
-   "id": "bh_nasdaq",
-   "label": "Buy & hold Nasdaq 100 (in rupees)",
-   "source": "Benchmark",
-   "market": "Global assets (INR)",
-   "all": {
-    "cagr_pct": 18.2,
-    "vol_pct": 17.4,
-    "sharpe": 0.72,
-    "max_drawdown_pct": -35.5,
-    "months": 261,
-    "start": "2005-03-31",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 18.5,
-    "vol_pct": 16.4,
-    "sharpe": 0.77,
-    "max_drawdown_pct": -35.5,
-    "months": 189,
-    "start": "2005-03-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 17.4,
-    "vol_pct": 20.0,
-    "sharpe": 0.61,
-    "max_drawdown_pct": -26.4,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
    "id": "faber_trend",
    "label": "Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average",
    "source": "Mebane Faber, A Quantitative Approach to Tactical Asset Allocation",
@@ -291,7 +291,7 @@
     "cagr_pct": 9.7,
     "vol_pct": 6.1,
     "sharpe": 0.6,
-    "max_drawdown_pct": -6.4,
+    "max_drawdown_pct": -6.5,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -338,7 +338,7 @@
    "all": {
     "cagr_pct": 10.9,
     "vol_pct": 7.1,
-    "sharpe": 0.67,
+    "sharpe": 0.68,
     "max_drawdown_pct": -7.0,
     "months": 250,
     "start": "2006-02-28",
@@ -354,9 +354,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 9.9,
+    "cagr_pct": 10.0,
     "vol_pct": 6.9,
-    "sharpe": 0.56,
+    "sharpe": 0.57,
     "max_drawdown_pct": -7.0,
     "months": 72,
     "start": "2020-12-31",
@@ -402,9 +402,9 @@
    "source": "Gary Antonacci, Dual Momentum Investing",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 9.3,
+    "cagr_pct": 9.4,
     "vol_pct": 13.8,
-    "sharpe": 0.29,
+    "sharpe": 0.3,
     "max_drawdown_pct": -32.8,
     "months": 218,
     "start": "2008-10-31",
@@ -420,9 +420,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 11.3,
+    "cagr_pct": 11.4,
     "vol_pct": 12.7,
-    "sharpe": 0.45,
+    "sharpe": 0.46,
     "max_drawdown_pct": -15.5,
     "months": 72,
     "start": "2020-12-31",
@@ -435,7 +435,7 @@
    "source": "Benchmark",
    "market": "Crypto",
    "all": {
-    "cagr_pct": 55.1,
+    "cagr_pct": 54.7,
     "vol_pct": 73.3,
     "sharpe": 0.86,
     "max_drawdown_pct": -73.8,
@@ -453,9 +453,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 14.1,
-    "vol_pct": 59.7,
-    "sharpe": 0.41,
+    "cagr_pct": 13.4,
+    "vol_pct": 59.8,
+    "sharpe": 0.4,
     "max_drawdown_pct": -70.5,
     "months": 72,
     "start": "2020-12-31",
@@ -488,7 +488,7 @@
    "out_of_sample": {
     "cagr_pct": 10.8,
     "vol_pct": 14.2,
-    "sharpe": 0.39,
+    "sharpe": 0.38,
     "max_drawdown_pct": -14.8,
     "months": 72,
     "start": "2020-12-31",
@@ -501,7 +501,7 @@
    "source": "Classic balanced portfolio",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 7.9,
+    "cagr_pct": 7.8,
     "vol_pct": 12.2,
     "sharpe": 0.2,
     "max_drawdown_pct": -35.2,
@@ -523,39 +523,6 @@
     "vol_pct": 8.5,
     "sharpe": 0.38,
     "max_drawdown_pct": -8.3,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
-   "id": "mf_rotation",
-   "label": "Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund",
-   "source": "Relative-strength rotation with funds you can buy in India",
-   "market": "Mutual funds",
-   "all": {
-    "cagr_pct": 10.8,
-    "vol_pct": 15.5,
-    "sharpe": 0.36,
-    "max_drawdown_pct": -25.4,
-    "months": 256,
-    "start": "2005-08-31",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 11.3,
-    "vol_pct": 16.2,
-    "sharpe": 0.38,
-    "max_drawdown_pct": -25.0,
-    "months": 184,
-    "start": "2005-08-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 9.5,
-    "vol_pct": 13.7,
-    "sharpe": 0.31,
-    "max_drawdown_pct": -25.4,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -589,6 +556,39 @@
     "vol_pct": 57.1,
     "sharpe": 0.31,
     "max_drawdown_pct": -65.4,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "mf_rotation",
+   "label": "Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund",
+   "source": "Relative-strength rotation with funds you can buy in India",
+   "market": "Mutual funds",
+   "all": {
+    "cagr_pct": 10.8,
+    "vol_pct": 15.5,
+    "sharpe": 0.36,
+    "max_drawdown_pct": -25.4,
+    "months": 256,
+    "start": "2005-08-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 11.3,
+    "vol_pct": 16.2,
+    "sharpe": 0.38,
+    "max_drawdown_pct": -25.0,
+    "months": 184,
+    "start": "2005-08-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 9.5,
+    "vol_pct": 13.7,
+    "sharpe": 0.3,
+    "max_drawdown_pct": -25.4,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -954,7 +954,7 @@
   "out_of_sample": {
    "cagr_pct": 17.0,
    "vol_pct": 20.0,
-   "sharpe": 0.59,
+   "sharpe": 0.6,
    "max_drawdown_pct": -30.6,
    "months": 72,
    "start": "2020-12-31",
@@ -966,15 +966,15 @@
    "chosen": [
     "mf_rotation",
     "faber_trend",
-    "top2_rotation"
+    "all_weather"
    ],
    "latest": true,
    "scores": {
-    "mf_rotation": 1.23,
+    "mf_rotation": 1.22,
     "faber_trend": 1.21,
-    "top2_rotation": 1.16
+    "all_weather": 1.17
    },
-   "data_to": "2026-12-09"
+   "data_to": "2026-12-10"
   },
   "recent": [
    {
@@ -982,15 +982,15 @@
     "chosen": [
      "mf_rotation",
      "faber_trend",
-     "top2_rotation"
+     "all_weather"
     ],
     "latest": true,
     "scores": {
-     "mf_rotation": 1.23,
+     "mf_rotation": 1.22,
      "faber_trend": 1.21,
-     "top2_rotation": 1.16
+     "all_weather": 1.17
     },
-    "data_to": "2026-12-09"
+    "data_to": "2026-12-10"
    },
    {
     "month": "2026-11-30",
@@ -1309,7 +1309,7 @@
    "2021-05-31": 1724.9,
    "2021-06-30": 1695.9,
    "2021-07-31": 1768.5,
-   "2021-08-31": 1791.5,
+   "2021-08-31": 1791.4,
    "2021-09-30": 1677.7,
    "2021-10-31": 1965.6,
    "2021-11-30": 2041.4,
@@ -1372,8 +1372,8 @@
    "2026-08-31": 3736.8,
    "2026-09-30": 3600.8,
    "2026-10-31": 3417.7,
-   "2026-11-30": 3274.5,
-   "2026-12-31": 3243.9
+   "2026-11-30": 3274.4,
+   "2026-12-31": 3246.3
   },
   "sensitivity": {
    "lookback_12m": {
@@ -1474,7 +1474,7 @@
     "out_of_sample": {
      "cagr_pct": 23.1,
      "vol_pct": 25.4,
-     "sharpe": 0.71,
+     "sharpe": 0.72,
      "max_drawdown_pct": -37.3,
      "months": 72,
      "start": "2020-12-31",
@@ -1493,7 +1493,7 @@
      "end": "2026-12-31"
     },
     "out_of_sample": {
-     "cagr_pct": 14.7,
+     "cagr_pct": 14.8,
      "vol_pct": 16.0,
      "sharpe": 0.58,
      "max_drawdown_pct": -23.2,
@@ -1507,7 +1507,7 @@
     "all": {
      "cagr_pct": 15.7,
      "vol_pct": 20.7,
-     "sharpe": 0.52,
+     "sharpe": 0.53,
      "max_drawdown_pct": -35.7,
      "months": 236,
      "start": "2007-04-30",
@@ -1557,7 +1557,7 @@
  "nifty": {
   "all": {
    "cagr_pct": 8.9,
-   "vol_pct": 20.5,
+   "vol_pct": 20.6,
    "sharpe": 0.24,
    "max_drawdown_pct": -55.1,
    "months": 231,
@@ -1576,7 +1576,7 @@
   "out_of_sample": {
    "cagr_pct": 10.8,
    "vol_pct": 14.2,
-   "sharpe": 0.39,
+   "sharpe": 0.38,
    "max_drawdown_pct": -14.8,
    "months": 72,
    "start": "2020-12-31",
@@ -1814,7 +1814,7 @@
    "2026-09-30": 450.5,
    "2026-10-31": 459.1,
    "2026-11-30": 520.8,
-   "2026-12-31": 516.5
+   "2026-12-31": 515.4
   }
  },
  "best_in_hindsight": {
@@ -1842,10 +1842,10 @@
    "CASH": 0.4
   },
   "all_weather": {
-   "NIFTY": 0.143,
-   "SP500": 0.197,
-   "GOLD": 0.109,
-   "USBOND": 0.551
+   "NIFTY": 0.141,
+   "SP500": 0.196,
+   "GOLD": 0.108,
+   "USBOND": 0.556
   },
   "faber_trend": {
    "NIFTY": 0.25,
@@ -2861,7 +2861,7 @@
   "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
   "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."
  ],
- "generated_at": "2026-12-10T00:33+05:30",
+ "generated_at": "2026-12-10T10:02+05:30",
  "demo": false,
  "assets_ok": true
 }
