@@ -2,35 +2,55 @@
  "demo": false,
  "strategy": "adaptive",
  "started": "2026-11-20",
- "last_date": "2026-12-09",
+ "last_date": "2026-12-10",
  "capital": 35000,
- "equity": 35000.0,
- "return_pct": 0.0,
+ "equity": 34862.81,
+ "return_pct": -0.39,
  "metrics": {
   "start": "2026-11-20",
-  "end": "2026-12-09",
-  "total_return_pct": 0.0,
-  "cagr_pct": 0.0,
-  "max_drawdown_pct": 0.0,
-  "sharpe": 0.0,
+  "end": "2026-12-10",
+  "total_return_pct": -0.4,
+  "cagr_pct": -6.9,
+  "max_drawdown_pct": -0.4,
+  "sharpe": -4.24,
   "trades": 0
  },
- "open_positions": [],
- "queued": [
+ "open_positions": [
   {
    "symbol": "NYKAA",
-   "limit": 385.21,
-   "stop": 352.32
+   "qty": 11,
+   "entry": 382.15,
+   "stop": 352.32,
+   "last": 370.1,
+   "entry_date": "2026-12-10",
+   "setup": "Breakout from base",
+   "partial_done": false,
+   "unrealized": -141.0,
+   "r": -0.43
   },
   {
    "symbol": "MOTILALOFS",
-   "limit": 1292.3,
-   "stop": 1194.7
+   "qty": 4,
+   "entry": 1279.5,
+   "stop": 1194.7,
+   "last": 1283.0,
+   "entry_date": "2026-12-10",
+   "setup": "Breakout from base",
+   "partial_done": false,
+   "unrealized": 4.0,
+   "r": 0.01
   }
  ],
+ "queued": [],
  "recent_trades": [],
- "events_latest": [],
- "events_log": [],
+ "events_latest": [
+  "2026-12-10: BOUGHT NYKAA 11 @ ₹382.15, stop ₹352.32",
+  "2026-12-10: BOUGHT MOTILALOFS 4 @ ₹1,279.50, stop ₹1,194.70"
+ ],
+ "events_log": [
+  "2026-12-10: BOUGHT NYKAA 11 @ ₹382.15, stop ₹352.32",
+  "2026-12-10: BOUGHT MOTILALOFS 4 @ ₹1,279.50, stop ₹1,194.70"
+ ],
  "equity_curve": {
   "2026-11-20": 35000.0,
   "2026-11-23": 35000.0,
@@ -45,35 +65,64 @@
   "2026-12-04": 35000.0,
   "2026-12-07": 35000.0,
   "2026-12-08": 35000.0,
-  "2026-12-09": 35000.0
+  "2026-12-09": 35000.0,
+  "2026-12-10": 34862.81
  },
  "sim": {
-  "cash": 35000.0,
+  "cash": 25659.71,
   "peak": 35000.0,
   "halt_until": -1,
-  "n": 12,
-  "equity": 35000.0,
-  "positions": {},
-  "pending": [
-   {
-    "symbol": "NYKAA",
+  "n": 13,
+  "equity": 34862.81,
+  "positions": {
+   "NYKAA": {
+    "sym": "NYKAA",
+    "qty": 11,
+    "entry": 382.15,
     "stop": 352.32,
+    "R": 29.829999999999984,
+    "risk_amt": 328.1299999999998,
+    "entry_n": 13,
+    "entry_date": "2026-12-10",
     "setup": "Breakout from base",
-    "limit": 385.214,
-    "risk": 0.01,
     "regime": "green",
-    "partial_R": 2.0
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.08045591686222042,
+    "last_close": 370.1,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 8.4073
    },
-   {
-    "symbol": "MOTILALOFS",
+   "MOTILALOFS": {
+    "sym": "MOTILALOFS",
+    "qty": 4,
+    "entry": 1279.5,
     "stop": 1194.7,
+    "R": 84.79999999999995,
+    "risk_amt": 339.1999999999998,
+    "entry_n": 13,
+    "entry_date": "2026-12-10",
     "setup": "Breakout from base",
-    "limit": 1292.295,
-    "risk": 0.01,
     "regime": "green",
-    "partial_R": 2.0
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.055424528301887356,
+    "last_close": 1283.0,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 10.236
    }
-  ],
+  },
+  "pending": [],
   "trades": []
  }
 }
