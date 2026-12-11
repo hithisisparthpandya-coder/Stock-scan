@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-10",
+ "last_date": "2026-12-11",
  "capital": 35000,
- "equity": 34113.84,
- "return_pct": -2.53,
+ "equity": 34078.3,
+ "return_pct": -2.63,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-10",
-  "total_return_pct": -2.5,
-  "cagr_pct": -28.4,
-  "max_drawdown_pct": -2.6,
-  "sharpe": -3.79,
+  "end": "2026-12-11",
+  "total_return_pct": -2.6,
+  "cagr_pct": -28.5,
+  "max_drawdown_pct": -2.7,
+  "sharpe": -3.86,
   "trades": 4,
-  "trades_per_year": 52.2,
+  "trades_per_year": 50.4,
   "win_rate_pct": 0.0,
   "avg_r": -1.222,
   "avg_win_r": 0.0,
@@ -29,43 +29,39 @@
    "qty": 2,
    "entry": 1526.1,
    "stop": 1526.1,
-   "last": 1624.0,
+   "last": 1582.9,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 190.0,
-   "r": 0.77
+   "unrealized": 107.0,
+   "r": 0.43
   },
   {
    "symbol": "LGEINDIA",
    "qty": 4,
    "entry": 1703.98,
    "stop": 1703.98,
-   "last": 1735.6,
+   "last": 1757.3,
    "entry_date": "2026-11-23",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 113.0,
-   "r": 0.37
-  }
- ],
- "queued": [
+   "unrealized": 199.0,
+   "r": 0.65
+  },
   {
    "symbol": "KPRMILL",
-   "limit": 1257.85,
-   "stop": 1202.36
-  },
-  {
-   "symbol": "PIDILITIND",
-   "limit": 1615.8,
-   "stop": 1544.24
-  },
-  {
-   "symbol": "ASTRAMICRO",
-   "limit": 1814.06,
-   "stop": 1676.28
+   "qty": 6,
+   "entry": 1245.4,
+   "stop": 1202.36,
+   "last": 1241.2,
+   "entry_date": "2026-12-11",
+   "setup": "Pullback to support",
+   "partial_done": false,
+   "unrealized": -40.0,
+   "r": -0.16
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "LODHA",
@@ -125,7 +121,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-10: SOLD LODHA 3 @ ₹1,168.63 (stop) → −₹320 (-1.11R)"
+  "2026-12-11: BOUGHT KPRMILL 6 @ ₹1,245.40, stop ₹1,202.36"
  ],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
@@ -137,7 +133,8 @@
   "2026-11-26: BOUGHT ADANIPORTS 4 @ ₹1,927.00, stop ₹1,897.07",
   "2026-11-26: SOLD ADANIPORTS 4 @ ₹1,897.07 (stop) → −₹166 (-1.39R)",
   "2026-11-27: BOUGHT LODHA 3 @ ₹1,265.00, stop ₹1,168.63",
-  "2026-12-10: SOLD LODHA 3 @ ₹1,168.63 (stop) → −₹320 (-1.11R)"
+  "2026-12-10: SOLD LODHA 3 @ ₹1,168.63 (stop) → −₹320 (-1.11R)",
+  "2026-12-11: BOUGHT KPRMILL 6 @ ₹1,245.40, stop ₹1,202.36"
  ],
  "equity_curve": {
   "2026-11-12": 35000.0,
@@ -160,14 +157,15 @@
   "2026-12-07": 34419.36,
   "2026-12-08": 34314.96,
   "2026-12-09": 34512.46,
-  "2026-12-10": 34113.84
+  "2026-12-10": 34113.84,
+  "2026-12-11": 34078.3
  },
  "sim": {
-  "cash": 23923.44,
+  "cash": 16436.1,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 19,
-  "equity": 34113.84,
+  "n": 20,
+  "equity": 34078.3,
   "positions": {
    "GESHIP": {
     "sym": "GESHIP",
@@ -183,10 +181,10 @@
     "partial_R": 2.0,
     "partial_done": false,
     "trail_on": true,
-    "be_next": true,
+    "be_next": false,
     "exit_next": null,
     "mfe": 1.8107561665992749,
-    "last_close": 1624.0,
+    "last_close": 1582.9,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -209,42 +207,37 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 1.732083255705101,
-    "last_close": 1735.6,
+    "last_close": 1757.3,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 13.92
+   },
+   "KPRMILL": {
+    "sym": "KPRMILL",
+    "qty": 6,
+    "entry": 1245.4,
+    "stop": 1202.36,
+    "R": 43.04000000000019,
+    "risk_amt": 258.24000000000115,
+    "entry_n": 20,
+    "entry_date": "2026-12-11",
+    "setup": "Pullback to support",
+    "regime": "green",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.10687732342007177,
+    "last_close": 1241.2,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 14.9448
    }
   },
-  "pending": [
-   {
-    "symbol": "KPRMILL",
-    "stop": 1202.36,
-    "setup": "Pullback to support",
-    "limit": 1257.854,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "PIDILITIND",
-    "stop": 1544.24,
-    "setup": "Pullback to support",
-    "limit": 1615.798,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "ASTRAMICRO",
-    "stop": 1676.28,
-    "setup": "Pullback to support",
-    "limit": 1814.061,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "IIFLCAPS",

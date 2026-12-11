@@ -2,96 +2,103 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-10",
+ "last_date": "2026-12-11",
  "capital": 35000,
- "equity": 34599.27,
- "return_pct": -1.14,
+ "equity": 34530.5,
+ "return_pct": -1.34,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-10",
-  "total_return_pct": -1.1,
-  "cagr_pct": -87.8,
-  "max_drawdown_pct": -1.4,
-  "sharpe": -7.31,
-  "trades": 1,
-  "trades_per_year": 182.6,
+  "end": "2026-12-11",
+  "total_return_pct": -1.3,
+  "cagr_pct": -80.7,
+  "max_drawdown_pct": -1.6,
+  "sharpe": -7.86,
+  "trades": 2,
+  "trades_per_year": 243.5,
   "win_rate_pct": 0.0,
-  "avg_r": -0.222,
+  "avg_r": -0.564,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.22,
+  "avg_loss_r": -0.56,
   "profit_factor": 0.0,
-  "max_losing_streak": 1,
-  "avg_days_held": 1.0
+  "max_losing_streak": 2,
+  "avg_days_held": 1.5
  },
  "open_positions": [
-  {
-   "symbol": "WOCKPHARMA",
-   "qty": 3,
-   "entry": 2400.0,
-   "stop": 2333.87,
-   "last": 2376.4,
-   "entry_date": "2026-12-09",
-   "setup": "Order block retest",
-   "partial_done": false,
-   "unrealized": -85.0,
-   "r": -0.43
-  },
   {
    "symbol": "HITECH",
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 75.92,
+   "last": 76.28,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -267.0,
-   "r": -0.77
+   "unrealized": -241.0,
+   "r": -0.69
   }
  ],
  "queued": [
   {
-   "symbol": "BECTORFOOD",
-   "limit": 219.78,
-   "stop": 209.95
+   "symbol": "IREDA",
+   "limit": 119.21,
+   "stop": 114.06
   },
   {
-   "symbol": "AMBER",
-   "limit": 6847.8,
-   "stop": 6643.12
+   "symbol": "CENTUM",
+   "limit": 4359.26,
+   "stop": 4149.15
   },
   {
-   "symbol": "KALAMANDIR",
-   "limit": 96.52,
-   "stop": 92.53
+   "symbol": "CPPLUS",
+   "limit": 4352.39,
+   "stop": 4139.1
   },
   {
-   "symbol": "TIMETECHNO",
-   "limit": 198.82,
-   "stop": 189.27
+   "symbol": "SIGNATURE",
+   "limit": 882.54,
+   "stop": 850.82
   },
   {
-   "symbol": "APEX",
-   "limit": 323.15,
-   "stop": 312.98
+   "symbol": "PGEL",
+   "limit": 555.7,
+   "stop": 524.46
   },
   {
-   "symbol": "JSWSTEEL",
-   "limit": 1328.15,
-   "stop": 1286.73
+   "symbol": "DSSL",
+   "limit": 1214.22,
+   "stop": 1115.2
   },
   {
-   "symbol": "IOC",
-   "limit": 147.33,
-   "stop": 142.44
+   "symbol": "MSUMI",
+   "limit": 41.53,
+   "stop": 38.6
   },
   {
-   "symbol": "VOLTAS",
-   "limit": 1242.0,
-   "stop": 1188.53
+   "symbol": "COROMANDEL",
+   "limit": 2013.43,
+   "stop": 1945.92
+  },
+  {
+   "symbol": "PETRONET",
+   "limit": 348.45,
+   "stop": 333.08
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "WOCKPHARMA",
+   "entry_date": "2026-12-09",
+   "exit_date": "2026-12-11",
+   "entry": 2400.0,
+   "exit": 2355.0,
+   "qty": 3,
+   "pnl": -179.53,
+   "r": -0.905,
+   "reason": "stop (gap)",
+   "setup": "Order block retest",
+   "regime": "green",
+   "days": 2
+  },
   {
    "symbol": "ANTHEM",
    "entry_date": "2026-12-09",
@@ -108,49 +115,28 @@
   }
  ],
  "events_latest": [
-  "2026-12-10: SOLD ANTHEM 8 @ ₹1,020.00 (breakeven/trail stop) → −₹49 (-0.22R)"
+  "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
   "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
   "2026-12-09: BOUGHT HITECH 71 @ ₹79.52, stop ₹74.62",
-  "2026-12-10: SOLD ANTHEM 8 @ ₹1,020.00 (breakeven/trail stop) → −₹49 (-0.22R)"
+  "2026-12-10: SOLD ANTHEM 8 @ ₹1,020.00 (breakeven/trail stop) → −₹49 (-0.22R)",
+  "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
   "2026-12-09": 35106.86,
-  "2026-12-10": 34599.27
+  "2026-12-10": 34599.27,
+  "2026-12-11": 34530.5
  },
  "sim": {
-  "cash": 22079.75,
+  "cash": 29114.62,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 1,
-  "equity": 34599.27,
+  "n": 2,
+  "equity": 34530.5,
   "positions": {
-   "WOCKPHARMA": {
-    "sym": "WOCKPHARMA",
-    "qty": 3,
-    "entry": 2400.0,
-    "stop": 2333.87,
-    "R": 66.13000000000011,
-    "risk_amt": 198.39000000000033,
-    "entry_n": 0,
-    "entry_date": "2026-12-09",
-    "setup": "Order block retest",
-    "regime": "green",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": true,
-    "be_next": true,
-    "exit_next": null,
-    "mfe": 1.088764554665052,
-    "last_close": 2376.4,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 14.4
-   },
    "HITECH": {
     "sym": "HITECH",
     "qty": 71,
@@ -168,7 +154,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.09795918367347037,
-    "last_close": 75.92,
+    "last_close": 76.28,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -177,73 +163,82 @@
   },
   "pending": [
    {
-    "symbol": "BECTORFOOD",
-    "stop": 209.95,
+    "symbol": "IREDA",
+    "stop": 114.06,
     "setup": "Order block retest",
-    "limit": 219.77599999999998,
+    "limit": 119.2103,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "AMBER",
-    "stop": 6643.12,
+    "symbol": "CENTUM",
+    "stop": 4149.15,
     "setup": "Order block retest",
-    "limit": 6847.8,
+    "limit": 4359.261,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "KALAMANDIR",
-    "stop": 92.53,
+    "symbol": "CPPLUS",
+    "stop": 4139.1,
     "setup": "Order block retest",
-    "limit": 96.5156,
+    "limit": 4352.393,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "TIMETECHNO",
-    "stop": 189.27,
+    "symbol": "SIGNATURE",
+    "stop": 850.82,
     "setup": "Order block retest",
-    "limit": 198.8185,
+    "limit": 882.538,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "APEX",
-    "stop": 312.98,
+    "symbol": "PGEL",
+    "stop": 524.46,
     "setup": "Order block retest",
-    "limit": 323.1495,
+    "limit": 555.702,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "JSWSTEEL",
-    "stop": 1286.73,
+    "symbol": "DSSL",
+    "stop": 1115.2,
     "setup": "Order block retest",
-    "limit": 1328.15,
+    "limit": 1214.222,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "IOC",
-    "stop": 142.44,
+    "symbol": "MSUMI",
+    "stop": 38.6,
     "setup": "Order block retest",
-    "limit": 147.3287,
+    "limit": 41.5312,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "VOLTAS",
-    "stop": 1188.53,
+    "symbol": "COROMANDEL",
+    "stop": 1945.92,
     "setup": "Order block retest",
-    "limit": 1241.997,
+    "limit": 2013.435,
+    "risk": 0.01,
+    "regime": "green",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "PETRONET",
+    "stop": 333.08,
+    "setup": "Order block retest",
+    "limit": 348.45,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
@@ -263,6 +258,20 @@
     "setup": "Order block retest",
     "regime": "green",
     "days": 1
+   },
+   {
+    "symbol": "WOCKPHARMA",
+    "entry_date": "2026-12-09",
+    "exit_date": "2026-12-11",
+    "entry": 2400.0,
+    "exit": 2355.0,
+    "qty": 3,
+    "pnl": -179.53,
+    "r": -0.905,
+    "reason": "stop (gap)",
+    "setup": "Order block retest",
+    "regime": "green",
+    "days": 2
    }
   ]
  }

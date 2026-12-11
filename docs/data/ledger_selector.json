@@ -1,46 +1,98 @@
 {
  "demo": false,
- "started": null,
- "last_date": "2026-12-09",
+ "started": "2026-12-10",
+ "last_date": "2026-12-10",
  "capital": 35000,
- "equity": 35000.0,
- "return_pct": 0.0,
- "nifty_return_pct": null,
- "nifty0": null,
- "month": null,
- "slots": [],
- "pending": {
-  "month": "2026-11-30",
-  "decided": "2026-12-09",
-  "slots": [
-   {
-    "id": "faber_trend",
-    "label": "Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average",
-    "weights": {
-     "NIFTY": 0.25,
-     "CASH": 0.75
+ "equity": 34842.68,
+ "return_pct": -0.45,
+ "nifty_return_pct": 0.0,
+ "nifty0": 25719.44921875,
+ "month": "2026-11-30",
+ "slots": [
+  {
+   "id": "faber_trend",
+   "label": "Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average",
+   "weights": {
+    "NIFTY": 0.25,
+    "CASH": 0.75
+   },
+   "hold": {
+    "NIFTY": {
+     "units": 0.11289340705955898,
+     "px": 25719.44921875,
+     "date": "2026-12-10"
+    },
+    "CASH": {
+     "units": 65.3434862694539,
+     "px": 133.30584649371508,
+     "date": "2026-12-10"
     }
    },
-   {
-    "id": "all_weather",
-    "label": "All-weather: Nifty, S&P 500, gold, US bonds weighted by inverse volatility",
-    "weights": {
-     "NIFTY": 0.139869,
-     "SP500": 0.197418,
-     "GOLD": 0.107532,
-     "USBOND": 0.55518
+   "value": 11614.225
+  },
+  {
+   "id": "all_weather",
+   "label": "All-weather: Nifty, S&P 500, gold, US bonds weighted by inverse volatility",
+   "weights": {
+    "NIFTY": 0.139869,
+    "SP500": 0.197418,
+    "GOLD": 0.107532,
+    "USBOND": 0.55518
+   },
+   "hold": {
+    "NIFTY": {
+     "units": 0.06316115193462928,
+     "px": 25719.44921875,
+     "date": "2026-12-10"
+    },
+    "SP500": {
+     "units": 0.0035177808080235897,
+     "px": 651790.7740059309,
+     "date": "2026-12-10"
+    },
+    "GOLD": {
+     "units": 0.0036045654814397077,
+     "px": 346477.50238788314,
+     "date": "2026-12-10"
+    },
+    "USBOND": {
+     "units": 0.7616888602781562,
+     "px": 8465.379743202648,
+     "date": "2026-12-10"
     }
    },
-   {
-    "id": "mf_rotation",
-    "label": "Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund",
-    "weights": {
-     "NIFTY": 1.0
+   "value": 11614.225
+  },
+  {
+   "id": "mf_rotation",
+   "label": "Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund",
+   "weights": {
+    "NIFTY": 1.0
+   },
+   "hold": {
+    "NIFTY": {
+     "units": 0.45157362823823594,
+     "px": 25719.44921875,
+     "date": "2026-12-10"
     }
-   }
-  ]
+   },
+   "value": 11614.225
+  }
+ ],
+ "pending": null,
+ "log": [
+  {
+   "date": "2026-12-10",
+   "month": "2026-11-30",
+   "chosen": [
+    "faber_trend",
+    "all_weather",
+    "mf_rotation"
+   ]
+  }
+ ],
+ "equity_curve": {
+  "2026-12-10": 34842.68
  },
- "log": [],
- "equity_curve": {},
  "changed": null
 }
