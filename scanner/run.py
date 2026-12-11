@@ -347,12 +347,13 @@ def main():
         result.setdefault("warnings_internal", []).append(f"Order-block layer failed: {type(e).__name__}")
     try:   # walk-forward selector paper ledger (asset prices in INR) – never the live picks
         from global_assets import fetch as fetch_assets
-        from selector_ledger import update as update_selector
+        from selector_ledger import rule_signals, update as update_selector
         lib_path = OUT.parent / "library.json"
         lib = json.loads(lib_path.read_text()) if lib_path.exists() else None
         assets = None if args.demo else fetch_assets(start=f"{now.year - 4}-01-01", cache=CACHE / "global.csv")
         sel = update_selector(OUT.parent / "ledger_selector.json", lib, assets, cfg["capital"], demo=args.demo,
-                              stocks=P["C"])          # split-adjusted closes for monthly stock strategies
+                              stocks=P["C"],          # split-adjusted closes for the stock strategies
+                              rule_source=lambda ids: rule_signals(P, feat, cfg, ids))
         result["selector_paper"] = {k: sel[k] for k in ("changed", "equity", "return_pct", "last_date")}
         print(f"Selector paper ledger: ₹{sel['equity']:,.0f}, marked to {sel['last_date']}, "
               f"{len(sel['slots'])} slots, pending {(sel['pending'] or {}).get('month')}")

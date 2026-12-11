@@ -9,8 +9,13 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
     newly chosen strategy pays full entry turnover.
   • Asset strategies are tracked. Monthly stock strategies are tracked with the month-end list library.json gives
     for that month (equal 1/15 shares, ₹35,000 sizing; a share that can't be priced, and empty places, wait in the
-    liquid fund), priced from the scan's split-adjusted closes. Rule-based stock strategies are not tracked yet: their
-    slot waits in the liquid fund and is marked "untracked".
+    liquid fund), priced from the scan's split-adjusted closes.
+  • Rule-based stock strategies (Turtle, golden cross, RSI-2, Bollinger, NR7) run their own rules inside the slot,
+    like a fresh account starting the system: the slot starts in the liquid fund with 5 places of a fifth each; a
+    close's entry / exit signals (from the scan's own price history, same textbook rules as the backtest) trade at
+    the NEXT close (the backtest trades at the next open), best-ranked entries first, 0.2% per trade. If a re-pick
+    keeps the strategy, its positions stay. A day without signals (scan failure) just holds what it has.
+  • The app's swing funnels are not tracked: their slot waits in the liquid fund and is marked "untracked".
 """
 from __future__ import annotations
 
@@ -22,7 +27,7 @@ import pandas as pd
 
 import jsonsafe
 from global_assets import ASSETS
-from library import SEL, _monthly, allocation_rules
+from library import RULE_IDS, SEL, SIGNAL_SLOTS, _monthly, allocation_rules
 
 ASSET_COST = 0.002                    # run_allocation's cost per unit of turnover
 # Their price history is re-scaled (dividends / a moving start date), so units are adjusted to match.
@@ -92,6 +97,8 @@ def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) ->
             s["stocks"] = st["stocks"]
             if st["missing"]:
                 s["missing"] = st["missing"]
+        elif sid in RULE_IDS:
+            s.update(stocks=[], rule={"slots": SIGNAL_SLOTS, "since": {}, "orders": None})
         elif sid is not None and sid not in rules:
             s["untracked"] = True
         slots.append(s)
@@ -121,6 +128,13 @@ def _trade(led: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
         prev = old.get(s["id"]) if s["id"] else (spare.pop() if spare else None)
         was = prev["weights"] if prev else {}
         turnover = sum(abs(s["weights"].get(a, 0) - was.get(a, 0)) for a in set(was) | set(s["weights"]))
+        if s.get("rule") is not None and prev and prev.get("rule") is not None and prev["value"] > 0:
+            k = total / SEL["top"] / prev["value"]                   # same rule strategy kept: positions stay, resized
+            k *= 1 - ASSET_COST * abs(k - 1)
+            s.update(rule=copy.deepcopy(prev["rule"]), stocks=list(prev["stocks"]), weights=dict(prev["weights"]),
+                     hold={a: dict(h, units=h["units"] * k) for a, h in prev["hold"].items()},
+                     value=round(prev["value"] * k, 4))
+            continue
         v = total / SEL["top"] * (1 - ASSET_COST * turnover)
         s["hold"] = {a: {"units": v * w / float(A[a][d]), "px": float(A[a][d]), "date": d.date().isoformat()}
                      for a, w in s["weights"].items()}
@@ -129,10 +143,85 @@ def _trade(led: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
     led["log"] = (led["log"] + [{"date": d.date().isoformat(), "month": led["month"], "chosen": [s["id"] for s in new]}])[-36:]
 
 
+def _rule_execute(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
+    """Carry out the slot's orders from an earlier close at this close (sells first, then buys)."""
+    r, hold = slot["rule"], slot["hold"]
+    o = r.get("orders")
+    if not o or pd.Timestamp(o["date"]) >= d:
+        return
+    px = lambda sym: A[STK + sym].get(d) if STK + sym in A else None
+    ok = lambda x: x is not None and pd.notna(x) and x > 0
+    cash = hold.setdefault("CASH", {"units": 0.0, "px": float(A["CASH"][d]), "date": d.date().isoformat()})
+    keep = []
+    for sym in o["sell"]:
+        h, p = hold.get(STK + sym), px(sym)
+        if h is None:
+            continue
+        if not ok(p):
+            keep.append(sym)                                         # no price today: sell at the next close that has one
+            continue
+        cash["units"] += h["units"] * float(p) * (1 - ASSET_COST) / cash["px"]
+        del hold[STK + sym]
+        r["since"].pop(sym, None)
+    _mark(slot, A, d)
+    for sym in o["buy"]:
+        p = px(sym)
+        if len(r["since"]) >= r["slots"] or sym in r["since"] or not ok(p):
+            continue
+        amt = min(slot["value"] / r["slots"], cash["units"] * cash["px"])
+        if amt < 1:
+            continue
+        cash["units"] -= amt / cash["px"]
+        hold[STK + sym] = {"units": amt * (1 - ASSET_COST) / float(p), "px": float(p), "date": d.date().isoformat()}
+        r["since"][sym] = d.date().isoformat()
+        _mark(slot, A, d)
+    r["orders"] = {"date": o["date"], "buy": [], "sell": keep} if keep else None
+    slot["stocks"] = sorted(r["since"], key=lambda x: (r["since"][x], x))
+    slot["weights"] = {a: round(h["units"] * h["px"] / slot["value"], 6) for a, h in hold.items()} if slot["value"] else {"CASH": 1.0}
+
+
+def _rule_orders(slot: dict, sig: dict | None, d: pd.Timestamp) -> None:
+    """This close's signals → orders for the next close."""
+    if not sig or d not in sig["entry"].index:
+        return
+    r = slot["rule"]
+    idx = sig["entry"].index
+    held = list(r["since"])
+    pend = set((r.get("orders") or {}).get("sell", []))
+    sell = sorted(pend | {s for s in held if (s in sig["exit"].columns and bool(sig["exit"].at[d, s])) or
+                          (sig.get("max_hold") and idx.get_loc(d) - idx.searchsorted(pd.Timestamp(r["since"][s])) >= sig["max_hold"])})
+    free = r["slots"] - len(held) + len(sell)
+    buy = []
+    if free > 0:
+        row = sig["entry"].loc[d]
+        cand = [s for s in row.index[row.values] if s not in r["since"]]
+        rk = sig["rank"].loc[d].reindex(cand).fillna(-1e18)
+        buy = sorted(cand, key=lambda s: (-rk[s], s))[:free]
+    r["orders"] = {"date": d.date().isoformat(), "buy": buy, "sell": sell} if buy or sell else None
+
+
+def wanted_rules(led: dict, lib: dict | None) -> set:
+    """Rule strategies the ledger holds, is about to hold, or the latest finished month chose."""
+    ids = {s["id"] for s in (led.get("slots") or []) + ((led.get("pending") or {}).get("slots") or [])}
+    pick = official_choice(lib) if lib else None
+    return (ids | set(pick[1] if pick else [])) & set(RULE_IDS)
+
+
+def rule_signals(P: dict, f: dict, cfg: dict, ids) -> dict:
+    """The library's textbook entry / exit / rank arrays for the given rule strategies, as date × symbol frames."""
+    from library import signal_rules
+    C = P["C"]
+    liquid = ((f["avgturn20"] >= cfg["min_turnover_cr"]) & (C >= cfg["min_price"]) & (f["days"] >= 200)).values
+    fr = lambda x: pd.DataFrame(x, index=C.index, columns=C.columns)
+    return {sid: {"entry": fr(r["entry"] & liquid), "exit": fr(r["exit"]), "rank": fr(r["rank"]), "max_hold": r.get("max_hold")}
+            for sid, r in signal_rules(P, f, cfg).items() if sid in ids}
+
+
 def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Timestamp, capital: float,
-         stocks: pd.DataFrame | None = None) -> dict:
+         stocks: pd.DataFrame | None = None, rules: dict | None = None) -> dict:
     """One evening's update; returns the new ledger. `changed` is text only on the run that first sees a new selection.
-    `stocks`: split-adjusted daily closes (date × symbol) for the monthly stock strategies."""
+    `stocks`: split-adjusted daily closes (date × symbol) for the stock strategies.
+    `rules`: {rule strategy id: rule_signals() entry} for the rule strategies the ledger needs."""
     led = copy.deepcopy(led) or {"demo": False, "started": None, "last_date": None, "capital": capital, "equity": float(capital),
                                  "return_pct": 0.0, "nifty_return_pct": None, "nifty0": None, "month": None, "slots": [],
                                  "pending": None, "log": [], "equity_curve": {}}
@@ -150,6 +239,8 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
     for d in A.index[A.index > last]:
         for s in led["slots"]:
             _mark(s, A, d)
+            if s.get("rule") is not None:
+                _rule_execute(s, A, d)
         if led["slots"]:
             led["equity"] = sum(s["value"] for s in led["slots"])
         p = led["pending"]
@@ -158,6 +249,9 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
             _trade(led, A, d)
             led["equity"] = sum(s["value"] for s in led["slots"])
             led["started"] = led["started"] or d.date().isoformat()
+        for s in led["slots"]:
+            if s.get("rule") is not None:
+                _rule_orders(s, (rules or {}).get(s["id"]), d)
         led["equity"] = round(led["equity"], 2)
         if led["started"]:
             led["equity_curve"][d.date().isoformat()] = led["equity"]
@@ -187,23 +281,36 @@ def _demo() -> dict:
     days = A.index[-40:]
     lib = {"generated_at": days[0].isoformat(),
            "selector": {"recent": [{"month": (days[0] - pd.offsets.MonthEnd(1)).date().isoformat(),
-                                    "chosen": ["faber_trend", "all_weather", "mf_rotation"]}]}}
+                                    "chosen": ["faber_trend", "turtle55", "mf_rotation"]}]}}
+    import numpy as np
+    syms = ["DEMOA", "DEMOB", "DEMOC", "DEMOD", "DEMOE", "DEMOF"]
+    S = pd.DataFrame({x: 100 * (1 + (k - 2) * .001) ** np.arange(len(A)) for k, x in enumerate(syms)}, index=A.index)
+    z = pd.DataFrame(False, index=S.index, columns=syms)
+    en, ex = z.copy(), z.copy()
+    en.loc[days[5], syms[:3]] = en.loc[days[15], syms[3:5]] = en.loc[days[-2], syms[5]] = True
+    ex.loc[days[25], syms[1]] = ex.loc[days[-2], syms[0]] = True
+    rk = pd.DataFrame(1.0, index=S.index, columns=syms)
+    sig = {"turtle55": {"entry": en, "exit": ex, "rank": rk, "max_hold": None}}
     led: dict = {}
     for d in days:
-        led = step(led, lib, A, d.tz_localize("UTC"), 35000)
+        led = step(led, lib, A, d.tz_localize("UTC"), 35000, stocks=S, rules=sig)
     return dict(led, demo=True)
 
 
 def update(path: Path, lib: dict | None, assets: pd.DataFrame | None, capital: float,
-           now: pd.Timestamp | None = None, demo: bool = False, stocks: pd.DataFrame | None = None) -> dict:
+           now: pd.Timestamp | None = None, demo: bool = False, stocks: pd.DataFrame | None = None,
+           rule_source=None) -> dict:
+    """`rule_source(ids)` → rule_signals for those ids; called only when the ledger needs a rule strategy."""
     led = json.loads(path.read_text()) if path.exists() else {}
     if demo:
         out = _demo()
         if led and not led.get("demo"):
             return out                                               # a local --demo run never touches a real record
     else:
-        out = step({} if led.get("demo") else led, None if (lib or {}).get("demo") else lib, assets,
-                   now if now is not None else pd.Timestamp.now("UTC"), capital, stocks=stocks)
+        led, lib = ({} if led.get("demo") else led), (None if (lib or {}).get("demo") else lib)
+        need = wanted_rules(led, lib) if rule_source is not None and assets is not None else set()
+        out = step(led, lib, assets, now if now is not None else pd.Timestamp.now("UTC"), capital, stocks=stocks,
+                   rules=rule_source(need) if need else None)
     path.parent.mkdir(parents=True, exist_ok=True)
     jsonsafe.write(path, out, indent=1)
     return out

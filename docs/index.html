@@ -907,11 +907,21 @@ function renderChart(){
 // ---------------- Strategy library + walk-forward selector (research / paper only) ----------------
 let LIBF = "All";
 // the selector's forward paper test: shown in the Library tab and the Paper record
+// a rule-based stock strategy inside the selector paper account: it runs its own signals, 5 places of a fifth each
+function ruleSlotHtml(s, held){
+  const r = s.rule, o = r.orders, cash = (s.weights || {}).CASH || 0;
+  if(!held) return `<div class="sub" style="margin:4px 0 0">Starts in the liquid fund and buys as the rule's own signals fire (${r.slots} places, a fifth of the slot each).</div>`;
+  let t = s.stocks.length ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer" title="since ${esc(r.since[x])}">${esc(x)}</span>`).join("")}${cash > 0.001 ? `<span class="chip">${Math.round(cash*100)}% Liquid fund</span>` : ""}</div>`
+                         : `<div class="sub" style="margin:4px 0 0">No open position – waiting in the liquid fund for the rule's next entry.</div>`;
+  if(o && o.buy.length) t += `<div class="sub" style="margin:4px 0 0">Buy at the next close: ${o.buy.map(esc).join(", ")}</div>`;
+  if(o && o.sell.length) t += `<div class="sub" style="margin:4px 0 0">Sell at the next close: ${o.sell.map(esc).join(", ")}</div>`;
+  return t + `<div class="sub" style="margin:4px 0 0">${s.stocks.length}/${r.slots} places · follows the rule's own entry and exit signals</div>`;
+}
 function selectorCard(L){
   if(!L) return "";
   const sg = v => v == null ? "–" : `${v >= 0 ? "+" : ""}${v}%`, p = L.pending;
   const slot = (s, val) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(s.label)}</b>${val ? `<span class="tag p">${inr(s.value, 0)}</span>` : ""}</div>
-    ${s.stocks ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`).join("")}${(s.weights.CASH||0) > 0.001 ? `<span class="chip">${Math.round(s.weights.CASH*100)}% Liquid fund</span>` : ""}</div>
+    ${s.rule ? ruleSlotHtml(s, val) : s.stocks ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`).join("")}${(s.weights.CASH||0) > 0.001 ? `<span class="chip">${Math.round(s.weights.CASH*100)}% Liquid fund</span>` : ""}</div>
       <div class="sub" style="margin:4px 0 0">${s.stocks.length ? `${s.stocks.length} stocks, 1/15 of the slot each, held for the month` : "In the liquid fund for the month (market filter)"}${s.missing ? ` · no price for ${s.missing.map(esc).join(", ")}, so their share waits in the liquid fund` : ""}</div>`
       : `<div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>`}
     ${s.untracked ? `<div class="sub" style="margin:4px 0 0">⚠ Rule-based stock strategy – not tracked yet, so this slot waits in the liquid fund.</div>` : ""}</div>`;

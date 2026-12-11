@@ -29,6 +29,7 @@ import pandas as pd
 
 SEL = {"lookback": 36, "min_hist": 24, "top": 3, "switch_cost": 0.005, "max_crypto": 1}
 SIGNAL_SLOTS = 5          # equal-weight positions for the rule-based stock strategies (₹7,000 each on ₹35,000)
+RULE_IDS = ("turtle55", "golden_cross", "rsi2", "bollinger_rev", "nr7_breakout")   # the keys of signal_rules()
 
 
 # ============================================================== Indian stocks: rule-based signal engine

@@ -8,9 +8,9 @@ Everything is research or paper trading: no broker integration, no order placeme
       (₹35,000, ⅓ per strategy), Library tab, Paper record, one Telegram line when the selection changes
 - [x] 2026-12-10 **Selector paper ledger, monthly stock strategies**: tracked from library.json's month-end list
       (1/15 each, scan's split-adjusted closes). Remaining slice below.
-- [ ] **Selector paper ledger, rule stock strategies** (do before a month end picks one; none was picked in the 12 months to
-      Dec 2026). Until then such a slot waits in the liquid fund, marked "untracked". Monthly strategies from their
-      top-15 lists, rule strategies from their open positions; needs the next item first.
+- [x] 2026-12-12 **Selector paper ledger, rule stock strategies**: the slot runs the rule's own signals each evening
+      (scan's history, textbook rules, 5 places, trade at the next close, 0.2%/trade); positions kept on a re-pick.
+      Signals are computed only when the ledger needs a rule strategy. Swing funnels stay "untracked".
 - [x] 2026-12-09 **Current holdings for stock strategies** in `library.json`: today's top-15 list for each monthly strategy and
       the open positions / today's entries for each rule strategy, so the Library tab can show exactly what to hold.
 - [ ] **Map asset holdings to real funds**: use the top fund of each bucket in `mf.json` (Nifty 50 index fund,

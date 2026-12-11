@@ -134,14 +134,17 @@ best 2 or 5 instead of 3, and an after-tax line (20.8% short-term gains tax on e
 strategy's list from the last month end, sized for a fresh ₹35,000 account (15 slots), with a preview of what
 today's close would change. Shown in the Library tab, including under a chosen stock strategy.
 The **selector paper account** now tracks monthly stock strategies too (their month-end list, 1/15 of the slot
-each, priced from the scan's split-adjusted closes); rule-based stock strategies still wait in the liquid fund.
+each, priced from the scan's split-adjusted closes) and, from 2026-12-12, rule-based stock strategies: the slot runs
+the rule itself like a fresh account (5 places of a fifth each, starting in the liquid fund), using the scan's own
+textbook entry/exit signals; a close's signal trades at the next close (the backtest uses the next open), 0.2% per
+trade, and a re-pick of the same strategy keeps its positions. Only the app's swing funnels still wait in cash.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
 **Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished
 month-end choice to market, ₹35,000 split three ways, next to Nifty. The mid-month choice is provisional and ignored.
 A new choice trades at the first close after the scan that sees it; only finished daily bars count, so it runs about a
-day behind. Telegram gets one line when the selection changes. Stock strategies aren't tracked yet: if one is chosen,
-its slot waits in the liquid fund and is flagged.
+day behind. Telegram gets one line when the selection changes. Monthly and rule-based stock strategies are tracked
+(above); if one of the app's swing funnels is chosen, its slot waits in the liquid fund and is flagged.
 
 ## Strategy lab (backtest)
 1. Actions → **Strategy backtest** → Run workflow. The first run downloads NSE bhavcopies from 2015 (1.5–3 h);

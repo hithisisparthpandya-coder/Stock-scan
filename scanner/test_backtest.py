@@ -752,14 +752,125 @@ def test_selector_ledger_month_end_switch():
     assert before * 1.0004 * .997 < led["equity"] < before * 1.001
 
 
-def test_selector_ledger_stock_strategy_waits_in_cash_and_says_so():
+def test_selector_ledger_swing_funnel_waits_in_cash_and_says_so():
     import selector_ledger as sl
-    A, lib = _sel_assets(), _sel_lib("2026-11-30", ["golden_cross", "bh_nifty"])
+    A, lib = _sel_assets(), _sel_lib("2026-11-30", ["swing_baseline", "bh_nifty"])
     led = {}
     for d in ("2026-12-08", "2026-12-10"):
         led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000)
     s = led["slots"][0]
-    assert s["id"] == "golden_cross" and s["untracked"] and list(s["weights"]) == ["CASH"]
+    assert s["id"] == "swing_baseline" and s["untracked"] and list(s["weights"]) == ["CASH"]
+
+
+def test_rule_ids_match_the_library_rules():
+    from library import RULE_IDS, signal_rules
+    P, f = _rule_panel()
+    assert set(RULE_IDS) == set(signal_rules(P, f, CFG))
+    import selector_ledger as sl
+    sig = sl.rule_signals(P, f, CFG, {"turtle55"})
+    assert list(sig) == ["turtle55"] and sig["turtle55"]["entry"].shape == P["C"].shape
+    e = sig["turtle55"]["entry"]
+    assert e.iloc[-1].all() and not e.iloc[:199].any().any()          # rising closes break out; < 200 days isn't liquid
+
+
+def _rule_panel():
+    from strategy import build_panel, features
+    idx = pd.bdate_range("2025-06-02", periods=260)
+    rows = [{"date": d, "symbol": s, "open": 100 + i, "high": 100 + i, "low": 99 + i, "close": 100 + i, "prev_close": 99 + i,
+             "volume": 1e6, "turnover_cr": 100.0} for i, d in enumerate(idx) for s in ("AAA", "BBB")]
+    P = build_panel(pd.DataFrame(rows))
+    return P, features(P, pd.Series(range(len(idx)), index=idx, dtype=float) + 100, CFG)
+
+
+def _rule_sigs(S, entries=None, exits=None, rank=None, max_hold=None):
+    """Signals as selector_ledger.rule_signals returns them: date × symbol frames, entry already liquid-filtered."""
+    z = pd.DataFrame(False, index=S.index, columns=S.columns)
+    en, ex = z.copy(), z.copy()
+    for d, syms in (entries or {}).items():
+        en.loc[d, list(syms)] = True
+    for d, syms in (exits or {}).items():
+        ex.loc[d, list(syms)] = True
+    rk = pd.DataFrame({c: float((rank or {}).get(c, 0)) for c in S.columns}, index=S.index)
+    return {"entry": en, "exit": ex, "rank": rk, "max_hold": max_hold}
+
+
+def test_selector_ledger_follows_a_rule_strategy_from_its_own_signals():
+    import selector_ledger as sl
+    A, S = _sel_assets(), _sel_stocks()
+    lib = _sel_lib("2026-11-30", ["golden_cross", "bh_nifty"])
+    sig = {"golden_cross": _rule_sigs(S, {"2026-12-10": ["AAA", "BBB"]}, {"2026-12-15": ["AAA"]}, {"AAA": 2, "BBB": 1})}
+    led = {}
+    for d in ("2026-12-08", "2026-12-10"):                                  # trades at the 9 Dec close
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000, stocks=S, rules=sig)
+    s = led["slots"][0]
+    assert s["id"] == "golden_cross" and not s.get("untracked") and s["stocks"] == [] and s["rule"]["slots"] == 5
+    v0 = s["value"]
+    led = sl.step(led, lib, A, _ts("2026-12-14 14:00"), 35000, stocks=S, rules=sig)
+    s = led["slots"][0]                                                     # 10 Dec signal → bought at the 11 Dec close
+    assert s["stocks"] == ["AAA", "BBB"] and s["rule"]["since"] == {"AAA": "2026-12-11", "BBB": "2026-12-11"}
+    c = sl.ASSET_COST
+    V = v0 * A["CASH"]["2026-12-11"] / A["CASH"]["2026-12-09"]
+    a = V / 5
+    assert abs(s["value"] - (V - 2 * a * c)) < .01, (s["value"], V)
+    led = sl.step(led, lib, A, _ts("2026-12-17 14:00"), 35000, stocks=S, rules=sig)
+    s = led["slots"][0]                                                     # 15 Dec exit → sold at the 16 Dec close
+    assert s["stocks"] == ["BBB"] and "STK:AAA" not in s["hold"]
+    want = a * (1 - c) * 0.999 ** 3 + a * (1 - c) * 1.002 ** 3 * (1 - c) + (V - 2 * a) * A["CASH"]["2026-12-16"] / A["CASH"]["2026-12-11"]
+    assert abs(s["value"] - want) < .01, (s["value"], want)
+
+
+def test_selector_ledger_rule_slot_limits_places_and_max_hold():
+    import selector_ledger as sl
+    A = _sel_assets()
+    S = _sel_stocks(growth={k: 0.0 for k in "DEFGH"})
+    lib = _sel_lib("2026-11-30", ["rsi2"])
+    rank = {"AAA": 1, "BBB": 7, "CCC": 6, "D": 5, "E": 4, "F": 3, "G": 2, "H": 0}
+    sig = {"rsi2": _rule_sigs(S, {"2026-12-10": list(S.columns)}, rank=rank, max_hold=2)}
+    led = {}
+    for d in ("2026-12-08", "2026-12-10", "2026-12-14"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000, stocks=S, rules=sig)
+    assert led["slots"][0]["stocks"] == ["BBB", "CCC", "D", "E", "F"]        # five places, best ranks first
+    led = sl.step(led, lib, A, _ts("2026-12-15 14:00"), 35000, stocks=S, rules=sig)
+    assert led["slots"][0]["rule"]["orders"] is None and len(led["slots"][0]["stocks"]) == 5
+    led = sl.step(led, lib, A, _ts("2026-12-16 14:00"), 35000, stocks=S, rules=sig)
+    assert sorted(led["slots"][0]["rule"]["orders"]["sell"]) == ["BBB", "CCC", "D", "E", "F"]   # held 2 days
+    led = sl.step(led, lib, A, _ts("2026-12-17 14:00"), 35000, stocks=S, rules=sig)
+    s = led["slots"][0]
+    assert s["stocks"] == [] and set(s["hold"]) == {"CASH"}
+
+
+def test_selector_ledger_rule_slot_keeps_positions_across_months_and_without_signals():
+    import selector_ledger as sl
+    A, S = _sel_assets(), _sel_stocks()
+    sig = {"golden_cross": _rule_sigs(S, {"2026-12-10": ["BBB"]})}
+    nov = _sel_lib("2026-11-30", ["golden_cross", "bh_nifty"])
+    led = {}
+    for d in ("2026-12-08", "2026-12-10", "2026-12-14"):
+        led = sl.step(led, nov, A, _ts(d + " 14:00"), 35000, stocks=S, rules=sig)
+    assert led["slots"][0]["stocks"] == ["BBB"]
+    led = sl.step(led, nov, A, _ts("2026-12-21 14:00"), 35000, stocks=S)   # scan gave no signals: just hold
+    assert led["slots"][0]["stocks"] == ["BBB"]
+    dec = _sel_lib("2026-12-31", ["bh_nifty", "golden_cross"])
+    for d in ("2027-01-04", "2027-01-05", "2027-01-06"):
+        led = sl.step(led, dec, A, _ts(d + " 14:00"), 35000, stocks=S, rules=sig)
+    assert led["month"] == "2026-12-31"
+    s = next(x for x in led["slots"] if x["id"] == "golden_cross")
+    assert s["stocks"] == ["BBB"] and s["rule"]["since"] == {"BBB": "2026-12-11"}     # not sold by the re-pick
+    assert abs(s["value"] - led["slots"][0]["value"]) < .05 * s["value"]
+
+
+def test_selector_ledger_asks_for_rule_signals_only_when_needed():
+    import tempfile
+    import selector_ledger as sl
+    A, S = _sel_assets(), _sel_stocks()
+    asked = []
+    src = lambda ids: asked.append(sorted(ids)) or {i: _rule_sigs(S) for i in ids}
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "ledger_selector.json"
+        sl.update(p, _sel_lib("2026-11-30", ["bh_nifty"]), A, 35000, now=_ts("2026-12-08 14:00"), stocks=S, rule_source=src)
+        assert asked == []
+        sl.update(p, _sel_lib("2026-11-30", ["turtle55", "bh_nifty"]), A, 35000, now=_ts("2026-12-08 14:00"), stocks=S, rule_source=src)
+        assert asked == [["turtle55"]]
 
 
 def _sel_stocks(start="2026-09-01", end="2027-01-29", growth=None, scale=1.0):
