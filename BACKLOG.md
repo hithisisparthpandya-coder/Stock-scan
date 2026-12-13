@@ -38,6 +38,11 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done
+- [x] 2026-12-13 Data fix: NSE's archive served the previous session's file under holiday names, so 85 holidays since 2019
+      (18 in the scan's 14-month window, e.g. 2026-11-24) were stored as zero-return sessions, and stocks that moved >2%
+      the day before got a fake corporate-action adjustment. Parsers now check the file's own trade date and phantom days
+      are dropped from both caches. Backtest re-run (baseline OOS PF 1.07 → 1.23; verdict still "no proven edge").
+      Open item: the paper ledger re-based LGEINDIA on 2026-11-24 (entry 1,740 → 1,703.98) and was not re-simulated.
 - [x] 2026-12-10 Fix: the live session's push to main hit a rebase conflict on live.json at 14:42 and stayed stuck
       mid-rebase, so main (Pages, Windows app) froze at 14:41 until the 16:05 snapshot; the app's live-data branch was
       unaffected. Pushes now rebuild on main's tip each try (the one-off live update too)
