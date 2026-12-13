@@ -982,6 +982,33 @@ def test_selector_change_gets_one_telegram_line():
     assert m.count("Selector") == 1 and "A &amp; B" in m
 
 
+def test_asset_funds_map_holdings_to_the_top_fund_of_each_bucket():
+    import library
+    from global_assets import ASSETS
+    top = lambda code, name: {"top": [{"code": code, "name": name, "cagr_3y": 9.5}, {"code": 1, "name": "Runner-up"}]}
+    mf = {"nav_date": "2026-12-01", "buckets": {"idx_n50": top(118741, "Nifty 50 Fund - Direct Growth"),
+                                                  "gold": top(200, "Gold FoF - Direct Growth"),
+                                                  "liquid": top(300, "Liquid Fund - Direct Growth")}}
+    m = library.asset_funds(mf)
+    assert set(m) == set(ASSETS) | {"CASH"}                      # every asset the strategies can hold is named
+    assert m["NIFTY"]["fund"] == "Nifty 50 Fund - Direct Growth" and m["NIFTY"]["code"] == 118741
+    assert m["NIFTY"]["from"] == "mf" and m["NIFTY"]["nav_date"] == "2026-12-01"
+    assert m["GOLD"]["code"] == 200 and m["CASH"]["code"] == 300
+    for a in ("SP500", "NASDAQ100"):                            # overseas fund-of-funds: named, with the closure caveat
+        assert m[a]["from"] == "named" and "Fund" in m[a]["fund"] and "overseas" in m[a]["note"].lower()
+        assert m[a].get("code") is None
+    for a in ("USBOND", "BTC", "ETH"):
+        assert m[a]["note"]
+    # no mf.json (or an empty bucket): fall back to the generic description, never crash or invent a fund
+    m0 = library.asset_funds(None)
+    assert m0["NIFTY"]["from"] == "generic" and m0["NIFTY"].get("code") is None and m0["NIFTY"]["fund"]
+    m1 = library.asset_funds({"buckets": {"idx_n50": {"top": []}}})
+    assert m1["NIFTY"]["from"] == "generic"
+    # the library writer attaches the map from the real mf.json
+    import bt_report
+    assert bt_report.MF.name == "mf.json"
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

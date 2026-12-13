@@ -923,7 +923,7 @@ function selectorCard(L){
   const slot = (s, val) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(s.label)}</b>${val ? `<span class="tag p">${inr(s.value, 0)}</span>` : ""}</div>
     ${s.rule ? ruleSlotHtml(s, val) : s.stocks ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`).join("")}${(s.weights.CASH||0) > 0.001 ? `<span class="chip">${Math.round(s.weights.CASH*100)}% Liquid fund</span>` : ""}</div>
       <div class="sub" style="margin:4px 0 0">${s.stocks.length ? `${s.stocks.length} stocks, 1/15 of the slot each, held for the month` : "In the liquid fund for the month (market filter)"}${s.missing ? ` · no price for ${s.missing.map(esc).join(", ")}, so their share waits in the liquid fund` : ""}</div>`
-      : `<div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>`}
+      : `<div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>${fundsHtml(Object.keys(s.weights))}`}
     ${s.untracked ? `<div class="sub" style="margin:4px 0 0">⚠ Rule-based stock strategy – not tracked yet, so this slot waits in the liquid fund.</div>` : ""}</div>`;
   return `<div class="card">${L.demo ? `<div class="sub">Demo data – made-up prices.</div>` : ""}<b>Selector paper account (test):</b> ${L.started
       ? `${inr(L.equity, 0)} (${sg(L.return_pct)}) · Nifty ${sg(L.nifty_return_pct)} since ${fmtDate(L.started)} · prices to ${fmtDate(L.last_date)}.`
@@ -949,6 +949,16 @@ function holdingsHtml(x){
     `<div class="sub" style="margin:4px 0 0">${x.hold.length} stocks, ~₹${Number(x.slot).toLocaleString("en-IN")} each · ${fmtDate(x.picked_on)} month-end list` +
     (x.cash_today ? ` · on today's close it would go to cash` : nw.length ? ` · on today's close it would swap in ${nw.map(esc).join(", ")}` : ` · unchanged on today's close`) + `</div>`;
 }
+let AFUNDS = null;   // library.json asset_funds: the real fund to hold for each asset
+const fundShort = n => String(n).replace(/\s*\((formerly|erstwhile)[^)]*\)/ig, "").replace(/\s*[-–]\s*(direct|regular|growth)\b.*$/i, "").trim();
+function fundsHtml(assets){
+  const xs = assets.filter(a => AFUNDS && AFUNDS[a]);
+  if(!xs.length) return "";
+  const notes = [...new Set(xs.map(a => AFUNDS[a].note).filter(Boolean))];
+  return `<div class="sub" style="margin:4px 0 0">Hold: ${xs.map(a => `${esc(ASSET_BUY[a] || a)} → <b>${esc(fundShort(AFUNDS[a].fund))}</b>` +
+      (AFUNDS[a].from === "mf" ? ` <span style="opacity:.8">(top of its group, Mutual funds tab)</span>` : "")).join(" · ")}` +
+    (notes.length ? `<br>⚠ ${notes.map(esc).join(" ")}` : "") + `</div>`;
+}
 const ASSET_BUY = {NIFTY:"Nifty 50 index fund", SP500:"S&P 500 fund-of-fund", NASDAQ100:"Nasdaq 100 fund-of-fund", GOLD:"Gold ETF / FoF", USBOND:"US Treasury ETF (LRS)", BTC:"Bitcoin", ETH:"Ether", CASH:"Liquid fund"};
 async function loadLibrary(){
   try{ SEL = await getJSON("ledger_selector.json"); }catch(e){ SEL = null; }
@@ -957,6 +967,7 @@ async function loadLibrary(){
     $("#app").innerHTML = `<div class="card empty">The strategy library appears after the next <b>Strategy backtest</b> run.</div>`; }
 }
 function renderLibrary(d){
+  AFUNDS = d.asset_funds || null;
   const S = d.selector || {}, N = d.nifty || {}, so = S.out_of_sample || {}, no = N.out_of_sample || {}, B = d.best_in_hindsight || {};
   $("#asof").textContent = `${d.n_strategies} strategies · walk-forward selector · run ${new Date(d.generated_at).toLocaleDateString("en-IN")}`;
   let h = d.demo ? `<div class="banner warn">Demo data – made-up prices. Real results appear after the next Strategy backtest run.</div>` : "";
@@ -968,7 +979,7 @@ function renderLibrary(d){
   h += `<h2>${cur.data_to ? "If the month ended now (provisional)" : "Latest choice"}</h2><div class="card">` + ((cur.chosen||[]).length ? (cur.chosen.map(id => { const r = byId[id] || {}, w = (d.current_allocations||{})[id];
       return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(r.label || id)}</b><span class="tag p">⅓ of capital</span></div>
         <div class="sub" style="margin:4px 0 0">${esc(r.market || "")} · trailing Sharpe ${num((cur.scores||{})[id])} · ${esc(r.source || "")}</div>
-        ${w ? `<div class="chips">${Object.entries(w).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>` : holdingsHtml((d.current_holdings||{})[id])}</div>`; }).join("") +
+        ${w ? `<div class="chips">${Object.entries(w).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>${fundsHtml(Object.keys(w))}` : holdingsHtml((d.current_holdings||{})[id])}</div>`; }).join("") +
       ((cur.chosen.length < (S.settings||{}).top) ? `<div class="sub" style="margin:8px 0 0">${(S.settings.top - cur.chosen.length)} slot(s) in a liquid fund – nothing else beat cash.</div>` : ""))
     : `<div class="empty" style="padding:8px">All in a liquid fund – no strategy beat cash over the last ${(S.settings||{}).lookback || 36} months.</div>`) +
     `<p class="sub" style="margin:8px 0 0">Chosen ${cur.data_to ? "with prices to " + fmtDate(cur.data_to) : cur.month ? "at the " + fmtDate(cur.month) + " month end" : ""}, from the last ${(S.settings||{}).lookback} months only; it is re-checked at each month end. Paper and research only – no orders are placed.</p></div>`;

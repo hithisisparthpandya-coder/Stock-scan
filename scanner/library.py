@@ -191,6 +191,40 @@ def monthly_holdings(P: dict, f: dict, cfg: dict, rank_fn, market_filter: bool =
 
 
 # ============================================================== global assets (monthly allocation)
+# What to actually hold for each asset. Indian assets come from the top fund of the matching mf.json bucket
+# (the mutual-fund review's own ranking); the rest are named by hand, because mf.json does not rank them.
+ASSET_BUCKET = {"NIFTY": "idx_n50", "GOLD": "gold", "CASH": "liquid"}
+OVERSEAS_NOTE = ("Overseas fund-of-funds have paused new money at times under SEBI's industry-wide overseas "
+                 "investment limit – check the fund house's latest notice before a lump sum or SIP.")
+NAMED_FUNDS = {
+    "NIFTY": ("Nifty 50 index fund (direct plan, growth)", ""),
+    "GOLD": ("Gold ETF or gold fund-of-fund (direct plan, growth)", ""),
+    "CASH": ("Liquid fund (direct plan, growth)", ""),
+    "SP500": ("Motilal Oswal S&P 500 Index Fund (direct plan)", OVERSEAS_NOTE),
+    "NASDAQ100": ("Motilal Oswal Nasdaq 100 Fund of Fund or ICICI Prudential Nasdaq 100 Index Fund (direct plan)",
+                  OVERSEAS_NOTE),
+    "USBOND": ("US 7–10 year Treasury ETF (e.g. IEF) through the overseas remittance route",
+               "No Indian fund tracks US Treasuries closely; remittances above ₹10 lakh a year attract TCS."),
+    "BTC": ("Bitcoin on an Indian exchange", "30% tax on gains, losses can't be set off, 1% TDS on sales."),
+    "ETH": ("Ether on an Indian exchange", "30% tax on gains, losses can't be set off, 1% TDS on sales."),
+}
+
+
+def asset_funds(mf: dict | None) -> dict:
+    """asset → {fund, code, from, note, nav_date}: the real fund to hold for each asset a strategy can pick.
+    from = "mf" (top fund of its mf.json bucket), "named" (a named overseas fund) or "generic" (no ranking)."""
+    buckets = (mf or {}).get("buckets") or {}
+    out = {}
+    for a, (name, note) in NAMED_FUNDS.items():
+        top = ((buckets.get(ASSET_BUCKET.get(a)) or {}).get("top") or [None])[0]
+        if top and top.get("name"):
+            out[a] = {"fund": top["name"], "code": top.get("code"), "from": "mf", "note": note,
+                      "nav_date": (mf or {}).get("nav_date"), "cagr_3y": top.get("cagr_3y")}
+        else:
+            out[a] = {"fund": name, "code": None, "from": "generic" if a in ASSET_BUCKET else "named", "note": note}
+    return out
+
+
 def _monthly(A: pd.DataFrame) -> pd.DataFrame:
     return A.resample("ME").last()
 

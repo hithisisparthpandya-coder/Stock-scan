@@ -133,6 +133,10 @@ best 2 or 5 instead of 3, and an after-tax line (20.8% short-term gains tax on e
 (entry date, entry price, return) plus the buys/sells its last close triggers for the next open; each monthly
 strategy's list from the last month end, sized for a fresh ₹35,000 account (15 slots), with a preview of what
 today's close would change. Shown in the Library tab, including under a chosen stock strategy.
+**Which fund to hold** (`asset_funds` in `library.json`): under every asset allocation the Library tab names a real
+fund – Nifty 50, gold and cash map to the top fund of their bucket in `mf.json` (the Mutual funds tab's ranking);
+S&P 500 and Nasdaq 100 name Motilal Oswal / ICICI Prudential fund-of-funds with a warning that overseas FoFs pause
+new money at times under SEBI's industry limit; US bonds and crypto carry their route and tax notes.
 The **selector paper account** now tracks monthly stock strategies too (their month-end list, 1/15 of the slot
 each, priced from the scan's split-adjusted closes) and, from 2026-12-12, rule-based stock strategies: the slot runs
 the rule itself like a fresh account (5 places of a fifth each, starting in the liquid fund), using the scan's own

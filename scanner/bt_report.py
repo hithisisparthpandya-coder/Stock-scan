@@ -27,6 +27,7 @@ import jsonsafe  # noqa: E402
 
 OUT = ROOT / "docs" / "data" / "backtest.json"
 LIB = ROOT / "docs" / "data" / "library.json"
+MF = ROOT / "docs" / "data" / "mf.json"
 LONG = ROOT / "data_cache" / "long"
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -377,8 +378,12 @@ def run_library(P: dict, f: dict, cfg: dict, nifty: pd.Series, split, demo: bool
         else:
             nifty_long = nifty
         lib = library.build(P, f, cfg, nifty_long, assets, split)
+        try:
+            mf = json.loads(MF.read_text()) if MF.exists() else None
+        except ValueError:
+            mf = None
         lib.update({"generated_at": dt.datetime.now(IST).isoformat(timespec="minutes"), "demo": demo,
-                    "assets_ok": assets is not None})
+                    "assets_ok": assets is not None, "asset_funds": library.asset_funds(mf)})
         print(f"library built ({time.time() - t1:.0f}s)")
         return lib
     except Exception:

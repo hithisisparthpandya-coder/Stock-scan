@@ -13,7 +13,7 @@ Everything is research or paper trading: no broker integration, no order placeme
       Signals are computed only when the ledger needs a rule strategy. Swing funnels stay "untracked".
 - [x] 2026-12-09 **Current holdings for stock strategies** in `library.json`: today's top-15 list for each monthly strategy and
       the open positions / today's entries for each rule strategy, so the Library tab can show exactly what to hold.
-- [ ] **Map asset holdings to real funds**: use the top fund of each bucket in `mf.json` (Nifty 50 index fund,
+- [x] 2026-12-13 **Map asset holdings to real funds**: use the top fund of each bucket in `mf.json` (Nifty 50 index fund,
       gold FoF, liquid fund…) and name the S&P 500 / Nasdaq fund-of-funds, noting when overseas FoFs are closed
       to new money.
 - [x] 2026-12-08 Fix the backtest schedule (now every Sunday; the old cron ORed day-of-month and day-of-week)
