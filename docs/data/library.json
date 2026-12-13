@@ -1337,7 +1337,7 @@
    "2023-09-30": 2124.2,
    "2023-10-31": 2101.2,
    "2023-11-30": 2288.0,
-   "2023-12-31": 2405.7,
+   "2023-12-31": 2405.6,
    "2024-01-31": 2759.7,
    "2024-02-29": 2585.4,
    "2024-03-31": 2497.1,
@@ -1361,7 +1361,7 @@
    "2025-09-30": 3276.3,
    "2025-10-31": 3379.7,
    "2025-11-30": 3482.3,
-   "2025-12-31": 3515.8,
+   "2025-12-31": 3515.7,
    "2026-01-31": 3724.2,
    "2026-02-28": 3889.8,
    "2026-03-31": 3714.2,
@@ -2873,7 +2873,63 @@
   "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
   "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."
  ],
- "generated_at": "2026-12-13T11:08+05:30",
+ "generated_at": "2026-12-14T00:53+05:30",
  "demo": false,
- "assets_ok": true
+ "assets_ok": true,
+ "asset_funds": {
+  "NIFTY": {
+   "fund": "Nippon India Index Fund - Nifty 50 Plan - Direct Plan Growth Plan - Growth Option",
+   "code": 118741,
+   "from": "mf",
+   "note": "",
+   "nav_date": "2026-12-01",
+   "cagr_3y": 9.56
+  },
+  "GOLD": {
+   "fund": "UTI Gold ETF Fund of Fund - Direct Plan - Growth Option",
+   "code": 150714,
+   "from": "mf",
+   "note": "",
+   "nav_date": "2026-12-01",
+   "cagr_3y": 24.83
+  },
+  "CASH": {
+   "fund": "Sundaram Liquid Fund (Formerly Known as Principal Cash Management Fund) - Direct Plan - Growth Option",
+   "code": 149664,
+   "from": "mf",
+   "note": "",
+   "nav_date": "2026-12-01",
+   "cagr_3y": 6.94
+  },
+  "SP500": {
+   "fund": "Motilal Oswal S&P 500 Index Fund (direct plan)",
+   "code": null,
+   "from": "named",
+   "note": "Overseas fund-of-funds have paused new money at times under SEBI's industry-wide overseas investment limit – check the fund house's latest notice before a lump sum or SIP."
+  },
+  "NASDAQ100": {
+   "fund": "Motilal Oswal Nasdaq 100 Fund of Fund or ICICI Prudential Nasdaq 100 Index Fund (direct plan)",
+   "code": null,
+   "from": "named",
+   "note": "Overseas fund-of-funds have paused new money at times under SEBI's industry-wide overseas investment limit – check the fund house's latest notice before a lump sum or SIP."
+  },
+  "USBOND": {
+   "fund": "US 7–10 year Treasury ETF (e.g. IEF) through the overseas remittance route",
+   "code": null,
+   "from": "named",
+   "note": "No Indian fund tracks US Treasuries closely; remittances above ₹10 lakh a year attract TCS."
+  },
+  "BTC": {
+   "fund": "Bitcoin on an Indian exchange",
+   "code": null,
+   "from": "named",
+   "note": "30% tax on gains, losses can't be set off, 1% TDS on sales."
+  },
+  "ETH": {
+   "fund": "Ether on an Indian exchange",
+   "code": null,
+   "from": "named",
+   "note": "30% tax on gains, losses can't be set off, 1% TDS on sales."
+  }
+ }
 }
