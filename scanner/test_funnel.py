@@ -176,6 +176,55 @@ def test_trading_holidays_parse():
     assert parse_holidays(None) == set()
 
 
+def test_holiday_file_is_not_a_session():
+    """NSE can serve the previous session's file under a holiday's name (2026-11-24, Gurpurab)."""
+    from nse import parse_udiff
+    import io
+    import zipfile
+    csv = (b"SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE,"
+           b" AVG_PRICE, TTL_TRD_QNTY, TURNOVER_LACS, NO_OF_TRADES, DELIV_QTY, DELIV_PER\n"
+           b"RELIANCE, EQ, 23-Nov-2026, 1400, 1401, 1420, 1395, 1410, 1412, 1408, 1000000, 14080.5, 50000, 500000, 50\n")
+    assert parse_sec_bhavdata(csv, dt.date(2026, 11, 24)) is None
+    assert len(parse_sec_bhavdata(csv, dt.date(2026, 11, 23))) == 1
+    ud = (b"TradDt,SctySrs,TckrSymb,OpnPric,HghPric,LwPric,ClsPric,PrvsClsgPric,TtlTradgVol,TtlTrfVal\n"
+          b"2026-11-23,EQ,RELIANCE,1401,1420,1395,1412,1400,1000000,1408000000\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("x.csv", ud)
+    assert parse_udiff(buf.getvalue(), dt.date(2026, 11, 24)) is None
+    assert len(parse_udiff(buf.getvalue(), dt.date(2026, 11, 23))) == 1
+
+
+def test_phantom_sessions_are_dropped():
+    import numpy as np
+    from nse import drop_stale_days
+    rng = np.random.default_rng(0)
+    days = pd.bdate_range("2026-11-18", "2026-11-26")
+    rows = []
+    for s in range(80):
+        px = 100.0
+        for d in days:
+            if d != pd.Timestamp("2026-11-24"):
+                px *= 1 + rng.normal(0, 0.02)
+                vol = int(rng.integers(1000, 9000))
+            rows.append({"date": d, "symbol": f"S{s}", "open": px, "high": px * 1.01, "low": px * 0.99,
+                         "close": px, "prev_close": np.nan, "volume": vol, "turnover_cr": 1.0})
+    hist = pd.DataFrame(rows)
+    out, stale = drop_stale_days(hist)
+    assert stale == [dt.date(2026, 11, 24)]
+    assert pd.Timestamp("2026-11-24") not in set(out["date"]) and out["date"].nunique() == len(days) - 1
+    out2, stale2 = drop_stale_days(out)                  # clean data is left alone
+    assert stale2 == [] and len(out2) == len(out)
+    # a handful of illiquid stocks repeating a bar is normal and must not drop the day
+    few = hist[hist["date"] != pd.Timestamp("2026-11-24")].copy()
+    m = (few["date"] == pd.Timestamp("2026-11-25")) & few["symbol"].isin([f"S{i}" for i in range(5)])
+    for i in range(5):
+        prev = few[(few["symbol"] == f"S{i}") & (few["date"] == pd.Timestamp("2026-11-23"))].iloc[0]
+        few.loc[m & (few["symbol"] == f"S{i}"), ["high", "low", "close", "volume"]] = \
+            prev[["high", "low", "close", "volume"]].values
+    assert drop_stale_days(few)[1] == []
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

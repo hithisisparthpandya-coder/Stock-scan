@@ -46,6 +46,12 @@ def load_long(nse, start_year: int, cache_dir: Path, today: dt.date) -> tuple[pd
     hist = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
     nifty = pd.concat(nifty_parts).sort_index() if nifty_parts else pd.Series(dtype=float)
     if len(hist):
+        from nse import drop_stale_days
+        hist, stale = drop_stale_days(hist)
+        if stale:
+            print(f"Dropped {len(stale)} phantom sessions (repeat of the previous day's file): {stale}")
+            nifty = nifty[~nifty.index.normalize().isin(pd.to_datetime(stale))]
+    if len(hist):
         days = hist["date"].nunique()
         if len(nifty) < 0.9 * days:
             nifty = _nifty_fallback(hist["date"].min(), nifty)

@@ -207,6 +207,40 @@ class NSE:
 
 
 # ---------- parsers (pure functions, unit-testable) ----------
+def _file_date_matches(col, d: dt.date, fmt: str) -> bool:
+    """On an NSE holiday the archive can serve the previous session's file under the holiday's name.
+    The file's own trade-date column says which day it really is; a mismatch means 'no session that day'.
+    Files without a readable date column are accepted (older formats)."""
+    if col is None or not len(col):
+        return True
+    days = pd.to_datetime(col.astype(str).str.strip(), format=fmt, errors="coerce").dropna()
+    if days.empty:
+        return True
+    return days.mode().iloc[0].date() == d
+
+
+def drop_stale_days(hist: pd.DataFrame, share: float = 0.9, min_symbols: int = 50) -> tuple[pd.DataFrame, list]:
+    """Remove phantom sessions: a date whose bars repeat the previous date's bars (same high, low, close
+    and volume) for at least `share` of the stocks quoted on both days. NSE holidays (Gurpurab 2026-11-24,
+    Dussehra, Diwali…) came in this way: a zero-return day for every stock, and a fake 'corporate action'
+    for any stock that moved >2% the day before (its prev-close no longer matched). Real sessions never
+    repeat volume across the market."""
+    if hist.empty or "volume" not in hist.columns:
+        return hist, []
+    cols = ["high", "low", "close", "volume"]
+    h = hist[["date", "symbol", *cols]].sort_values(["symbol", "date"])
+    days = pd.Series(sorted(h["date"].unique()))
+    prev_day = dict(zip(days.iloc[1:], days.iloc[:-1]))
+    prev = h.groupby("symbol")[["date", *cols]].shift(1)
+    on_prev = prev["date"] == h["date"].map(prev_day)
+    same = on_prev & (h[cols].values == prev[cols].values).all(axis=1)
+    by_day = pd.DataFrame({"date": h["date"], "on_prev": on_prev, "same": same}).groupby("date").sum()
+    stale = by_day[(by_day["on_prev"] >= min_symbols) & (by_day["same"] >= share * by_day["on_prev"])].index
+    if len(stale) == 0:
+        return hist, []
+    return hist[~hist["date"].isin(stale)].reset_index(drop=True), [pd.Timestamp(x).date() for x in stale]
+
+
 def parse_sec_bhavdata(content: bytes, d: dt.date) -> pd.DataFrame | None:
     df = pd.read_csv(io.BytesIO(content), skipinitialspace=True)
     df.columns = [c.strip() for c in df.columns]
@@ -215,6 +249,8 @@ def parse_sec_bhavdata(content: bytes, d: dt.date) -> pd.DataFrame | None:
         return None
     df["SERIES"] = df["SERIES"].astype(str).str.strip()
     df = df[df["SERIES"] == "EQ"]
+    if not _file_date_matches(df.get("DATE1"), d, "%d-%b-%Y"):
+        return None
     out = pd.DataFrame({
         "date": pd.Timestamp(d),
         "symbol": df["SYMBOL"].astype(str).str.strip(),
@@ -240,6 +276,8 @@ def parse_udiff(content: bytes, d: dt.date) -> pd.DataFrame | None:
     if "SctySrs" not in df.columns:
         return None
     df = df[df["SctySrs"].astype(str).str.strip() == "EQ"]
+    if not _file_date_matches(df.get("TradDt"), d, "%Y-%m-%d"):
+        return None
     out = pd.DataFrame({
         "date": pd.Timestamp(d),
         "symbol": df["TckrSymb"].astype(str).str.strip(),

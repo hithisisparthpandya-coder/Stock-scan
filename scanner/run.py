@@ -93,6 +93,11 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
         raise SystemExit("No price data could be downloaded from NSE.")
 
     hist = hist.drop_duplicates(["date", "symbol"], keep="last")
+    from nse import drop_stale_days
+    hist, stale = drop_stale_days(hist)
+    if stale:
+        print(f"Dropped phantom sessions (repeat of the previous day's file, e.g. an NSE holiday): {stale}")
+        nifty = nifty[~nifty.index.normalize().isin(pd.to_datetime(stale))]
     keep = sorted(hist["date"].unique())[-cfg["history_trading_days"]:]
     hist = hist[hist["date"].isin(keep)]
     hist.to_csv(HIST, index=False, compression="gzip")
