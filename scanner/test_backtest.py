@@ -773,6 +773,45 @@ def test_rule_ids_match_the_library_rules():
     assert e.iloc[-1].all() and not e.iloc[:199].any().any()          # rising closes break out; < 200 days isn't liquid
 
 
+def _path_panel(closes, spread=1.0):
+    """One stock (AAA) following `closes` (high/low = close ± spread), plus a flat filler (BBB)."""
+    from strategy import build_panel, features
+    idx = pd.bdate_range("2025-06-02", periods=len(closes))
+    rows = []
+    for i, d in enumerate(idx):
+        for s, c, pc in (("AAA", closes[i], closes[max(i - 1, 0)]), ("BBB", 100.0, 100.0)):
+            rows.append({"date": d, "symbol": s, "open": c, "high": c + spread, "low": c - spread, "close": c,
+                         "prev_close": pc, "volume": 1e6, "turnover_cr": 100.0})
+    P = build_panel(pd.DataFrame(rows))
+    return P, features(P, pd.Series(100.0, index=idx), CFG)
+
+
+def test_donchian_20_10_enters_on_a_20_day_high_and_exits_on_a_10_day_low():
+    from library import signal_rules
+    closes = [100.0] * 40 + [102.0, 104.0, 106.0] + [106.0] * 5 + [100.0, 95.0]
+    P, f = _path_panel(closes)
+    r = signal_rules(P, f, CFG)["donchian20"]
+    j = list(P["C"].columns).index("AAA")
+    en, ex = r["entry"][:, j], r["exit"][:, j]
+    assert not en[:40].any() and en[40]                 # 102 closes above the prior 20-day high (101)
+    assert not ex[:48].any()                            # nothing below the prior 10-day low while flat / rising
+    assert ex[49]                                       # 95 is below the prior 10-day low (99)
+    assert "Donchian" in r["label"] and r["source"]
+
+
+def test_macd_12_26_9_enters_on_the_signal_line_cross_and_exits_below_it():
+    from library import signal_rules
+    closes = [100.0] * 60 + [100.0 + i for i in range(1, 16)] + [115.0 - 3 * i for i in range(1, 11)]
+    P, f = _path_panel(closes)
+    r = signal_rules(P, f, CFG)["macd"]
+    j = list(P["C"].columns).index("AAA")
+    en, ex = r["entry"][:, j], r["exit"][:, j]
+    assert not en[:60].any() and en[60]                 # first up-day: MACD leaves 0, the 9-day signal lags
+    assert en.sum() == 1                                # a cross, not a state: one entry for one up-leg
+    assert not ex[60:75].any() and ex[-1]               # out once MACD falls below its signal line
+    assert "MACD" in r["label"] and "Appel" in r["source"]
+
+
 def _rule_panel():
     from strategy import build_panel, features
     idx = pd.bdate_range("2025-06-02", periods=260)
