@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-11",
+ "last_date": "2026-12-14",
  "capital": 35000,
- "equity": 34530.5,
- "return_pct": -1.34,
+ "equity": 34748.63,
+ "return_pct": -0.72,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-11",
-  "total_return_pct": -1.3,
-  "cagr_pct": -80.7,
+  "end": "2026-12-14",
+  "total_return_pct": -0.7,
+  "cagr_pct": -35.5,
   "max_drawdown_pct": -1.6,
-  "sharpe": -7.86,
+  "sharpe": -3.08,
   "trades": 2,
-  "trades_per_year": 243.5,
+  "trades_per_year": 121.8,
   "win_rate_pct": 0.0,
   "avg_r": -0.564,
   "avg_win_r": 0.0,
@@ -29,59 +29,61 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 76.28,
+   "last": 77.19,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -241.0,
-   "r": -0.69
+   "unrealized": -177.0,
+   "r": -0.51
+  },
+  {
+   "symbol": "IREDA",
+   "qty": 71,
+   "entry": 118.9,
+   "stop": 114.06,
+   "last": 121.3,
+   "entry_date": "2026-12-14",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": 154.0,
+   "r": 0.45
   }
  ],
  "queued": [
   {
-   "symbol": "IREDA",
-   "limit": 119.21,
-   "stop": 114.06
+   "symbol": "AJMERA",
+   "limit": 136.99,
+   "stop": 132.02
   },
   {
-   "symbol": "CENTUM",
-   "limit": 4359.26,
-   "stop": 4149.15
+   "symbol": "GRAPHITE",
+   "limit": 804.16,
+   "stop": 780.03
   },
   {
-   "symbol": "CPPLUS",
-   "limit": 4352.39,
-   "stop": 4139.1
+   "symbol": "SRF",
+   "limit": 2662.36,
+   "stop": 2566.9
   },
   {
-   "symbol": "SIGNATURE",
-   "limit": 882.54,
-   "stop": 850.82
+   "symbol": "GHCL",
+   "limit": 455.11,
+   "stop": 434.81
   },
   {
-   "symbol": "PGEL",
-   "limit": 555.7,
-   "stop": 524.46
+   "symbol": "COHANCE",
+   "limit": 548.58,
+   "stop": 504.91
   },
   {
-   "symbol": "DSSL",
-   "limit": 1214.22,
-   "stop": 1115.2
+   "symbol": "BPCL",
+   "limit": 303.61,
+   "stop": 293.52
   },
   {
-   "symbol": "MSUMI",
-   "limit": 41.53,
-   "stop": 38.6
-  },
-  {
-   "symbol": "COROMANDEL",
-   "limit": 2013.43,
-   "stop": 1945.92
-  },
-  {
-   "symbol": "PETRONET",
-   "limit": 348.45,
-   "stop": 333.08
+   "symbol": "HINDPETRO",
+   "limit": 393.85,
+   "stop": 382.88
   }
  ],
  "recent_trades": [
@@ -115,27 +117,29 @@
   }
  ],
  "events_latest": [
-  "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)"
+  "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
   "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
   "2026-12-09: BOUGHT HITECH 71 @ ₹79.52, stop ₹74.62",
   "2026-12-10: SOLD ANTHEM 8 @ ₹1,020.00 (breakeven/trail stop) → −₹49 (-0.22R)",
-  "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)"
+  "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)",
+  "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
   "2026-12-09": 35106.86,
   "2026-12-10": 34599.27,
-  "2026-12-11": 34530.5
+  "2026-12-11": 34530.5,
+  "2026-12-14": 34748.63
  },
  "sim": {
-  "cash": 29114.62,
+  "cash": 20655.84,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 2,
-  "equity": 34530.5,
+  "n": 3,
+  "equity": 34748.63,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -154,91 +158,96 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.09795918367347037,
-    "last_close": 76.28,
+    "last_close": 77.19,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 11.29184
+   },
+   "IREDA": {
+    "sym": "IREDA",
+    "qty": 71,
+    "entry": 118.9,
+    "stop": 114.06,
+    "R": 4.840000000000003,
+    "risk_amt": 343.6400000000002,
+    "entry_n": 3,
+    "entry_date": "2026-12-14",
+    "setup": "Order block retest",
+    "regime": "green",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.9938016528925588,
+    "last_close": 121.3,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 16.8838
    }
   },
   "pending": [
    {
-    "symbol": "IREDA",
-    "stop": 114.06,
+    "symbol": "AJMERA",
+    "stop": 132.02,
     "setup": "Order block retest",
-    "limit": 119.2103,
+    "limit": 136.9863,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "CENTUM",
-    "stop": 4149.15,
+    "symbol": "GRAPHITE",
+    "stop": 780.03,
     "setup": "Order block retest",
-    "limit": 4359.261,
+    "limit": 804.162,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "CPPLUS",
-    "stop": 4139.1,
+    "symbol": "SRF",
+    "stop": 2566.9,
     "setup": "Order block retest",
-    "limit": 4352.393,
+    "limit": 2662.36,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "SIGNATURE",
-    "stop": 850.82,
+    "symbol": "GHCL",
+    "stop": 434.81,
     "setup": "Order block retest",
-    "limit": 882.538,
+    "limit": 455.10600000000005,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "PGEL",
-    "stop": 524.46,
+    "symbol": "COHANCE",
+    "stop": 504.91,
     "setup": "Order block retest",
-    "limit": 555.702,
+    "limit": 548.5815,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "DSSL",
-    "stop": 1115.2,
+    "symbol": "BPCL",
+    "stop": 293.52,
     "setup": "Order block retest",
-    "limit": 1214.222,
+    "limit": 303.60600000000005,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "MSUMI",
-    "stop": 38.6,
+    "symbol": "HINDPETRO",
+    "stop": 382.88,
     "setup": "Order block retest",
-    "limit": 41.5312,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "COROMANDEL",
-    "stop": 1945.92,
-    "setup": "Order block retest",
-    "limit": 2013.435,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "PETRONET",
-    "stop": 333.08,
-    "setup": "Order block retest",
-    "limit": 348.45,
+    "limit": 393.8495,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
