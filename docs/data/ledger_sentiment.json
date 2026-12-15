@@ -2,26 +2,26 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-14",
+ "last_date": "2026-12-15",
  "capital": 35000,
- "equity": 34990.57,
- "return_pct": -0.03,
+ "equity": 34711.36,
+ "return_pct": -0.82,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-14",
-  "total_return_pct": -0.0,
-  "cagr_pct": -0.3,
-  "max_drawdown_pct": -1.1,
-  "sharpe": -0.01,
-  "trades": 2,
-  "trades_per_year": 23.6,
+  "end": "2026-12-15",
+  "total_return_pct": -0.8,
+  "cagr_pct": -9.0,
+  "max_drawdown_pct": -1.6,
+  "sharpe": -1.2,
+  "trades": 3,
+  "trades_per_year": 34.2,
   "win_rate_pct": 0.0,
-  "avg_r": -0.672,
+  "avg_r": -0.495,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.67,
+  "avg_loss_r": -0.5,
   "profit_factor": 0.0,
-  "max_losing_streak": 2,
-  "avg_days_held": 7.5
+  "max_losing_streak": 3,
+  "avg_days_held": 7.0
  },
  "open_positions": [
   {
@@ -29,40 +29,53 @@
    "qty": 2,
    "entry": 1526.1,
    "stop": 1526.1,
-   "last": 1640.0,
+   "last": 1553.0,
    "entry_date": "2026-11-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 222.0,
-   "r": 0.9
+   "unrealized": 48.0,
+   "r": 0.19
   },
   {
    "symbol": "UNOMINDA",
    "qty": 3,
    "entry": 1439.1,
    "stop": 1346.23,
-   "last": 1417.4,
+   "last": 1451.6,
    "entry_date": "2026-12-04",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -74.0,
-   "r": -0.26
-  },
-  {
-   "symbol": "TINNARUBR",
-   "qty": 8,
-   "entry": 913.0,
-   "stop": 913.0,
-   "last": 935.15,
-   "entry_date": "2026-12-07",
-   "setup": "Pullback to support",
-   "partial_done": false,
-   "unrealized": 163.0,
-   "r": 0.51
+   "unrealized": 29.0,
+   "r": 0.1
   }
  ],
- "queued": [],
+ "queued": [
+  {
+   "symbol": "ROLEXRINGS",
+   "limit": 206.66,
+   "stop": 194.77
+  },
+  {
+   "symbol": "LALPATHLAB",
+   "limit": 2062.82,
+   "stop": 1981.34
+  }
+ ],
  "recent_trades": [
+  {
+   "symbol": "TINNARUBR",
+   "entry_date": "2026-12-07",
+   "exit_date": "2026-12-15",
+   "entry": 913.0,
+   "exit": 913.0,
+   "qty": 8,
+   "pnl": -45.22,
+   "r": -0.142,
+   "reason": "breakeven/trail stop",
+   "setup": "Pullback to support",
+   "regime": "amber",
+   "days": 6
+  },
   {
    "symbol": "ITDC",
    "entry_date": "2026-11-16",
@@ -92,7 +105,9 @@
    "days": 1
   }
  ],
- "events_latest": [],
+ "events_latest": [
+  "2026-12-15: SOLD TINNARUBR 8 @ ₹913.00 (breakeven/trail stop) → −₹45 (-0.14R)"
+ ],
  "events_log": [
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
   "2026-11-16: BOUGHT GESHIP 2 @ ₹1,526.10, stop ₹1,402.45",
@@ -100,7 +115,8 @@
   "2026-11-17: SOLD IIFLCAPS 24 @ ₹345.51 (stop) → −₹277 (-1.22R)",
   "2026-12-04: BOUGHT UNOMINDA 3 @ ₹1,439.10, stop ₹1,346.23",
   "2026-12-04: SOLD ITDC 10 @ ₹665.00 (breakeven/trail stop) → −₹43 (-0.13R)",
-  "2026-12-07: BOUGHT TINNARUBR 8 @ ₹913.00, stop ₹873.11"
+  "2026-12-07: BOUGHT TINNARUBR 8 @ ₹913.00, stop ₹873.11",
+  "2026-12-15: SOLD TINNARUBR 8 @ ₹913.00 (breakeven/trail stop) → −₹45 (-0.14R)"
  ],
  "equity_curve": {
   "2026-11-13": 35000.0,
@@ -124,14 +140,15 @@
   "2026-12-09": 35213.67,
   "2026-12-10": 34940.77,
   "2026-12-11": 34941.77,
-  "2026-12-14": 34990.57
+  "2026-12-14": 34990.57,
+  "2026-12-15": 34711.36
  },
  "sim": {
-  "cash": 19977.17,
+  "cash": 27250.56,
   "peak": 35285.07,
   "halt_until": -1,
-  "n": 20,
-  "equity": 34990.57,
+  "n": 21,
+  "equity": 34711.36,
   "positions": {
    "GESHIP": {
     "sym": "GESHIP",
@@ -147,10 +164,10 @@
     "partial_R": 2.0,
     "partial_done": false,
     "trail_on": true,
-    "be_next": true,
+    "be_next": false,
     "exit_next": null,
     "mfe": 1.8107561665992749,
-    "last_close": 1640.0,
+    "last_close": 1553.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -173,37 +190,33 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.3940992785614319,
-    "last_close": 1417.4,
+    "last_close": 1451.6,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 8.634599999999999
-   },
-   "TINNARUBR": {
-    "sym": "TINNARUBR",
-    "qty": 8,
-    "entry": 913.0,
-    "stop": 913.0,
-    "R": 39.889999999999986,
-    "risk_amt": 319.1199999999999,
-    "entry_n": 15,
-    "entry_date": "2026-12-07",
-    "setup": "Pullback to support",
-    "regime": "amber",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": true,
-    "be_next": true,
-    "exit_next": null,
-    "mfe": 1.2033091000250693,
-    "last_close": 935.15,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 14.608
    }
   },
-  "pending": [],
+  "pending": [
+   {
+    "symbol": "ROLEXRINGS",
+    "stop": 194.77,
+    "setup": "Pullback to support",
+    "limit": 206.6561,
+    "risk": 0.01,
+    "regime": "green",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "LALPATHLAB",
+    "stop": 1981.34,
+    "setup": "Pullback to support",
+    "limit": 2062.824,
+    "risk": 0.01,
+    "regime": "green",
+    "partial_R": 2.0
+   }
+  ],
   "trades": [
    {
     "symbol": "IIFLCAPS",
@@ -232,6 +245,20 @@
     "setup": "Pullback to support",
     "regime": "amber",
     "days": 14
+   },
+   {
+    "symbol": "TINNARUBR",
+    "entry_date": "2026-12-07",
+    "exit_date": "2026-12-15",
+    "entry": 913.0,
+    "exit": 913.0,
+    "qty": 8,
+    "pnl": -45.22,
+    "r": -0.142,
+    "reason": "breakeven/trail stop",
+    "setup": "Pullback to support",
+    "regime": "amber",
+    "days": 6
    }
   ]
  }

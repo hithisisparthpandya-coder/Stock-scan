@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-14",
+ "last_date": "2026-12-15",
  "capital": 35000,
- "equity": 34748.63,
- "return_pct": -0.72,
+ "equity": 34603.79,
+ "return_pct": -1.13,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-14",
-  "total_return_pct": -0.7,
-  "cagr_pct": -35.5,
+  "end": "2026-12-15",
+  "total_return_pct": -1.1,
+  "cagr_pct": -44.8,
   "max_drawdown_pct": -1.6,
-  "sharpe": -3.08,
+  "sharpe": -4.48,
   "trades": 2,
-  "trades_per_year": 121.8,
+  "trades_per_year": 104.4,
   "win_rate_pct": 0.0,
   "avg_r": -0.564,
   "avg_win_r": 0.0,
@@ -29,61 +29,56 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 77.19,
+   "last": 77.58,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -177.0,
-   "r": -0.51
+   "unrealized": -149.0,
+   "r": -0.43
   },
   {
    "symbol": "IREDA",
    "qty": 71,
    "entry": 118.9,
    "stop": 114.06,
-   "last": 121.3,
+   "last": 118.87,
    "entry_date": "2026-12-14",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": 154.0,
-   "r": 0.45
+   "unrealized": -19.0,
+   "r": -0.06
   }
  ],
  "queued": [
   {
-   "symbol": "AJMERA",
-   "limit": 136.99,
-   "stop": 132.02
+   "symbol": "ABDL",
+   "limit": 806.38,
+   "stop": 779.33
   },
   {
-   "symbol": "GRAPHITE",
-   "limit": 804.16,
-   "stop": 780.03
+   "symbol": "INFY",
+   "limit": 1175.74,
+   "stop": 1141.07
   },
   {
-   "symbol": "SRF",
-   "limit": 2662.36,
-   "stop": 2566.9
+   "symbol": "WIPRO",
+   "limit": 196.13,
+   "stop": 188.95
   },
   {
-   "symbol": "GHCL",
-   "limit": 455.11,
-   "stop": 434.81
+   "symbol": "ASTRAMICRO",
+   "limit": 1730.74,
+   "stop": 1656.67
   },
   {
-   "symbol": "COHANCE",
-   "limit": 548.58,
-   "stop": 504.91
+   "symbol": "ARIS",
+   "limit": 210.62,
+   "stop": 199.05
   },
   {
-   "symbol": "BPCL",
-   "limit": 303.61,
-   "stop": 293.52
-  },
-  {
-   "symbol": "HINDPETRO",
-   "limit": 393.85,
-   "stop": 382.88
+   "symbol": "RBA",
+   "limit": 96.92,
+   "stop": 88.56
   }
  ],
  "recent_trades": [
@@ -116,9 +111,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
   "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
@@ -132,14 +125,15 @@
   "2026-12-09": 35106.86,
   "2026-12-10": 34599.27,
   "2026-12-11": 34530.5,
-  "2026-12-14": 34748.63
+  "2026-12-14": 34748.63,
+  "2026-12-15": 34603.79
  },
  "sim": {
   "cash": 20655.84,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 3,
-  "equity": 34748.63,
+  "n": 4,
+  "equity": 34603.79,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -158,7 +152,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.09795918367347037,
-    "last_close": 77.19,
+    "last_close": 77.58,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -181,7 +175,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.9938016528925588,
-    "last_close": 121.3,
+    "last_close": 118.87,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -190,64 +184,55 @@
   },
   "pending": [
    {
-    "symbol": "AJMERA",
-    "stop": 132.02,
+    "symbol": "ABDL",
+    "stop": 779.33,
     "setup": "Order block retest",
-    "limit": 136.9863,
+    "limit": 806.384,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "GRAPHITE",
-    "stop": 780.03,
+    "symbol": "INFY",
+    "stop": 1141.07,
     "setup": "Order block retest",
-    "limit": 804.162,
+    "limit": 1175.741,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "SRF",
-    "stop": 2566.9,
+    "symbol": "WIPRO",
+    "stop": 188.95,
     "setup": "Order block retest",
-    "limit": 2662.36,
+    "limit": 196.1319,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "GHCL",
-    "stop": 434.81,
+    "symbol": "ASTRAMICRO",
+    "stop": 1656.67,
     "setup": "Order block retest",
-    "limit": 455.10600000000005,
+    "limit": 1730.7359999999999,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "COHANCE",
-    "stop": 504.91,
+    "symbol": "ARIS",
+    "stop": 199.05,
     "setup": "Order block retest",
-    "limit": 548.5815,
+    "limit": 210.6153,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "BPCL",
-    "stop": 293.52,
+    "symbol": "RBA",
+    "stop": 88.56,
     "setup": "Order block retest",
-    "limit": 303.60600000000005,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "HINDPETRO",
-    "stop": 382.88,
-    "setup": "Order block retest",
-    "limit": 393.8495,
+    "limit": 96.91959999999999,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
