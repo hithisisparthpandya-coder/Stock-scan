@@ -115,9 +115,9 @@ swapping a stale holding (held ≥5 days, never reached +0.5R) for a new signal 
 before the test; shown in the Strategy lab; the live 3-position rule is unchanged.
 
 ## 🧠 Library tab (strategy library + selector – research and paper only)
-30 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
+32 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
 - **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).
-- **Indian stocks – rules:** Turtle 55/20 breakout, Donchian 20/10 breakout, golden cross, Appel MACD(12,26,9) crossover, Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
+- **Indian stocks – rules:** Turtle 55/20 breakout, Donchian 20/10 breakout, golden cross, Appel MACD(12,26,9) crossover, Wilder ADX(14) > 25 trend, Keltner 10-day channel breakout, Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
 - **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
   52-week high, 1-month reversal – top 15 of the 200 most-traded stocks.
 - **Global assets (INR, Yahoo data):** buy-and-hold Nifty / S&P 500 / Nasdaq 100 / gold, 60/40, all-weather

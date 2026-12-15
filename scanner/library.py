@@ -4,8 +4,8 @@ Every strategy here is a published, well-known rule with its textbook settings. 
 Each one is reduced to a month-end equity curve in rupees, net of costs, so they can be compared and blended:
 
   Indian stocks – swing      the app's own funnels (baseline, adaptive, breakouts only, order blocks)
-  Indian stocks – rules      Turtle breakout, Donchian 20/10, golden cross, MACD(12,26,9), RSI-2,
-                             Bollinger reversion, NR7 breakout
+  Indian stocks – rules      Turtle breakout, Donchian 20/10, golden cross, MACD(12,26,9), ADX(14) trend,
+                             Keltner channel, RSI-2, Bollinger reversion, NR7 breakout
                              (equal-weight slots, buy next open, exit next open when the exit rule fires)
   Indian stocks – monthly    momentum (vol-adjusted, 12-1, with market filter), low volatility, 52-week high,
                              1-month reversal: top 15 of the 200 most-traded stocks, rebalanced monthly
@@ -30,7 +30,7 @@ import pandas as pd
 
 SEL = {"lookback": 36, "min_hist": 24, "top": 3, "switch_cost": 0.005, "max_crypto": 1}
 SIGNAL_SLOTS = 5          # equal-weight positions for the rule-based stock strategies (₹7,000 each on ₹35,000)
-RULE_IDS = ("turtle55", "donchian20", "golden_cross", "macd", "rsi2", "bollinger_rev", "nr7_breakout")   # the keys of signal_rules()
+RULE_IDS = ("turtle55", "donchian20", "golden_cross", "macd", "adx_trend", "keltner", "rsi2", "bollinger_rev", "nr7_breakout")   # the keys of signal_rules()
 
 
 # ============================================================== Indian stocks: rule-based signal engine
@@ -119,6 +119,18 @@ def signal_rules(P: dict, f: dict, cfg: dict) -> dict:
     nr7 = rng <= rng.rolling(7).min()
     macd = C.ewm(span=12, adjust=False).mean() - C.ewm(span=26, adjust=False).mean()
     macd_sig = macd.ewm(span=9, adjust=False).mean()
+    # Wilder's directional movement (14): +DM/-DM and true range smoothed with his 1/14 average, DX → ADX
+    w = lambda x: x.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    up_mv, dn_mv = H.diff(), -L.diff()
+    pdm = up_mv.where((up_mv > dn_mv) & (up_mv > 0), 0.0)
+    ndm = dn_mv.where((dn_mv > up_mv) & (dn_mv > 0), 0.0)
+    pc = C.shift(1)
+    tr = np.maximum(rng, np.maximum((H - pc).abs(), (L - pc).abs()))
+    atr14 = w(tr)
+    pdi, ndi = 100 * w(pdm) / atr14, 100 * w(ndm) / atr14
+    adx = w(100 * (pdi - ndi).abs() / (pdi + ndi).replace(0, np.nan))
+    # Keltner's ten-day rule: 10-day average of the typical price ± the 10-day average daily range
+    kc_mid, kc_rng = ((H + L + C) / 3).rolling(10).mean(), rng.rolling(10).mean()
     a = lambda x: x.fillna(False).values if isinstance(x, pd.DataFrame) else x
     return {
         "turtle55": {"label": "Turtle breakout (55-day high in, 20-day low out)", "source": "Richard Dennis' Turtle rules (System 2)",
@@ -129,6 +141,10 @@ def signal_rules(P: dict, f: dict, cfg: dict) -> dict:
                          "entry": a((sma50 > sma200) & (sma50.shift(1) <= sma200.shift(1))), "exit": a(sma50 < sma200), "rank": mom},
         "macd": {"label": "MACD trend (12,26,9: MACD crosses above its signal line; out when it falls below)", "source": "Gerald Appel, Technical Analysis: Power Tools for Active Investors",
                  "entry": a((macd > macd_sig) & (macd.shift(1) <= macd_sig.shift(1))), "exit": a(macd < macd_sig), "rank": mom},
+        "adx_trend": {"label": "ADX trend (ADX(14) above 25 with +DI over -DI; out when -DI crosses above +DI)", "source": "J. Welles Wilder, New Concepts in Technical Trading Systems (1978)",
+                      "entry": a((adx > 25) & (pdi > ndi)), "exit": a(ndi > pdi), "rank": mom},
+        "keltner": {"label": "Keltner channel breakout (close above the 10-day typical price + 10-day range; out below the lower line)", "source": "Chester Keltner, How to Make Money in Commodities (1960), ten-day moving average rule",
+                    "entry": a(C > kc_mid + kc_rng), "exit": a(C < kc_mid - kc_rng), "rank": mom},
         "rsi2": {"label": "RSI-2 pullback (RSI(2) < 10 above the 200-day; out above the 5-day)", "source": "Larry Connors, Short Term Trading Strategies That Work",
                  "entry": a(up200 & (rsi2 < 10)), "exit": a(C > sma5), "rank": -rsi2.values, "max_hold": 10},
         "bollinger_rev": {"label": "Bollinger reversion (close below the lower band, above the 200-day; out at the 20-day)", "source": "John Bollinger's band rules",

@@ -812,6 +812,38 @@ def test_macd_12_26_9_enters_on_the_signal_line_cross_and_exits_below_it():
     assert "MACD" in r["label"] and "Appel" in r["source"]
 
 
+def test_adx_14_trend_enters_when_adx_is_above_25_with_plus_di_on_top_and_exits_on_the_di_cross():
+    from library import signal_rules
+    # A choppy flat base (ADX low), a steady climb (ADX rises past 25, +DI over -DI), then a steady fall.
+    base = [100.0 + (1.0 if i % 2 else -1.0) for i in range(60)]
+    closes = base + [100.0 + 2 * i for i in range(1, 41)] + [180.0 - 3 * i for i in range(1, 16)]
+    P, f = _path_panel(closes)
+    r = signal_rules(P, f, CFG)["adx_trend"]
+    j = list(P["C"].columns).index("AAA")
+    en, ex = r["entry"][:, j], r["exit"][:, j]
+    assert not en[:60].any()                            # no trend in the choppy base: ADX stays below 25
+    assert en[60:100].any() and en[99]                  # the climb pushes ADX past 25 with +DI above -DI
+    first = int(np.argmax(en))
+    assert first > 61                                   # ADX needs time to build: not on the first up-day
+    assert not ex[first:100].any()                      # no exit while +DI leads
+    assert ex[-1] and not en[-1]                        # -DI over +DI in the fall: out, and no re-entry
+    assert "ADX" in r["label"] and "Wilder" in r["source"]
+
+
+def test_keltner_10_day_channel_enters_above_the_upper_line_and_exits_below_the_lower_line():
+    from library import signal_rules
+    # Flat at 100 with a ±1 range: typical price 100, average range 2 → channel 98–102.
+    closes = [100.0] * 30 + [103.0, 104.0] + [100.0] * 3 + [97.0]
+    P, f = _path_panel(closes)
+    r = signal_rules(P, f, CFG)["keltner"]
+    j = list(P["C"].columns).index("AAA")
+    en, ex = r["entry"][:, j], r["exit"][:, j]
+    assert not en[:30].any() and en[30]                 # 103 closes above the 10-day typical price + 10-day range (≈102.3)
+    assert not ex[:35].any()                            # 100 is inside the channel: hold
+    assert ex[35] and not en[35]                        # 97 is below the lower line (≈97.9): out
+    assert "Keltner" in r["label"] and "Keltner" in r["source"]
+
+
 def _rule_panel():
     from strategy import build_panel, features
     idx = pd.bdate_range("2025-06-02", periods=260)
