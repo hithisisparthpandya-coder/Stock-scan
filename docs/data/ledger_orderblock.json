@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-15",
+ "last_date": "2026-12-16",
  "capital": 35000,
- "equity": 34603.79,
- "return_pct": -1.13,
+ "equity": 34569.71,
+ "return_pct": -1.23,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-15",
-  "total_return_pct": -1.1,
-  "cagr_pct": -44.8,
+  "end": "2026-12-16",
+  "total_return_pct": -1.2,
+  "cagr_pct": -43.2,
   "max_drawdown_pct": -1.6,
-  "sharpe": -4.48,
+  "sharpe": -4.52,
   "trades": 2,
-  "trades_per_year": 104.4,
+  "trades_per_year": 91.3,
   "win_rate_pct": 0.0,
   "avg_r": -0.564,
   "avg_win_r": 0.0,
@@ -29,56 +29,71 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 77.58,
+   "last": 79.11,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -149.0,
-   "r": -0.43
+   "unrealized": -40.0,
+   "r": -0.12
   },
   {
    "symbol": "IREDA",
    "qty": 71,
    "entry": 118.9,
    "stop": 114.06,
-   "last": 118.87,
+   "last": 116.86,
    "entry_date": "2026-12-14",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -19.0,
-   "r": -0.06
+   "unrealized": -162.0,
+   "r": -0.47
   }
  ],
  "queued": [
   {
-   "symbol": "ABDL",
-   "limit": 806.38,
-   "stop": 779.33
+   "symbol": "CENTRALBK",
+   "limit": 33.09,
+   "stop": 32.21
   },
   {
-   "symbol": "INFY",
-   "limit": 1175.74,
-   "stop": 1141.07
+   "symbol": "BANKINDIA",
+   "limit": 164.93,
+   "stop": 158.93
   },
   {
-   "symbol": "WIPRO",
-   "limit": 196.13,
-   "stop": 188.95
+   "symbol": "GEOJITFSL",
+   "limit": 77.25,
+   "stop": 74.83
   },
   {
-   "symbol": "ASTRAMICRO",
-   "limit": 1730.74,
-   "stop": 1656.67
+   "symbol": "PWL",
+   "limit": 141.0,
+   "stop": 136.33
   },
   {
-   "symbol": "ARIS",
-   "limit": 210.62,
-   "stop": 199.05
+   "symbol": "RACLGEAR",
+   "limit": 1784.87,
+   "stop": 1663.64
   },
   {
-   "symbol": "RBA",
-   "limit": 96.92,
-   "stop": 88.56
+   "symbol": "YESBANK",
+   "limit": 17.91,
+   "stop": 17.37
+  },
+  {
+   "symbol": "CAMS",
+   "limit": 747.9,
+   "stop": 722.37
+  },
+  {
+   "symbol": "ROSSTECH",
+   "limit": 1603.17,
+   "stop": 1489.61
+  },
+  {
+   "symbol": "ELGIEQUIP",
+   "limit": 578.93,
+   "stop": 553.87
   }
  ],
  "recent_trades": [
@@ -126,14 +141,15 @@
   "2026-12-10": 34599.27,
   "2026-12-11": 34530.5,
   "2026-12-14": 34748.63,
-  "2026-12-15": 34603.79
+  "2026-12-15": 34603.79,
+  "2026-12-16": 34569.71
  },
  "sim": {
   "cash": 20655.84,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 4,
-  "equity": 34603.79,
+  "n": 5,
+  "equity": 34569.71,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -151,8 +167,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.09795918367347037,
-    "last_close": 77.58,
+    "mfe": 0.48571428571428854,
+    "last_close": 79.11,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -175,7 +191,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.9938016528925588,
-    "last_close": 118.87,
+    "last_close": 116.86,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -184,57 +200,84 @@
   },
   "pending": [
    {
-    "symbol": "ABDL",
-    "stop": 779.33,
+    "symbol": "CENTRALBK",
+    "stop": 32.21,
     "setup": "Order block retest",
-    "limit": 806.384,
+    "limit": 33.087599999999995,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "INFY",
-    "stop": 1141.07,
+    "symbol": "BANKINDIA",
+    "stop": 158.93,
     "setup": "Order block retest",
-    "limit": 1175.741,
+    "limit": 164.93300000000002,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "WIPRO",
-    "stop": 188.95,
+    "symbol": "GEOJITFSL",
+    "stop": 74.83,
     "setup": "Order block retest",
-    "limit": 196.1319,
+    "limit": 77.25489999999999,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "ASTRAMICRO",
-    "stop": 1656.67,
+    "symbol": "PWL",
+    "stop": 136.33,
     "setup": "Order block retest",
-    "limit": 1730.7359999999999,
+    "limit": 140.996,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "ARIS",
-    "stop": 199.05,
+    "symbol": "RACLGEAR",
+    "stop": 1663.64,
     "setup": "Order block retest",
-    "limit": 210.6153,
+    "limit": 1784.872,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "RBA",
-    "stop": 88.56,
+    "symbol": "YESBANK",
+    "stop": 17.37,
     "setup": "Order block retest",
-    "limit": 96.91959999999999,
+    "limit": 17.9073,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "CAMS",
+    "stop": 722.37,
+    "setup": "Order block retest",
+    "limit": 747.905,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "ROSSTECH",
+    "stop": 1489.61,
+    "setup": "Order block retest",
+    "limit": 1603.173,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "ELGIEQUIP",
+    "stop": 553.87,
+    "setup": "Order block retest",
+    "limit": 578.932,
+    "risk": 0.01,
+    "regime": "amber",
     "partial_R": 2.0
    }
   ],
