@@ -40,6 +40,8 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done
+- [x] 2026-12-16 Health fix: a Telegram network outage (api.telegram.org unreachable) crashed the 14:05 UTC scan, so that
+  run's picks were never published. Alerts now retry twice and then give up quietly; the scan always finishes and publishes.
 - [x] 2026-12-13 Data fix: NSE's archive served the previous session's file under holiday names, so 85 holidays since 2019
       (18 in the scan's 14-month window, e.g. 2026-11-24) were stored as zero-return sessions, and stocks that moved >2%
       the day before got a fake corporate-action adjustment. Parsers now check the file's own trade date and phantom days

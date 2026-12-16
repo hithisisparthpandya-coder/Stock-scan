@@ -225,6 +225,47 @@ def test_phantom_sessions_are_dropped():
     assert drop_stale_days(few)[1] == []
 
 
+def test_telegram_network_outage_does_not_crash_the_scan():
+    # 2026-12-16: api.telegram.org was unreachable, send_telegram raised, the scan step failed
+    # and the day's picks were never published. A failed alert must not stop the run.
+    import os
+    import notify
+    import requests
+    calls = []
+
+    def down(*a, **k):
+        calls.append(1)
+        raise requests.exceptions.ConnectionError("Network is unreachable")
+
+    old_post, old_sleep = notify.requests.post, notify.time.sleep
+    old_env = {k: os.environ.get(k) for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")}
+    os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"] = "123456:" + "a" * 35, "42"
+    notify.requests.post, notify.time.sleep = down, lambda s: None
+    try:
+        assert notify.send_telegram("hello") is False       # reports failure, does not raise
+        assert len(calls) == 3                               # retried twice before giving up
+        calls.clear()
+        ok = {"n": 0}
+
+        class R:
+            status_code, text = 200, ""
+
+        def flaky(*a, **k):                                  # one blip, then delivered
+            ok["n"] += 1
+            if ok["n"] == 1:
+                raise requests.exceptions.Timeout("slow")
+            return R()
+        notify.requests.post = flaky
+        assert notify.send_telegram("hello") is True and ok["n"] == 2
+    finally:
+        notify.requests.post, notify.time.sleep = old_post, old_sleep
+        for k, v in old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

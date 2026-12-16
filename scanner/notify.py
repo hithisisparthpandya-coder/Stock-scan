@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import os
+import time
 
 import requests
 
@@ -103,11 +104,25 @@ def send_telegram(text: str) -> bool:
     if cur.strip():
         chunks.append(cur)
     for c in chunks:
-        r = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat, "text": c, "parse_mode": "HTML", "disable_web_page_preview": True},
-            timeout=30,
-        )
+        # A network outage must never crash the scan (2026-12-16 it did, and picks went unpublished):
+        # retry twice with a short pause, then report and move on.
+        r = None
+        for attempt in range(3):
+            try:
+                r = requests.post(
+                    f"https://api.telegram.org/bot{token}/sendMessage",
+                    json={"chat_id": chat, "text": c, "parse_mode": "HTML", "disable_web_page_preview": True},
+                    timeout=30,
+                )
+                break
+            except requests.exceptions.RequestException as e:
+                print(f"Telegram unreachable (attempt {attempt + 1}/3): {type(e).__name__}")
+                if attempt < 2:
+                    time.sleep(10 * (attempt + 1))
+        if r is None:
+            print("Telegram alert not sent; the scan result is still saved and published.")
+            ok = False
+            continue
         if r.status_code != 200:
             print("Telegram error:", r.status_code, r.text[:300])
             if r.status_code in (401, 404):
