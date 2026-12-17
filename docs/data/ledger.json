@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-16",
+ "last_date": "2026-12-17",
  "capital": 35000,
- "equity": 34071.4,
- "return_pct": -2.65,
+ "equity": 34128.5,
+ "return_pct": -2.49,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-16",
-  "total_return_pct": -2.7,
-  "cagr_pct": -25.1,
+  "end": "2026-12-17",
+  "total_return_pct": -2.5,
+  "cagr_pct": -23.1,
   "max_drawdown_pct": -2.9,
-  "sharpe": -3.45,
+  "sharpe": -3.15,
   "trades": 5,
-  "trades_per_year": 53.7,
+  "trades_per_year": 52.2,
   "win_rate_pct": 0.0,
   "avg_r": -1.001,
   "avg_win_r": 0.0,
@@ -29,33 +29,39 @@
    "qty": 4,
    "entry": 1703.98,
    "stop": 1703.98,
-   "last": 1788.6,
+   "last": 1778.0,
    "entry_date": "2026-11-23",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 325.0,
-   "r": 1.06
+   "unrealized": 282.0,
+   "r": 0.92
   },
   {
    "symbol": "KPRMILL",
    "qty": 6,
    "entry": 1245.4,
    "stop": 1202.36,
-   "last": 1241.8,
+   "last": 1258.2,
    "entry_date": "2026-12-11",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": -37.0,
-   "r": -0.14
-  }
- ],
- "queued": [
+   "unrealized": 62.0,
+   "r": 0.24
+  },
   {
    "symbol": "ASTRAMICRO",
-   "limit": 1778.91,
-   "stop": 1692.69
+   "qty": 4,
+   "entry": 1763.1,
+   "stop": 1692.69,
+   "last": 1766.9,
+   "entry_date": "2026-12-17",
+   "setup": "Pullback to support",
+   "partial_done": false,
+   "unrealized": 1.0,
+   "r": 0.0
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "GESHIP",
@@ -129,7 +135,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)"
+  "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69"
  ],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
@@ -143,7 +149,8 @@
   "2026-11-27: BOUGHT LODHA 3 @ ₹1,265.00, stop ₹1,168.63",
   "2026-12-10: SOLD LODHA 3 @ ₹1,168.63 (stop) → −₹320 (-1.11R)",
   "2026-12-11: BOUGHT KPRMILL 6 @ ₹1,245.40, stop ₹1,202.36",
-  "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)"
+  "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)",
+  "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69"
  ],
  "equity_curve": {
   "2026-11-12": 35000.0,
@@ -170,14 +177,15 @@
   "2026-12-11": 34078.3,
   "2026-12-14": 34231.3,
   "2026-12-15": 34026.1,
-  "2026-12-16": 34071.4
+  "2026-12-16": 34071.4,
+  "2026-12-17": 34128.5
  },
  "sim": {
-  "cash": 19466.2,
+  "cash": 12399.7,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 23,
-  "equity": 34071.4,
+  "n": 24,
+  "equity": 34128.5,
   "positions": {
    "LGEINDIA": {
     "sym": "LGEINDIA",
@@ -196,7 +204,7 @@
     "be_next": true,
     "exit_next": null,
     "mfe": 1.732083255705101,
-    "last_close": 1788.6,
+    "last_close": 1778.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -219,24 +227,37 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.6761152416356826,
-    "last_close": 1241.8,
+    "last_close": 1258.2,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 14.9448
+   },
+   "ASTRAMICRO": {
+    "sym": "ASTRAMICRO",
+    "qty": 4,
+    "entry": 1763.1,
+    "stop": 1692.69,
+    "R": 70.40999999999985,
+    "risk_amt": 281.6399999999994,
+    "entry_n": 24,
+    "entry_date": "2026-12-17",
+    "setup": "Pullback to support",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.43317710552478433,
+    "last_close": 1766.9,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 14.1048
    }
   },
-  "pending": [
-   {
-    "symbol": "ASTRAMICRO",
-    "stop": 1692.69,
-    "setup": "Pullback to support",
-    "limit": 1778.913,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "IIFLCAPS",

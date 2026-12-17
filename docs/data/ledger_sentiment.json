@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-16",
+ "last_date": "2026-12-17",
  "capital": 35000,
- "equity": 34620.93,
- "return_pct": -1.08,
+ "equity": 34597.29,
+ "return_pct": -1.15,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-16",
-  "total_return_pct": -1.1,
-  "cagr_pct": -11.4,
+  "end": "2026-12-17",
+  "total_return_pct": -1.2,
+  "cagr_pct": -11.7,
   "max_drawdown_pct": -1.9,
-  "sharpe": -1.55,
+  "sharpe": -1.61,
   "trades": 4,
-  "trades_per_year": 44.3,
+  "trades_per_year": 43.0,
   "win_rate_pct": 0.0,
   "avg_r": -0.4,
   "avg_win_r": 0.0,
@@ -29,31 +29,41 @@
    "qty": 3,
    "entry": 1439.1,
    "stop": 1346.23,
-   "last": 1441.1,
+   "last": 1414.5,
    "entry_date": "2026-12-04",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -3.0,
-   "r": -0.01
+   "unrealized": -82.0,
+   "r": -0.3
   },
   {
    "symbol": "ROLEXRINGS",
    "qty": 36,
    "entry": 204.28,
    "stop": 194.77,
-   "last": 205.16,
+   "last": 206.72,
    "entry_date": "2026-12-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 17.0,
-   "r": 0.05
+   "unrealized": 73.0,
+   "r": 0.21
   }
  ],
  "queued": [
   {
-   "symbol": "ASTRAMICRO",
-   "limit": 1778.91,
-   "stop": 1692.69
+   "symbol": "SHREEJISPG",
+   "limit": 925.92,
+   "stop": 875.2
+  },
+  {
+   "symbol": "MOTILALOFS",
+   "limit": 1299.57,
+   "stop": 1230.72
+  },
+  {
+   "symbol": "HONASA",
+   "limit": 564.44,
+   "stop": 519.99
   }
  ],
  "recent_trades": [
@@ -114,10 +124,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-12-16: BOUGHT ROLEXRINGS 36 @ ₹204.28, stop ₹194.77",
-  "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
   "2026-11-16: BOUGHT GESHIP 2 @ ₹1,526.10, stop ₹1,402.45",
@@ -154,14 +161,15 @@
   "2026-12-11": 34941.77,
   "2026-12-14": 34990.57,
   "2026-12-15": 34711.36,
-  "2026-12-16": 34620.93
+  "2026-12-16": 34620.93,
+  "2026-12-17": 34597.29
  },
  "sim": {
   "cash": 22911.87,
   "peak": 35285.07,
   "halt_until": -1,
-  "n": 22,
-  "equity": 34620.93,
+  "n": 23,
+  "equity": 34597.29,
   "positions": {
    "UNOMINDA": {
     "sym": "UNOMINDA",
@@ -180,7 +188,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.3940992785614319,
-    "last_close": 1441.1,
+    "last_close": 1414.5,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -202,8 +210,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.3911671924290223,
-    "last_close": 205.16,
+    "mfe": 0.49526813880126314,
+    "last_close": 206.72,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -212,12 +220,30 @@
   },
   "pending": [
    {
-    "symbol": "ASTRAMICRO",
-    "stop": 1692.69,
+    "symbol": "SHREEJISPG",
+    "stop": 875.2,
     "setup": "Pullback to support",
-    "limit": 1778.913,
+    "limit": 925.9175,
     "risk": 0.01,
-    "regime": "amber",
+    "regime": "green",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "MOTILALOFS",
+    "stop": 1230.72,
+    "setup": "Pullback to support",
+    "limit": 1299.567,
+    "risk": 0.01,
+    "regime": "green",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "HONASA",
+    "stop": 519.99,
+    "setup": "Pullback to support",
+    "limit": 564.4385,
+    "risk": 0.01,
+    "regime": "green",
     "partial_R": 2.0
    }
   ],
