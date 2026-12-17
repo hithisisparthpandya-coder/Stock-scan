@@ -6,9 +6,9 @@
    "source": "Jegadeesh & Titman (1993)",
    "market": "Indian stocks – monthly",
    "all": {
-    "cagr_pct": 15.3,
+    "cagr_pct": 15.4,
     "vol_pct": 26.6,
-    "sharpe": 0.45,
+    "sharpe": 0.46,
     "max_drawdown_pct": -48.8,
     "months": 131,
     "start": "2016-01-31",
@@ -24,10 +24,76 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 23.8,
+    "cagr_pct": 24.0,
     "vol_pct": 26.4,
-    "sharpe": 0.72,
+    "sharpe": 0.73,
     "max_drawdown_pct": -39.0,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "bh_sp500",
+   "label": "Buy & hold S&P 500 (in rupees)",
+   "source": "Benchmark",
+   "market": "Global assets (INR)",
+   "all": {
+    "cagr_pct": 12.5,
+    "vol_pct": 13.8,
+    "sharpe": 0.5,
+    "max_drawdown_pct": -41.2,
+    "months": 261,
+    "start": "2005-03-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 11.2,
+    "vol_pct": 13.4,
+    "sharpe": 0.43,
+    "max_drawdown_pct": -41.2,
+    "months": 189,
+    "start": "2005-03-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 15.8,
+    "vol_pct": 14.8,
+    "sharpe": 0.68,
+    "max_drawdown_pct": -17.6,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "m_mom_filter",
+   "label": "Top-15 momentum, cash when Nifty < 200-day average",
+   "source": "Momentum + Faber market filter",
+   "market": "Indian stocks – monthly",
+   "all": {
+    "cagr_pct": 12.4,
+    "vol_pct": 18.6,
+    "sharpe": 0.41,
+    "max_drawdown_pct": -29.3,
+    "months": 131,
+    "start": "2016-01-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 7.4,
+    "vol_pct": 20.8,
+    "sharpe": 0.17,
+    "max_drawdown_pct": -29.3,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 16.8,
+    "vol_pct": 16.7,
+    "sharpe": 0.67,
+    "max_drawdown_pct": -16.7,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -72,7 +138,7 @@
    "source": "Relative-strength asset rotation",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 12.5,
+    "cagr_pct": 12.4,
     "vol_pct": 12.2,
     "sharpe": 0.55,
     "max_drawdown_pct": -19.0,
@@ -92,41 +158,8 @@
    "out_of_sample": {
     "cagr_pct": 13.6,
     "vol_pct": 11.6,
-    "sharpe": 0.66,
-    "max_drawdown_pct": -13.9,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
-   "id": "m_mom_filter",
-   "label": "Top-15 momentum, cash when Nifty < 200-day average",
-   "source": "Momentum + Faber market filter",
-   "market": "Indian stocks – monthly",
-   "all": {
-    "cagr_pct": 12.3,
-    "vol_pct": 18.6,
-    "sharpe": 0.41,
-    "max_drawdown_pct": -29.3,
-    "months": 131,
-    "start": "2016-01-31",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 7.4,
-    "vol_pct": 20.8,
-    "sharpe": 0.17,
-    "max_drawdown_pct": -29.3,
-    "months": 59,
-    "start": "2016-01-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 16.6,
-    "vol_pct": 16.7,
     "sharpe": 0.65,
-    "max_drawdown_pct": -16.7,
+    "max_drawdown_pct": -13.9,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -166,33 +199,33 @@
    }
   },
   {
-   "id": "bh_sp500",
-   "label": "Buy & hold S&P 500 (in rupees)",
+   "id": "bh_nasdaq",
+   "label": "Buy & hold Nasdaq 100 (in rupees)",
    "source": "Benchmark",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 12.3,
-    "vol_pct": 13.9,
-    "sharpe": 0.49,
-    "max_drawdown_pct": -41.2,
+    "cagr_pct": 18.3,
+    "vol_pct": 17.4,
+    "sharpe": 0.72,
+    "max_drawdown_pct": -35.5,
     "months": 261,
     "start": "2005-03-31",
     "end": "2026-12-31"
    },
    "in_sample": {
-    "cagr_pct": 11.2,
-    "vol_pct": 13.4,
-    "sharpe": 0.43,
-    "max_drawdown_pct": -41.2,
+    "cagr_pct": 18.5,
+    "vol_pct": 16.4,
+    "sharpe": 0.77,
+    "max_drawdown_pct": -35.5,
     "months": 189,
     "start": "2005-03-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 15.1,
-    "vol_pct": 15.0,
+    "cagr_pct": 17.8,
+    "vol_pct": 19.9,
     "sharpe": 0.63,
-    "max_drawdown_pct": -17.6,
+    "max_drawdown_pct": -26.4,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -225,40 +258,7 @@
     "cagr_pct": 9.7,
     "vol_pct": 6.1,
     "sharpe": 0.6,
-    "max_drawdown_pct": -6.4,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
-   "id": "bh_nasdaq",
-   "label": "Buy & hold Nasdaq 100 (in rupees)",
-   "source": "Benchmark",
-   "market": "Global assets (INR)",
-   "all": {
-    "cagr_pct": 18.1,
-    "vol_pct": 17.5,
-    "sharpe": 0.71,
-    "max_drawdown_pct": -35.5,
-    "months": 261,
-    "start": "2005-03-31",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 18.5,
-    "vol_pct": 16.4,
-    "sharpe": 0.77,
-    "max_drawdown_pct": -35.5,
-    "months": 189,
-    "start": "2005-03-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 16.8,
-    "vol_pct": 20.1,
-    "sharpe": 0.58,
-    "max_drawdown_pct": -26.4,
+    "max_drawdown_pct": -6.6,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -270,7 +270,7 @@
    "source": "NSE Nifty200 Momentum 30 method",
    "market": "Indian stocks – monthly",
    "all": {
-    "cagr_pct": 16.9,
+    "cagr_pct": 17.0,
     "vol_pct": 24.7,
     "sharpe": 0.53,
     "max_drawdown_pct": -45.4,
@@ -288,9 +288,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 17.9,
-    "vol_pct": 23.7,
-    "sharpe": 0.57,
+    "cagr_pct": 18.2,
+    "vol_pct": 23.8,
+    "sharpe": 0.58,
     "max_drawdown_pct": -45.4,
     "months": 72,
     "start": "2020-12-31",
@@ -303,7 +303,7 @@
    "source": "Richard Donchian's 4-week rule; Turtle rules (System 1)",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": 5.8,
+    "cagr_pct": 5.7,
     "vol_pct": 31.0,
     "sharpe": 0.15,
     "max_drawdown_pct": -66.2,
@@ -321,7 +321,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 19.1,
+    "cagr_pct": 18.9,
     "vol_pct": 27.2,
     "sharpe": 0.56,
     "max_drawdown_pct": -36.1,
@@ -354,8 +354,8 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 9.8,
-    "vol_pct": 7.0,
+    "cagr_pct": 9.9,
+    "vol_pct": 6.9,
     "sharpe": 0.55,
     "max_drawdown_pct": -7.0,
     "months": 72,
@@ -369,9 +369,9 @@
    "source": "Gary Antonacci, Dual Momentum Investing",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 9.1,
-    "vol_pct": 13.9,
-    "sharpe": 0.27,
+    "cagr_pct": 9.3,
+    "vol_pct": 13.8,
+    "sharpe": 0.29,
     "max_drawdown_pct": -32.8,
     "months": 218,
     "start": "2008-10-31",
@@ -387,10 +387,43 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 10.5,
-    "vol_pct": 13.0,
-    "sharpe": 0.39,
+    "cagr_pct": 11.2,
+    "vol_pct": 12.7,
+    "sharpe": 0.44,
     "max_drawdown_pct": -15.5,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "bh_btc",
+   "label": "Buy & hold Bitcoin (in rupees)",
+   "source": "Benchmark",
+   "market": "Crypto",
+   "all": {
+    "cagr_pct": 53.9,
+    "vol_pct": 73.5,
+    "sharpe": 0.85,
+    "max_drawdown_pct": -73.8,
+    "months": 145,
+    "start": "2014-11-30",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 109.9,
+    "vol_pct": 83.5,
+    "sharpe": 1.21,
+    "max_drawdown_pct": -73.8,
+    "months": 73,
+    "start": "2014-11-30",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 12.3,
+    "vol_pct": 60.1,
+    "sharpe": 0.39,
+    "max_drawdown_pct": -70.5,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -402,7 +435,7 @@
    "source": "Benchmark",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 8.2,
+    "cagr_pct": 8.1,
     "vol_pct": 20.3,
     "sharpe": 0.2,
     "max_drawdown_pct": -55.1,
@@ -420,9 +453,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 10.8,
-    "vol_pct": 14.2,
-    "sharpe": 0.38,
+    "cagr_pct": 10.7,
+    "vol_pct": 14.3,
+    "sharpe": 0.37,
     "max_drawdown_pct": -14.8,
     "months": 72,
     "start": "2020-12-31",
@@ -453,43 +486,10 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 9.1,
-    "vol_pct": 8.5,
-    "sharpe": 0.38,
+    "cagr_pct": 9.0,
+    "vol_pct": 8.6,
+    "sharpe": 0.37,
     "max_drawdown_pct": -8.3,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
-   "id": "bh_btc",
-   "label": "Buy & hold Bitcoin (in rupees)",
-   "source": "Benchmark",
-   "market": "Crypto",
-   "all": {
-    "cagr_pct": 53.7,
-    "vol_pct": 73.5,
-    "sharpe": 0.85,
-    "max_drawdown_pct": -73.8,
-    "months": 145,
-    "start": "2014-11-30",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 109.9,
-    "vol_pct": 83.5,
-    "sharpe": 1.21,
-    "max_drawdown_pct": -73.8,
-    "months": 73,
-    "start": "2014-11-30",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 12.0,
-    "vol_pct": 60.2,
-    "sharpe": 0.38,
-    "max_drawdown_pct": -70.5,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -501,9 +501,9 @@
    "source": "Richard Dennis' Turtle rules (System 2)",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": 1.7,
+    "cagr_pct": 1.6,
     "vol_pct": 32.9,
-    "sharpe": 0.05,
+    "sharpe": 0.04,
     "max_drawdown_pct": -75.2,
     "months": 131,
     "start": "2016-01-31",
@@ -519,7 +519,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 12.4,
+    "cagr_pct": 12.2,
     "vol_pct": 27.3,
     "sharpe": 0.35,
     "max_drawdown_pct": -42.4,
@@ -567,7 +567,7 @@
    "source": "Relative-strength rotation with funds you can buy in India",
    "market": "Mutual funds",
    "all": {
-    "cagr_pct": 10.8,
+    "cagr_pct": 10.7,
     "vol_pct": 15.5,
     "sharpe": 0.36,
     "max_drawdown_pct": -25.4,
@@ -585,9 +585,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 9.5,
-    "vol_pct": 13.7,
-    "sharpe": 0.3,
+    "cagr_pct": 9.3,
+    "vol_pct": 13.8,
+    "sharpe": 0.29,
     "max_drawdown_pct": -25.4,
     "months": 72,
     "start": "2020-12-31",
@@ -635,7 +635,7 @@
    "all": {
     "cagr_pct": 7.8,
     "vol_pct": 13.0,
-    "sharpe": 0.19,
+    "sharpe": 0.2,
     "max_drawdown_pct": -27.5,
     "months": 131,
     "start": "2016-01-31",
@@ -651,9 +651,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 6.9,
+    "cagr_pct": 7.1,
     "vol_pct": 12.9,
-    "sharpe": 0.13,
+    "sharpe": 0.14,
     "max_drawdown_pct": -27.5,
     "months": 72,
     "start": "2020-12-31",
@@ -666,7 +666,7 @@
    "source": "J. Welles Wilder, New Concepts in Technical Trading Systems (1978)",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -3.4,
+    "cagr_pct": -3.3,
     "vol_pct": 41.1,
     "sharpe": -0.02,
     "max_drawdown_pct": -73.0,
@@ -684,7 +684,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 0.3,
+    "cagr_pct": 0.4,
     "vol_pct": 34.8,
     "sharpe": 0.01,
     "max_drawdown_pct": -66.0,
@@ -699,9 +699,9 @@
    "source": "Chester Keltner, How to Make Money in Commodities (1960), ten-day moving average rule",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -5.2,
+    "cagr_pct": -5.0,
     "vol_pct": 37.4,
-    "sharpe": -0.11,
+    "sharpe": -0.1,
     "max_drawdown_pct": -74.9,
     "months": 131,
     "start": "2016-01-31",
@@ -717,9 +717,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -0.4,
-    "vol_pct": 33.1,
-    "sharpe": -0.02,
+    "cagr_pct": -0.1,
+    "vol_pct": 33.2,
+    "sharpe": -0.01,
     "max_drawdown_pct": -61.0,
     "months": 72,
     "start": "2020-12-31",
@@ -734,7 +734,7 @@
    "all": {
     "cagr_pct": -1.2,
     "vol_pct": 11.9,
-    "sharpe": -0.53,
+    "sharpe": -0.52,
     "max_drawdown_pct": -30.0,
     "months": 131,
     "start": "2016-01-31",
@@ -750,9 +750,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 3.8,
+    "cagr_pct": 3.9,
     "vol_pct": 7.6,
-    "sharpe": -0.24,
+    "sharpe": -0.23,
     "max_drawdown_pct": -14.8,
     "months": 72,
     "start": "2020-12-31",
@@ -767,7 +767,7 @@
    "all": {
     "cagr_pct": 1.2,
     "vol_pct": 17.0,
-    "sharpe": -0.19,
+    "sharpe": -0.18,
     "max_drawdown_pct": -40.3,
     "months": 131,
     "start": "2016-01-31",
@@ -783,8 +783,8 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -0.2,
-    "vol_pct": 15.9,
+    "cagr_pct": -0.1,
+    "vol_pct": 15.8,
     "sharpe": -0.3,
     "max_drawdown_pct": -26.2,
     "months": 72,
@@ -798,7 +798,7 @@
    "source": "Toby Crabel, Day Trading with Short Term Price Patterns",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -12.9,
+    "cagr_pct": -13.0,
     "vol_pct": 32.2,
     "sharpe": -0.45,
     "max_drawdown_pct": -88.9,
@@ -816,7 +816,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -12.2,
+    "cagr_pct": -12.3,
     "vol_pct": 32.8,
     "sharpe": -0.41,
     "max_drawdown_pct": -55.6,
@@ -831,9 +831,9 @@
    "source": "Gerald Appel, Technical Analysis: Power Tools for Active Investors",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -8.8,
-    "vol_pct": 29.9,
-    "sharpe": -0.35,
+    "cagr_pct": -8.6,
+    "vol_pct": 30.0,
+    "sharpe": -0.34,
     "max_drawdown_pct": -84.3,
     "months": 131,
     "start": "2016-01-31",
@@ -849,10 +849,43 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -17.0,
-    "vol_pct": 30.2,
-    "sharpe": -0.65,
+    "cagr_pct": -16.7,
+    "vol_pct": 30.3,
+    "sharpe": -0.64,
     "max_drawdown_pct": -79.3,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "ibs",
+   "label": "IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day; out when it closes in the top 20%)",
+   "source": "Alexander Pagonidis, The IBS Effect: Mean Reversion in Equity ETFs (NAAIM Wagner Award paper)",
+   "market": "Indian stocks – rules",
+   "all": {
+    "cagr_pct": -16.4,
+    "vol_pct": 27.2,
+    "sharpe": -0.73,
+    "max_drawdown_pct": -88.3,
+    "months": 131,
+    "start": "2016-01-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": -20.2,
+    "vol_pct": 31.2,
+    "sharpe": -0.73,
+    "max_drawdown_pct": -82.8,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": -13.2,
+    "vol_pct": 23.6,
+    "sharpe": -0.73,
+    "max_drawdown_pct": -71.8,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -864,10 +897,10 @@
    "source": "Jegadeesh (1990), Lehmann (1990)",
    "market": "Indian stocks – monthly",
    "all": {
-    "cagr_pct": -15.6,
+    "cagr_pct": -15.7,
     "vol_pct": 25.3,
     "sharpe": -0.76,
-    "max_drawdown_pct": -86.3,
+    "max_drawdown_pct": -86.5,
     "months": 131,
     "start": "2016-01-31",
     "end": "2026-12-31"
@@ -882,10 +915,10 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -13.0,
-    "vol_pct": 20.1,
+    "cagr_pct": -13.2,
+    "vol_pct": 20.2,
     "sharpe": -0.88,
-    "max_drawdown_pct": -70.3,
+    "max_drawdown_pct": -70.6,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -900,7 +933,7 @@
     "cagr_pct": -16.7,
     "vol_pct": 20.9,
     "sharpe": -1.04,
-    "max_drawdown_pct": -88.1,
+    "max_drawdown_pct": -88.0,
     "months": 131,
     "start": "2016-01-31",
     "end": "2026-12-31"
@@ -915,10 +948,10 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -18.5,
-    "vol_pct": 20.3,
-    "sharpe": -1.19,
-    "max_drawdown_pct": -71.5,
+    "cagr_pct": -18.4,
+    "vol_pct": 20.2,
+    "sharpe": -1.18,
+    "max_drawdown_pct": -71.3,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -931,8 +964,8 @@
    "market": "Indian stocks – swing",
    "all": {
     "cagr_pct": -6.7,
-    "vol_pct": 9.9,
-    "sharpe": -1.24,
+    "vol_pct": 10.0,
+    "sharpe": -1.23,
     "max_drawdown_pct": -64.1,
     "months": 131,
     "start": "2016-01-31",
@@ -948,9 +981,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -11.5,
+    "cagr_pct": -11.4,
     "vol_pct": 9.8,
-    "sharpe": -1.79,
+    "sharpe": -1.77,
     "max_drawdown_pct": -60.4,
     "months": 72,
     "start": "2020-12-31",
@@ -963,7 +996,7 @@
    "source": "This app",
    "market": "Indian stocks – swing",
    "all": {
-    "cagr_pct": 0.2,
+    "cagr_pct": 0.1,
     "vol_pct": 3.2,
     "sharpe": -1.77,
     "max_drawdown_pct": -9.9,
@@ -981,8 +1014,8 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 0.8,
-    "vol_pct": 2.7,
+    "cagr_pct": 0.6,
+    "vol_pct": 2.8,
     "sharpe": -1.83,
     "max_drawdown_pct": -5.4,
     "months": 72,
@@ -996,9 +1029,9 @@
    "source": "This app",
    "market": "Indian stocks – swing",
    "all": {
-    "cagr_pct": -6.2,
+    "cagr_pct": -6.1,
     "vol_pct": 9.3,
-    "sharpe": -1.26,
+    "sharpe": -1.25,
     "max_drawdown_pct": -52.4,
     "months": 131,
     "start": "2016-01-31",
@@ -1014,9 +1047,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -3.2,
-    "vol_pct": 4.0,
-    "sharpe": -2.24,
+    "cagr_pct": -3.1,
+    "vol_pct": 4.1,
+    "sharpe": -2.16,
     "max_drawdown_pct": -22.4,
     "months": 72,
     "start": "2020-12-31",
@@ -1084,7 +1117,7 @@
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 16.0,
+   "cagr_pct": 15.9,
    "vol_pct": 20.7,
    "sharpe": 0.54,
    "max_drawdown_pct": -32.2,
@@ -1096,33 +1129,33 @@
   "current": {
    "month": "2026-12-31",
    "chosen": [
-    "mf_rotation",
     "faber_trend",
+    "mf_rotation",
     "top2_rotation"
    ],
    "latest": true,
    "scores": {
-    "mf_rotation": 1.23,
-    "faber_trend": 1.22,
-    "top2_rotation": 1.16
+    "faber_trend": 1.2,
+    "mf_rotation": 1.2,
+    "top2_rotation": 1.14
    },
-   "data_to": "2026-12-15"
+   "data_to": "2026-12-17"
   },
   "recent": [
    {
     "month": "2026-12-31",
     "chosen": [
-     "mf_rotation",
      "faber_trend",
+     "mf_rotation",
      "top2_rotation"
     ],
     "latest": true,
     "scores": {
-     "mf_rotation": 1.23,
-     "faber_trend": 1.22,
-     "top2_rotation": 1.16
+     "faber_trend": 1.2,
+     "mf_rotation": 1.2,
+     "top2_rotation": 1.14
     },
-    "data_to": "2026-12-15"
+    "data_to": "2026-12-17"
    },
    {
     "month": "2026-11-30",
@@ -1505,25 +1538,25 @@
    "2026-09-30": 3076.6,
    "2026-10-31": 2920.2,
    "2026-11-30": 2797.8,
-   "2026-12-31": 2766.0
+   "2026-12-31": 2757.7
   },
   "sensitivity": {
    "lookback_12m": {
     "label": "12-month lookback",
     "all": {
-     "cagr_pct": 20.1,
-     "vol_pct": 20.7,
-     "sharpe": 0.71,
+     "cagr_pct": 19.8,
+     "vol_pct": 20.5,
+     "sharpe": 0.7,
      "max_drawdown_pct": -28.7,
      "months": 236,
      "start": "2007-04-30",
      "end": "2026-12-31"
     },
     "out_of_sample": {
-     "cagr_pct": 14.0,
-     "vol_pct": 16.1,
-     "sharpe": 0.53,
-     "max_drawdown_pct": -23.4,
+     "cagr_pct": 14.1,
+     "vol_pct": 16.0,
+     "sharpe": 0.54,
+     "max_drawdown_pct": -20.7,
      "months": 72,
      "start": "2020-12-31",
      "end": "2026-12-31"
@@ -1532,7 +1565,7 @@
    "lookback_24m": {
     "label": "24-month lookback",
     "all": {
-     "cagr_pct": 16.7,
+     "cagr_pct": 16.6,
      "vol_pct": 19.9,
      "sharpe": 0.58,
      "max_drawdown_pct": -38.2,
@@ -1541,7 +1574,7 @@
      "end": "2026-12-31"
     },
     "out_of_sample": {
-     "cagr_pct": 5.0,
+     "cagr_pct": 4.9,
      "vol_pct": 17.8,
      "sharpe": 0.03,
      "max_drawdown_pct": -38.2,
@@ -1553,18 +1586,18 @@
    "lookback_60m": {
     "label": "60-month lookback",
     "all": {
-     "cagr_pct": 17.8,
+     "cagr_pct": 17.9,
      "vol_pct": 20.2,
-     "sharpe": 0.62,
+     "sharpe": 0.63,
      "max_drawdown_pct": -34.3,
      "months": 236,
      "start": "2007-04-30",
      "end": "2026-12-31"
     },
     "out_of_sample": {
-     "cagr_pct": 9.1,
+     "cagr_pct": 9.3,
      "vol_pct": 20.3,
-     "sharpe": 0.24,
+     "sharpe": 0.25,
      "max_drawdown_pct": -34.3,
      "months": 72,
      "start": "2020-12-31",
@@ -1616,7 +1649,7 @@
    "top_5": {
     "label": "Best 5, not 3",
     "all": {
-     "cagr_pct": 14.8,
+     "cagr_pct": 14.9,
      "vol_pct": 15.9,
      "sharpe": 0.59,
      "max_drawdown_pct": -33.4,
@@ -1627,7 +1660,7 @@
     "out_of_sample": {
      "cagr_pct": 13.5,
      "vol_pct": 16.6,
-     "sharpe": 0.49,
+     "sharpe": 0.5,
      "max_drawdown_pct": -25.1,
      "months": 72,
      "start": "2020-12-31",
@@ -1659,28 +1692,28 @@
  },
  "equal_weight_all": {
   "all": {
-   "cagr_pct": 11.0,
+   "cagr_pct": 10.6,
    "vol_pct": 12.3,
-   "sharpe": 0.44,
-   "max_drawdown_pct": -30.6,
+   "sharpe": 0.41,
+   "max_drawdown_pct": -32.6,
    "months": 260,
    "start": "2005-04-30",
    "end": "2026-12-31"
   },
   "in_sample": {
-   "cagr_pct": 12.9,
+   "cagr_pct": 12.6,
    "vol_pct": 12.6,
-   "sharpe": 0.57,
-   "max_drawdown_pct": -30.6,
+   "sharpe": 0.54,
+   "max_drawdown_pct": -32.6,
    "months": 188,
    "start": "2005-04-30",
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 6.1,
-   "vol_pct": 11.4,
-   "sharpe": 0.07,
-   "max_drawdown_pct": -19.1,
+   "cagr_pct": 5.6,
+   "vol_pct": 11.5,
+   "sharpe": 0.03,
+   "max_drawdown_pct": -18.7,
    "months": 72,
    "start": "2020-12-31",
    "end": "2026-12-31"
@@ -1688,9 +1721,9 @@
  },
  "nifty": {
   "all": {
-   "cagr_pct": 8.9,
+   "cagr_pct": 8.8,
    "vol_pct": 20.6,
-   "sharpe": 0.24,
+   "sharpe": 0.23,
    "max_drawdown_pct": -55.1,
    "months": 231,
    "start": "2007-09-30",
@@ -1706,9 +1739,9 @@
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 10.8,
-   "vol_pct": 14.2,
-   "sharpe": 0.38,
+   "cagr_pct": 10.7,
+   "vol_pct": 14.3,
+   "sharpe": 0.37,
    "max_drawdown_pct": -14.8,
    "months": 72,
    "start": "2020-12-31",
@@ -1946,14 +1979,14 @@
    "2026-09-30": 450.5,
    "2026-10-31": 459.1,
    "2026-11-30": 520.8,
-   "2026-12-31": 515.8
+   "2026-12-31": 511.2
   }
  },
  "best_in_hindsight": {
   "id": "btc_trend",
   "label": "Bitcoin only while above its 10-month average, else cash",
   "sharpe": 1.02,
-  "deflated_sharpe_prob": 0.017,
+  "deflated_sharpe_prob": 0.016,
   "note": "Probability that the best full-period Sharpe is real after allowing for how many strategies were tried."
  },
  "current_allocations": {
@@ -1974,17 +2007,17 @@
    "CASH": 0.4
   },
   "all_weather": {
-   "NIFTY": 0.142,
-   "SP500": 0.18,
+   "NIFTY": 0.141,
+   "SP500": 0.194,
    "GOLD": 0.11,
-   "USBOND": 0.567
+   "USBOND": 0.555
   },
   "faber_trend": {
    "NIFTY": 0.25,
    "CASH": 0.75
   },
   "dual_momentum": {
-   "USBOND": 1.0
+   "SP500": 1.0
   },
   "top2_rotation": {
    "NIFTY": 0.5,
@@ -2006,43 +2039,43 @@
  "current_holdings": {
   "turtle55": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "LAURUSLABS",
      "since": "2026-06-08",
      "entry": 1432.0,
-     "close": 2826.5,
-     "ret_pct": 97.4
+     "close": 2745.0,
+     "ret_pct": 91.7
     },
     {
      "symbol": "SKYGOLD",
      "since": "2026-08-13",
      "entry": 847.45,
-     "close": 883.85,
-     "ret_pct": 4.3
+     "close": 879.3,
+     "ret_pct": 3.8
     },
     {
      "symbol": "PAISALO",
      "since": "2026-09-15",
      "entry": 84.92,
-     "close": 73.96,
-     "ret_pct": -12.9
+     "close": 73.74,
+     "ret_pct": -13.2
     },
     {
      "symbol": "ROSSTECH",
      "since": "2026-09-16",
      "entry": 1270.0,
-     "close": 1669.1,
-     "ret_pct": 31.4
+     "close": 1640.8,
+     "ret_pct": 29.2
     },
     {
      "symbol": "SHREEJISPG",
      "since": "2026-10-12",
      "entry": 814.0,
-     "close": 898.3,
-     "ret_pct": 10.4
+     "close": 916.75,
+     "ret_pct": 12.6
     }
    ],
    "buy_next_open": [],
@@ -2050,43 +2083,43 @@
   },
   "donchian20": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "LAURUSLABS",
      "since": "2026-06-08",
      "entry": 1432.0,
-     "close": 2826.5,
-     "ret_pct": 97.4
+     "close": 2745.0,
+     "ret_pct": 91.7
     },
     {
      "symbol": "SONACOMS",
      "since": "2026-10-29",
      "entry": 879.45,
-     "close": 999.0,
-     "ret_pct": 13.6
+     "close": 1005.0,
+     "ret_pct": 14.3
     },
     {
      "symbol": "SANSERA",
      "since": "2026-12-04",
      "entry": 5063.0,
-     "close": 5413.1,
-     "ret_pct": 6.9
+     "close": 5247.8,
+     "ret_pct": 3.7
     },
     {
      "symbol": "RATNAVEER",
      "since": "2026-12-07",
      "entry": 482.35,
-     "close": 513.65,
-     "ret_pct": 6.5
+     "close": 514.3,
+     "ret_pct": 6.6
     },
     {
      "symbol": "SBC",
      "since": "2026-12-15",
      "entry": 82.0,
-     "close": 81.45,
-     "ret_pct": -0.7
+     "close": 83.54,
+     "ret_pct": 1.9
     }
    ],
    "buy_next_open": [],
@@ -2094,43 +2127,43 @@
   },
   "golden_cross": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "JSWSTEEL",
      "since": "2025-03-13",
      "entry": 1014.9,
-     "close": 1302.5,
-     "ret_pct": 28.3
+     "close": 1312.4,
+     "ret_pct": 29.3
     },
     {
      "symbol": "DCBBANK",
      "since": "2025-10-24",
      "entry": 156.8,
-     "close": 214.51,
-     "ret_pct": 36.8
+     "close": 212.96,
+     "ret_pct": 35.8
     },
     {
      "symbol": "HUHTAMAKI",
      "since": "2026-07-29",
      "entry": 301.0,
-     "close": 226.15,
-     "ret_pct": -24.9
+     "close": 222.72,
+     "ret_pct": -26.0
     },
     {
      "symbol": "POONAWALLA",
      "since": "2026-08-12",
      "entry": 489.95,
-     "close": 525.35,
-     "ret_pct": 7.2
+     "close": 536.15,
+     "ret_pct": 9.4
     },
     {
      "symbol": "LEMONTREE",
      "since": "2026-12-01",
      "entry": 126.5,
-     "close": 123.29,
-     "ret_pct": -2.5
+     "close": 123.02,
+     "ret_pct": -2.8
     }
    ],
    "buy_next_open": [],
@@ -2138,7 +2171,7 @@
   },
   "macd": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
@@ -2152,29 +2185,29 @@
      "symbol": "RATNAVEER",
      "since": "2026-11-25",
      "entry": 405.0,
-     "close": 513.65,
-     "ret_pct": 26.8
+     "close": 514.3,
+     "ret_pct": 27.0
     },
     {
      "symbol": "SHILPAMED",
      "since": "2026-12-04",
      "entry": 895.35,
-     "close": 977.2,
-     "ret_pct": 9.1
+     "close": 994.4,
+     "ret_pct": 11.1
     },
     {
      "symbol": "INDSWFTLAB",
      "since": "2026-12-07",
      "entry": 319.25,
-     "close": 312.3,
-     "ret_pct": -2.2
+     "close": 331.2,
+     "ret_pct": 3.7
     },
     {
      "symbol": "THELEELA",
      "since": "2026-12-14",
      "entry": 750.0,
-     "close": 756.85,
-     "ret_pct": 0.9
+     "close": 782.75,
+     "ret_pct": 4.4
     }
    ],
    "buy_next_open": [],
@@ -2182,43 +2215,43 @@
   },
   "adx_trend": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "SBC",
      "since": "2026-10-01",
      "entry": 58.99,
-     "close": 81.45,
-     "ret_pct": 38.1
+     "close": 83.54,
+     "ret_pct": 41.6
     },
     {
      "symbol": "ATHERENERG",
      "since": "2026-11-17",
      "entry": 1940.0,
-     "close": 2061.0,
-     "ret_pct": 6.2
+     "close": 2175.0,
+     "ret_pct": 12.1
     },
     {
      "symbol": "FILATEX",
      "since": "2026-11-25",
      "entry": 108.01,
-     "close": 112.74,
-     "ret_pct": 4.4
+     "close": 110.83,
+     "ret_pct": 2.6
     },
     {
      "symbol": "RATNAVEER",
      "since": "2026-12-03",
      "entry": 454.35,
-     "close": 513.65,
-     "ret_pct": 13.1
+     "close": 514.3,
+     "ret_pct": 13.2
     },
     {
      "symbol": "LAURUSLABS",
      "since": "2026-12-15",
      "entry": 2785.4,
-     "close": 2826.5,
-     "ret_pct": 1.5
+     "close": 2745.0,
+     "ret_pct": -1.5
     }
    ],
    "buy_next_open": [],
@@ -2226,108 +2259,158 @@
   },
   "keltner": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "ATHERENERG",
      "since": "2026-10-27",
      "entry": 1607.0,
-     "close": 2061.0,
-     "ret_pct": 28.3
+     "close": 2175.0,
+     "ret_pct": 35.3
     },
     {
      "symbol": "SBC",
      "since": "2026-11-09",
      "entry": 69.47,
-     "close": 81.45,
-     "ret_pct": 17.2
+     "close": 83.54,
+     "ret_pct": 20.3
     },
     {
      "symbol": "LAURUSLABS",
      "since": "2026-11-26",
      "entry": 2457.9,
-     "close": 2826.5,
-     "ret_pct": 15.0
+     "close": 2745.0,
+     "ret_pct": 11.7
     },
     {
      "symbol": "RATNAVEER",
      "since": "2026-12-15",
      "entry": 516.5,
-     "close": 513.65,
-     "ret_pct": -0.6
+     "close": 514.3,
+     "ret_pct": -0.4
     },
     {
      "symbol": "SHILPAMED",
      "since": "2026-12-15",
      "entry": 961.0,
-     "close": 977.2,
-     "ret_pct": 1.7
+     "close": 994.4,
+     "ret_pct": 3.5
     }
    ],
    "buy_next_open": [],
    "sell_next_open": []
   },
+  "ibs": {
+   "kind": "rules",
+   "as_of": "2026-12-17",
+   "slots": 5,
+   "hold": [
+    {
+     "symbol": "ELLEN",
+     "since": "2026-11-06",
+     "entry": 295.35,
+     "close": 264.45,
+     "ret_pct": -10.5
+    },
+    {
+     "symbol": "SGMART",
+     "since": "2026-11-26",
+     "entry": 749.0,
+     "close": 816.55,
+     "ret_pct": 9.0
+    },
+    {
+     "symbol": "URBANCO",
+     "since": "2026-12-08",
+     "entry": 189.7,
+     "close": 191.35,
+     "ret_pct": 0.9
+    },
+    {
+     "symbol": "DHAMPURSUG",
+     "since": "2026-12-08",
+     "entry": 196.6,
+     "close": 179.55,
+     "ret_pct": -8.7
+    },
+    {
+     "symbol": "SAREGAMA",
+     "since": "2026-12-08",
+     "entry": 590.0,
+     "close": 582.15,
+     "ret_pct": -1.3
+    }
+   ],
+   "buy_next_open": [
+    "EMUDHRA",
+    "HCLTECH"
+   ],
+   "sell_next_open": [
+    "SAREGAMA",
+    "SGMART"
+   ]
+  },
   "rsi2": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "JYOTISTRUC",
      "since": "2026-12-10",
      "entry": 11.37,
-     "close": 10.49,
-     "ret_pct": -7.7
+     "close": 10.28,
+     "ret_pct": -9.6
     }
    ],
    "buy_next_open": [
-    "AJMERA",
-    "ABDL",
+    "HATSUN",
     "ADANIPORTS",
-    "GRAPHITE"
+    "LICHSGFIN",
+    "DWARKESH"
    ],
    "sell_next_open": []
   },
   "bollinger_rev": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
-    {
-     "symbol": "SSWL",
-     "since": "2026-12-02",
-     "entry": 447.0,
-     "close": 454.75,
-     "ret_pct": 1.7
-    },
     {
      "symbol": "ALGOQUANT",
      "since": "2026-12-03",
      "entry": 73.64,
-     "close": 72.24,
-     "ret_pct": -1.9
+     "close": 72.62,
+     "ret_pct": -1.4
     },
     {
      "symbol": "KARURVYSYA",
      "since": "2026-12-04",
      "entry": 332.95,
-     "close": 321.4,
-     "ret_pct": -3.5
+     "close": 327.15,
+     "ret_pct": -1.7
     },
     {
      "symbol": "KRBL",
      "since": "2026-12-10",
      "entry": 396.5,
-     "close": 384.55,
-     "ret_pct": -3.0
+     "close": 375.8,
+     "ret_pct": -5.2
     },
     {
      "symbol": "ITDC",
      "since": "2026-12-11",
      "entry": 645.0,
-     "close": 628.45,
-     "ret_pct": -2.6
+     "close": 620.9,
+     "ret_pct": -3.7
+    },
+    {
+     "symbol": "UNIONBANK",
+     "since": "2026-12-17",
+     "entry": 196.5,
+     "close": 198.94,
+     "ret_pct": 1.2
     }
    ],
    "buy_next_open": [],
@@ -2335,51 +2418,57 @@
   },
   "nr7_breakout": {
    "kind": "rules",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "slots": 5,
    "hold": [
     {
      "symbol": "KALYANKJIL",
      "since": "2026-12-02",
      "entry": 703.5,
-     "close": 706.5,
-     "ret_pct": 0.4
+     "close": 707.0,
+     "ret_pct": 0.5
     },
     {
      "symbol": "INDHOTEL",
      "since": "2026-12-02",
      "entry": 915.45,
-     "close": 911.4,
-     "ret_pct": -0.4
-    },
-    {
-     "symbol": "SPORTKING",
-     "since": "2026-12-03",
-     "entry": 271.0,
-     "close": 245.65,
-     "ret_pct": -9.4
+     "close": 892.3,
+     "ret_pct": -2.5
     },
     {
      "symbol": "CYIENTDLM",
      "since": "2026-12-04",
      "entry": 883.0,
-     "close": 854.25,
-     "ret_pct": -3.3
+     "close": 837.2,
+     "ret_pct": -5.2
     },
     {
      "symbol": "PARAS",
      "since": "2026-12-10",
      "entry": 1528.0,
-     "close": 1442.8,
-     "ret_pct": -5.6
+     "close": 1511.3,
+     "ret_pct": -1.1
+    },
+    {
+     "symbol": "KOLTEPATIL",
+     "since": "2026-12-17",
+     "entry": 495.0,
+     "close": 479.7,
+     "ret_pct": -3.1
     }
    ],
-   "buy_next_open": [],
-   "sell_next_open": []
+   "buy_next_open": [
+    "SYRMA",
+    "NYKAA"
+   ],
+   "sell_next_open": [
+    "CYIENTDLM",
+    "INDHOTEL"
+   ]
   },
   "m_mom_voladj": {
    "kind": "monthly",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "picked_on": "2026-11-30",
    "slot": 2333,
    "cash": false,
@@ -2449,69 +2538,69 @@
    "today": [
     {
      "symbol": "RATNAVEER",
-     "close": 513.65
+     "close": 514.3
     },
     {
      "symbol": "ATHERENERG",
-     "close": 2061.0
+     "close": 2175.0
     },
     {
      "symbol": "SAILIFE",
-     "close": 2076.3
+     "close": 2157.0
     },
     {
      "symbol": "SONACOMS",
-     "close": 999.0
+     "close": 1005.0
     },
     {
      "symbol": "WELSPUNLIV",
-     "close": 291.1
-    },
-    {
-     "symbol": "WELCORP",
-     "close": 2213.2
-    },
-    {
-     "symbol": "LENSKART",
-     "close": 727.45
+     "close": 292.3
     },
     {
      "symbol": "GREAVESCOT",
-     "close": 349.6
-    },
-    {
-     "symbol": "SGMART",
-     "close": 804.7
+     "close": 380.0
     },
     {
      "symbol": "AUROPHARMA",
-     "close": 1917.1
+     "close": 1916.1
     },
     {
-     "symbol": "ETERNAL",
-     "close": 408.6
+     "symbol": "LENSKART",
+     "close": 727.5
     },
     {
-     "symbol": "PPLPHARMA",
-     "close": 272.76
-    },
-    {
-     "symbol": "NYKAA",
-     "close": 376.8
-    },
-    {
-     "symbol": "KALYANKJIL",
-     "close": 706.5
+     "symbol": "SGMART",
+     "close": 816.55
     },
     {
      "symbol": "SYRMA",
-     "close": 1608.8
+     "close": 1680.0
+    },
+    {
+     "symbol": "NYKAA",
+     "close": 379.1
+    },
+    {
+     "symbol": "ETERNAL",
+     "close": 412.35
+    },
+    {
+     "symbol": "PPLPHARMA",
+     "close": 266.0
+    },
+    {
+     "symbol": "PARAS",
+     "close": 1511.3
+    },
+    {
+     "symbol": "KALYANKJIL",
+     "close": 707.0
     }
    ]
   },
   "m_mom_filter": {
    "kind": "monthly",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "picked_on": "2026-11-30",
    "slot": 2333,
    "cash": false,
@@ -2581,69 +2670,69 @@
    "today": [
     {
      "symbol": "RATNAVEER",
-     "close": 513.65
+     "close": 514.3
     },
     {
      "symbol": "ATHERENERG",
-     "close": 2061.0
+     "close": 2175.0
     },
     {
      "symbol": "SAILIFE",
-     "close": 2076.3
+     "close": 2157.0
     },
     {
      "symbol": "SONACOMS",
-     "close": 999.0
+     "close": 1005.0
     },
     {
      "symbol": "WELSPUNLIV",
-     "close": 291.1
-    },
-    {
-     "symbol": "WELCORP",
-     "close": 2213.2
-    },
-    {
-     "symbol": "LENSKART",
-     "close": 727.45
+     "close": 292.3
     },
     {
      "symbol": "GREAVESCOT",
-     "close": 349.6
-    },
-    {
-     "symbol": "SGMART",
-     "close": 804.7
+     "close": 380.0
     },
     {
      "symbol": "AUROPHARMA",
-     "close": 1917.1
+     "close": 1916.1
     },
     {
-     "symbol": "ETERNAL",
-     "close": 408.6
+     "symbol": "LENSKART",
+     "close": 727.5
     },
     {
-     "symbol": "PPLPHARMA",
-     "close": 272.76
-    },
-    {
-     "symbol": "NYKAA",
-     "close": 376.8
-    },
-    {
-     "symbol": "KALYANKJIL",
-     "close": 706.5
+     "symbol": "SGMART",
+     "close": 816.55
     },
     {
      "symbol": "SYRMA",
-     "close": 1608.8
+     "close": 1680.0
+    },
+    {
+     "symbol": "NYKAA",
+     "close": 379.1
+    },
+    {
+     "symbol": "ETERNAL",
+     "close": 412.35
+    },
+    {
+     "symbol": "PPLPHARMA",
+     "close": 266.0
+    },
+    {
+     "symbol": "PARAS",
+     "close": 1511.3
+    },
+    {
+     "symbol": "KALYANKJIL",
+     "close": 707.0
     }
    ]
   },
   "m_mom12_1": {
    "kind": "monthly",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "picked_on": "2026-11-30",
    "slot": 2333,
    "cash": false,
@@ -2712,70 +2801,70 @@
    "cash_today": false,
    "today": [
     {
-     "symbol": "ATHERENERG",
-     "close": 2061.0
-    },
-    {
      "symbol": "SGMART",
-     "close": 804.7
+     "close": 816.55
     },
     {
-     "symbol": "WELCORP",
-     "close": 2213.2
+     "symbol": "ATHERENERG",
+     "close": 2175.0
     },
     {
      "symbol": "RATNAVEER",
-     "close": 513.65
-    },
-    {
-     "symbol": "SAILIFE",
-     "close": 2076.3
-    },
-    {
-     "symbol": "SYRMA",
-     "close": 1608.8
-    },
-    {
-     "symbol": "SONACOMS",
-     "close": 999.0
-    },
-    {
-     "symbol": "PARAS",
-     "close": 1442.8
+     "close": 514.3
     },
     {
      "symbol": "WELSPUNLIV",
-     "close": 291.1
+     "close": 292.3
     },
     {
-     "symbol": "LENSKART",
-     "close": 727.45
+     "symbol": "SYRMA",
+     "close": 1680.0
+    },
+    {
+     "symbol": "PARAS",
+     "close": 1511.3
+    },
+    {
+     "symbol": "SONACOMS",
+     "close": 1005.0
     },
     {
      "symbol": "APOLLO",
-     "close": 419.55
+     "close": 418.3
     },
     {
-     "symbol": "BBOX",
-     "close": 1021.35
+     "symbol": "LENSKART",
+     "close": 727.5
     },
     {
      "symbol": "MAHABANK",
-     "close": 104.26
+     "close": 93.56
+    },
+    {
+     "symbol": "BBOX",
+     "close": 1025.45
+    },
+    {
+     "symbol": "SHALPAINTS",
+     "close": 148.4
+    },
+    {
+     "symbol": "KARURVYSYA",
+     "close": 327.15
     },
     {
      "symbol": "BHEL",
-     "close": 433.8
+     "close": 455.7
     },
     {
-     "symbol": "GROWW",
-     "close": 234.18
+     "symbol": "ADANIENSOL",
+     "close": 1313.0
     }
    ]
   },
   "m_lowvol": {
    "kind": "monthly",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "picked_on": "2026-11-30",
    "slot": 2333,
    "cash": false,
@@ -2845,69 +2934,69 @@
    "today": [
     {
      "symbol": "CIPLA",
-     "close": 1523.0
+     "close": 1520.5
     },
     {
      "symbol": "LUPIN",
-     "close": 2100.1
+     "close": 2202.1
     },
     {
      "symbol": "NTPC",
-     "close": 319.0
+     "close": 318.0
     },
     {
      "symbol": "SUNPHARMA",
-     "close": 2042.6
-    },
-    {
-     "symbol": "SBILIFE",
-     "close": 1813.0
-    },
-    {
-     "symbol": "BHARTIARTL",
-     "close": 2021.2
+     "close": 2075.0
     },
     {
      "symbol": "MARICO",
-     "close": 955.0
+     "close": 957.35
+    },
+    {
+     "symbol": "SBILIFE",
+     "close": 1812.5
+    },
+    {
+     "symbol": "BHARTIARTL",
+     "close": 2038.0
     },
     {
      "symbol": "POWERGRID",
-     "close": 263.5
+     "close": 267.05
     },
     {
      "symbol": "ICICIBANK",
-     "close": 1667.5
+     "close": 1659.5
     },
     {
      "symbol": "TATAPOWER",
-     "close": 324.8
-    },
-    {
-     "symbol": "ITC",
-     "close": 299.1
-    },
-    {
-     "symbol": "NESTLEIND",
-     "close": 1288.8
+     "close": 327.0
     },
     {
      "symbol": "HINDUNILVR",
-     "close": 2180.0
+     "close": 2167.0
+    },
+    {
+     "symbol": "NESTLEIND",
+     "close": 1302.0
+    },
+    {
+     "symbol": "ITC",
+     "close": 304.4
     },
     {
      "symbol": "HDFCBANK",
-     "close": 874.2
+     "close": 877.5
     },
     {
      "symbol": "COALINDIA",
-     "close": 384.95
+     "close": 387.3
     }
    ]
   },
   "m_high52": {
    "kind": "monthly",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "picked_on": "2026-11-30",
    "slot": 2333,
    "cash": false,
@@ -2976,70 +3065,70 @@
    "cash_today": false,
    "today": [
     {
-     "symbol": "ATHERENERG",
-     "close": 2061.0
+     "symbol": "QUICKHEAL",
+     "close": 317.47
     },
     {
-     "symbol": "SUNPHARMA",
-     "close": 2042.6
+     "symbol": "ATHERENERG",
+     "close": 2175.0
     },
     {
      "symbol": "MARICO",
-     "close": 955.0
-    },
-    {
-     "symbol": "DLF",
-     "close": 810.25
+     "close": 957.35
     },
     {
      "symbol": "ETERNAL",
-     "close": 408.6
-    },
-    {
-     "symbol": "ICICIBANK",
-     "close": 1667.5
-    },
-    {
-     "symbol": "PPLPHARMA",
-     "close": 272.76
-    },
-    {
-     "symbol": "CIPLA",
-     "close": 1523.0
-    },
-    {
-     "symbol": "SAILIFE",
-     "close": 2076.3
-    },
-    {
-     "symbol": "AXISBANK",
-     "close": 1462.3
+     "close": 412.35
     },
     {
      "symbol": "SONACOMS",
-     "close": 999.0
+     "close": 1005.0
     },
     {
-     "symbol": "MOTILALOFS",
-     "close": 1304.8
+     "symbol": "SUNPHARMA",
+     "close": 2075.0
     },
     {
-     "symbol": "AUROPHARMA",
-     "close": 1917.1
+     "symbol": "GREAVESCOT",
+     "close": 380.0
+    },
+    {
+     "symbol": "DLF",
+     "close": 807.05
+    },
+    {
+     "symbol": "ITCHOTELS",
+     "close": 204.86
+    },
+    {
+     "symbol": "CIPLA",
+     "close": 1520.5
     },
     {
      "symbol": "NYKAA",
-     "close": 376.8
+     "close": 379.1
     },
     {
-     "symbol": "INDHOTEL",
-     "close": 911.4
+     "symbol": "SHALPAINTS",
+     "close": 148.4
+    },
+    {
+     "symbol": "ICICIBANK",
+     "close": 1659.5
+    },
+    {
+     "symbol": "ZYDUSLIFE",
+     "close": 1333.5
+    },
+    {
+     "symbol": "BHEL",
+     "close": 455.7
     }
    ]
   },
   "m_reversal": {
    "kind": "monthly",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-17",
    "picked_on": "2026-11-30",
    "slot": 2333,
    "cash": false,
@@ -3109,68 +3198,68 @@
    "today": [
     {
      "symbol": "TECHM",
-     "close": 958.35
+     "close": 931.5
     },
     {
      "symbol": "APLAPOLLO",
-     "close": 1590.5
+     "close": 1670.0
     },
     {
      "symbol": "PATANJALI",
-     "close": 329.5
-    },
-    {
-     "symbol": "PIIND",
-     "close": 1363.6
+     "close": 313.0
     },
     {
      "symbol": "ADANIGREEN",
-     "close": 1147.2
+     "close": 1112.8
     },
     {
-     "symbol": "IIFL",
-     "close": 525.8
-    },
-    {
-     "symbol": "MANAPPURAM",
-     "close": 255.25
-    },
-    {
-     "symbol": "KARURVYSYA",
-     "close": 321.4
-    },
-    {
-     "symbol": "PAYTM",
-     "close": 1649.0
+     "symbol": "PIIND",
+     "close": 1335.0
     },
     {
      "symbol": "SGMART",
-     "close": 804.7
+     "close": 816.55
     },
     {
-     "symbol": "TATASTEEL",
-     "close": 160.0
+     "symbol": "IIFL",
+     "close": 527.95
     },
     {
-     "symbol": "V2RETAIL",
-     "close": 141.02
-    },
-    {
-     "symbol": "PCJEWELLER",
-     "close": 13.32
-    },
-    {
-     "symbol": "HINDCOPPER",
-     "close": 382.1
+     "symbol": "KARURVYSYA",
+     "close": 327.15
     },
     {
      "symbol": "CUB",
-     "close": 202.12
+     "close": 194.3
+    },
+    {
+     "symbol": "MANAPPURAM",
+     "close": 252.5
+    },
+    {
+     "symbol": "PAYTM",
+     "close": 1660.8
+    },
+    {
+     "symbol": "AFCONS",
+     "close": 194.35
+    },
+    {
+     "symbol": "ADANIENSOL",
+     "close": 1313.0
+    },
+    {
+     "symbol": "SHRIRAMFIN",
+     "close": 871.6
+    },
+    {
+     "symbol": "HINDCOPPER",
+     "close": 383.3
     }
    ]
   }
  },
- "n_strategies": 32,
+ "n_strategies": 33,
  "oos_start": "2021-01-01",
  "notes": [
   "Every strategy uses its published textbook settings; none was tuned to this data.",
@@ -3181,7 +3270,7 @@
   "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
   "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."
  ],
- "generated_at": "2026-12-15T23:58+05:30",
+ "generated_at": "2026-12-18T00:00+05:30",
  "demo": false,
  "assets_ok": true,
  "asset_funds": {
