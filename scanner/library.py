@@ -5,7 +5,7 @@ Each one is reduced to a month-end equity curve in rupees, net of costs, so they
 
   Indian stocks – swing      the app's own funnels (baseline, adaptive, breakouts only, order blocks)
   Indian stocks – rules      Turtle breakout, Donchian 20/10, golden cross, MACD(12,26,9), ADX(14) trend,
-                             Keltner channel, RSI-2, Bollinger reversion, NR7 breakout
+                             Keltner channel, IBS reversion, RSI-2, Bollinger reversion, NR7 breakout
                              (equal-weight slots, buy next open, exit next open when the exit rule fires)
   Indian stocks – monthly    momentum (vol-adjusted, 12-1, with market filter), low volatility, 52-week high,
                              1-month reversal: top 15 of the 200 most-traded stocks, rebalanced monthly
@@ -30,7 +30,7 @@ import pandas as pd
 
 SEL = {"lookback": 36, "min_hist": 24, "top": 3, "switch_cost": 0.005, "max_crypto": 1}
 SIGNAL_SLOTS = 5          # equal-weight positions for the rule-based stock strategies (₹7,000 each on ₹35,000)
-RULE_IDS = ("turtle55", "donchian20", "golden_cross", "macd", "adx_trend", "keltner", "rsi2", "bollinger_rev", "nr7_breakout")   # the keys of signal_rules()
+RULE_IDS = ("turtle55", "donchian20", "golden_cross", "macd", "adx_trend", "keltner", "ibs", "rsi2", "bollinger_rev", "nr7_breakout")   # the keys of signal_rules()
 
 
 # ============================================================== Indian stocks: rule-based signal engine
@@ -131,6 +131,8 @@ def signal_rules(P: dict, f: dict, cfg: dict) -> dict:
     adx = w(100 * (pdi - ndi).abs() / (pdi + ndi).replace(0, np.nan))
     # Keltner's ten-day rule: 10-day average of the typical price ± the 10-day average daily range
     kc_mid, kc_rng = ((H + L + C) / 3).rolling(10).mean(), rng.rolling(10).mean()
+    # Internal bar strength: where the close sits in the day's range (0 = at the low, 1 = at the high)
+    ibs = (C - L) / rng.where(rng > 0)
     a = lambda x: x.fillna(False).values if isinstance(x, pd.DataFrame) else x
     return {
         "turtle55": {"label": "Turtle breakout (55-day high in, 20-day low out)", "source": "Richard Dennis' Turtle rules (System 2)",
@@ -145,6 +147,8 @@ def signal_rules(P: dict, f: dict, cfg: dict) -> dict:
                       "entry": a((adx > 25) & (pdi > ndi)), "exit": a(ndi > pdi), "rank": mom},
         "keltner": {"label": "Keltner channel breakout (close above the 10-day typical price + 10-day range; out below the lower line)", "source": "Chester Keltner, How to Make Money in Commodities (1960), ten-day moving average rule",
                     "entry": a(C > kc_mid + kc_rng), "exit": a(C < kc_mid - kc_rng), "rank": mom},
+        "ibs": {"label": "IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day; out when it closes in the top 20%)", "source": "Alexander Pagonidis, The IBS Effect: Mean Reversion in Equity ETFs (NAAIM Wagner Award paper)",
+                "entry": a(up200 & (ibs < 0.2)), "exit": a(ibs > 0.8), "rank": -ibs.values},
         "rsi2": {"label": "RSI-2 pullback (RSI(2) < 10 above the 200-day; out above the 5-day)", "source": "Larry Connors, Short Term Trading Strategies That Work",
                  "entry": a(up200 & (rsi2 < 10)), "exit": a(C > sma5), "rank": -rsi2.values, "max_hold": 10},
         "bollinger_rev": {"label": "Bollinger reversion (close below the lower band, above the 200-day; out at the 20-day)", "source": "John Bollinger's band rules",

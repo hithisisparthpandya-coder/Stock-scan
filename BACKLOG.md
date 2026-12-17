@@ -27,7 +27,8 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [x] 2026-12-14 Donchian 20/10 breakout (Turtle System 1) · MACD(12,26,9) signal-line crossover (Appel), as rule strategies
 - [x] 2026-12-15 ADX(14) > 25 trend (Wilder: +DI over -DI in, -DI over +DI out) · Keltner channel breakout
       (Keltner's original ten-day rule: typical-price average ± average range), as rule strategies
-- [ ] IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day)
+- [x] 2026-12-17 IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day; out above 80%,
+      Pagonidis), as a rule strategy
 - [ ] Turn-of-month on Nifty (last 4 + first 3 trading days) · Sell in May (Nov–Apr only)
 - [ ] NSE sector-index momentum rotation (top 3 sectors by 6-month return, via sector index funds/ETFs)
 - [ ] Nifty valuation timing (NSE P/E or dividend yield bands) – only if a free point-in-time history exists

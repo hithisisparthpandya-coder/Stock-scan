@@ -844,6 +844,41 @@ def test_keltner_10_day_channel_enters_above_the_upper_line_and_exits_below_the_
     assert "Keltner" in r["label"] and "Keltner" in r["source"]
 
 
+def test_ibs_buys_a_close_in_the_bottom_fifth_of_the_range_above_the_200_day_and_sells_in_the_top_fifth():
+    from library import signal_rules
+    from strategy import build_panel, features
+    # AAA climbs 0.1/day with the close mid-range (IBS 0.5); then IBS 0.2 (not below), 0.1 (buy), 0.5, 0.95 (sell),
+    # then a zero-range day (no IBS: nothing happens). BBB falls steadily, always closing near its low: below its
+    # 200-day, so its low IBS never buys.
+    n = 215
+    idx = pd.bdate_range("2025-01-01", periods=n)
+    hl = {210: (4.0, 1.0), 211: (9.0, 1.0), 212: (1.0, 1.0), 213: (0.5, 9.5), 214: (0.0, 0.0)}
+    rows = []
+    for i, d in enumerate(idx):
+        c = 100 + 0.1 * i
+        up, dn = hl.get(i, (1.0, 1.0))
+        rows.append({"date": d, "symbol": "AAA", "open": c, "high": c + up, "low": c - dn, "close": c,
+                     "prev_close": c - 0.1, "volume": 1e6, "turnover_cr": 100.0})
+        b = 300 - 0.5 * i
+        rows.append({"date": d, "symbol": "BBB", "open": b + 1, "high": b + 2, "low": b - 0.05, "close": b,
+                     "prev_close": b + 0.5, "volume": 1e6, "turnover_cr": 100.0})
+    P = build_panel(pd.DataFrame(rows))
+    f = features(P, pd.Series(100.0, index=idx), CFG)
+    r = signal_rules(P, f, CFG)["ibs"]
+    cols = list(P["C"].columns)
+    a, b = cols.index("AAA"), cols.index("BBB")
+    en, ex = r["entry"][:, a], r["exit"][:, a]
+    assert not en[:211].any()                           # IBS 0.5 and exactly 0.2 are not "below 0.2"
+    assert en[211] and not ex[211]                      # IBS 0.1 above the 200-day: buy
+    assert not en[212] and not ex[212]                  # IBS 0.5: hold
+    assert ex[213] and not en[213]                      # IBS 0.95 > 0.8: sell
+    assert not en[214] and not ex[214]                  # high == low: no IBS, no signal
+    assert not r["entry"][:, b].any()                   # below the 200-day: never bought however low the close
+    assert r["rank"][211, a] > r["rank"][210, a]        # the lower the IBS, the higher the rank
+    assert r.get("max_hold") is None                    # the published rule has no time stop
+    assert "IBS" in r["label"] and "Pagonidis" in r["source"]
+
+
 def _rule_panel():
     from strategy import build_panel, features
     idx = pd.bdate_range("2025-06-02", periods=260)
