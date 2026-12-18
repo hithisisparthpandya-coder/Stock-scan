@@ -10,7 +10,8 @@ Each one is reduced to a month-end equity curve in rupees, net of costs, so they
   Indian stocks – monthly    momentum (vol-adjusted, 12-1, with market filter), low volatility, 52-week high,
                              1-month reversal: top 15 of the 200 most-traded stocks, rebalanced monthly
   Global assets (in INR)     buy-and-hold, 60/40, inverse-volatility all-weather, Faber trend (10-month
-                             average), dual momentum, top-2 rotation, an Indian mutual-fund rotation
+                             average), dual momentum, top-2 rotation, Nov–Apr only and turn-of-month Nifty,
+                             an Indian mutual-fund rotation
   Crypto                     buy-and-hold BTC, BTC trend, BTC/ETH momentum
 
 The selector, at every month end, uses ONLY the months before it: trailing 36-month Sharpe ratio of every
@@ -287,6 +288,44 @@ def _ret(M, a, months):
     return M[a].iloc[-1] / M[a].iloc[-1 - months] - 1
 
 
+# ---- turn of the month: trades inside the month, so it runs on daily closes instead of month-end weights
+TOM = ("Nifty only on the last 4 and first 3 trading days of each month, else liquid fund",
+       "Turn-of-the-month effect: Etula, Rinne, Suominen & Vaittinen, Dash for Cash (Review of Financial Studies, 2020)",
+       "Global assets (INR)")
+
+
+def turn_of_month_days(nifty: pd.Series) -> pd.Series:
+    """Trading day → is its return earned (last 4 or first 3 trading days of the month)? A weekday whose close
+    didn't move is a carried-forward holiday, not a trading day. Finished months use their real trading days
+    (the exchange publishes its holidays ahead, so this isn't foresight); the month the data stops in counts
+    the weekdays left, so around an unlisted holiday the latest signal can be a day late."""
+    s = nifty.dropna()
+    d = s.index[s.diff().ne(0)]
+    month = pd.Series(d.to_period("M"), index=d)
+    g = month.groupby(month)
+    first = (g.cumcount() < 3) & (month != month.iloc[0])          # the first month may start part-way through
+    last = g.cumcount(ascending=False) < 4
+    now = month == month.iloc[-1]
+    left = pd.Series([len(pd.bdate_range(x, x + pd.offsets.MonthEnd(0))) for x in d[now.values]], index=d[now.values])
+    last[now] = left <= 4
+    return first | last
+
+
+def run_turn_of_month(A: pd.DataFrame, cost: float = 0.002) -> tuple[pd.Series, dict]:
+    """(month-end equity, what to hold for the next session). Switches at the close before the window opens and
+    at the close that ends it; cost on turnover, as in run_allocation (a full swap is a turnover of 2)."""
+    nifty = A["NIFTY"].dropna()
+    nxt = nifty.index[-1] + pd.offsets.BDay()
+    ahead = pd.concat([nifty, pd.Series([np.inf], index=[nxt])])     # only its date matters
+    w = {"NIFTY": 1.0} if turn_of_month_days(ahead).iloc[-1] else {"CASH": 1.0}
+    hold = turn_of_month_days(nifty)
+    px = A.loc[hold.index, ["NIFTY", "CASH"]].pct_change().fillna(0.0)
+    r = px["NIFTY"].where(hold, px["CASH"])
+    turnover = 2.0 * (hold != hold.shift()).astype(float)
+    turnover.iloc[0] = 1.0
+    return month_end(100 * ((1 + r) * (1 - cost * turnover)).cumprod()), w
+
+
 def allocation_rules() -> dict:
     eqs = ["NIFTY", "SP500", "GOLD", "USBOND"]
 
@@ -342,6 +381,11 @@ def allocation_rules() -> dict:
         best = max(pool, key=lambda a: _ret(M, a, 6))
         return {best: 1.0} if _ret(M, best, 6) > _ret(M, "CASH", 6) else {"CASH": 1.0}
 
+    def sell_in_may(M, t):
+        if not _ok(M, "NIFTY", 1):
+            return None
+        return {"NIFTY": 1.0} if (M.index[-1].month % 12) + 1 in (11, 12, 1, 2, 3, 4) else {"CASH": 1.0}
+
     def btc_trend(M, t):
         if not _ok(M, "BTC", 10):
             return None
@@ -365,6 +409,7 @@ def allocation_rules() -> dict:
         "faber_trend": ("Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average", "Mebane Faber, A Quantitative Approach to Tactical Asset Allocation", G, faber),
         "dual_momentum": ("Dual momentum: stronger of Nifty / S&P 500 if it beats cash over 12 months, else US bonds", "Gary Antonacci, Dual Momentum Investing", G, dual),
         "top2_rotation": ("Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return", "Relative-strength asset rotation", G, top2),
+        "sell_in_may": ("Sell in May: Nifty from November to April, liquid fund from May to October", "Bouman & Jacobsen, The Halloween Indicator (American Economic Review, 2002)", G, sell_in_may),
         "mf_rotation": ("Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund", "Relative-strength rotation with funds you can buy in India", "Mutual funds", mf_rotation),
         "bh_btc": ("Buy & hold Bitcoin (in rupees)", "Benchmark", "Crypto", bh("BTC")),
         "btc_trend": ("Bitcoin only while above its 10-month average, else cash", "Trend following", "Crypto", btc_trend),
@@ -543,6 +588,10 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
                 Mm = _monthly(assets)
                 w = fn(Mm, len(Mm) - 1) or {"CASH": 1.0}
                 current[sid] = {a: round(float(x), 3) for a, x in w.items()}
+        e, w = run_turn_of_month(assets)
+        add("turn_of_month", *TOM, e)
+        if "turn_of_month" in curves:
+            current["turn_of_month"] = w
     print(f"library: asset strategies ({time.time() - t0:.0f}s)")
 
     # align: common month grid, each curve rebased to 100 at its first value

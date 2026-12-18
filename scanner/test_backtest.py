@@ -579,6 +579,87 @@ def test_allocation_rules_on_demo_assets():
     assert abs(sum(w.values()) - 1) < 1e-9 and w["USBOND"] > w["NIFTY"]     # calmer asset gets more weight
 
 
+def _flat_assets(start, end, **moves):
+    """Weekday NIFTY that gains 0.01% a day (so every day is a trading day) plus cash; `moves` = {"YYYY_MM_DD": return}."""
+    from global_assets import cash_series
+    idx = pd.bdate_range(start, end)
+    r = pd.Series(0.0001, index=idx)
+    for d, x in moves.items():
+        r[pd.Timestamp(d.strip("d").replace("_", "-"))] = x
+    return pd.DataFrame({"NIFTY": 100 * (1 + r).cumprod(), "CASH": cash_series(idx)})
+
+
+def test_sell_in_may_holds_nifty_for_november_to_april_only():
+    import library
+    A = _flat_assets("2023-01-02", "2025-01-31")
+    label, source, market, fn = library.allocation_rules()["sell_in_may"]
+    M = library._monthly(A)
+    for t in range(1, len(M)):
+        nxt = (M.index[t] + pd.offsets.MonthEnd(1)).month           # the weight chosen at month end t earns the next month
+        assert fn(M.iloc[: t + 1], t) == ({"NIFTY": 1.0} if nxt in (11, 12, 1, 2, 3, 4) else {"CASH": 1.0}), M.index[t]
+    assert "Bouman" in source
+
+
+def test_turn_of_month_holds_the_last_4_and_first_3_trading_days():
+    import library
+    A = _flat_assets("2024-01-01", "2024-06-14")
+    hold = library.turn_of_month_days(A["NIFTY"])
+    got = [d.date().isoformat() for d in hold.index[hold] if d.month in (3, 4) and not (d.month == 3 and d.day < 10)]
+    # March 2024 ends on Friday 29th; April on Tuesday 30th
+    assert got == ["2024-03-26", "2024-03-27", "2024-03-28", "2024-03-29", "2024-04-01", "2024-04-02", "2024-04-03",
+                   "2024-04-25", "2024-04-26", "2024-04-29", "2024-04-30"]
+    # a holiday (unchanged, carried-forward close) is not a trading day: the window starts one session earlier
+    B = A["NIFTY"].copy()
+    B["2024-03-29"] = B["2024-03-28"]
+    h2 = library.turn_of_month_days(B)
+    assert h2["2024-03-25"] and pd.Timestamp("2024-03-29") not in h2.index and not h2["2024-03-22"]
+
+
+def test_turn_of_month_never_uses_later_prices():
+    import library
+    A = _flat_assets("2024-01-01", "2024-08-30")
+    full = library.turn_of_month_days(A["NIFTY"])
+    for cut in ("2024-06-12", "2024-06-25", "2024-06-26", "2024-06-28", "2024-07-02"):
+        part = library.turn_of_month_days(A["NIFTY"][:cut])         # mid-month: the month's end is counted in weekdays
+        assert part.equals(full[:cut]), cut
+
+
+def test_turn_of_month_earns_only_its_window_and_pays_for_each_switch():
+    import library
+    base = _flat_assets("2024-01-01", "2024-06-28")
+    inside = _flat_assets("2024-01-01", "2024-06-28", d2024_04_02=0.05)
+    outside = _flat_assets("2024-01-01", "2024-06-28", d2024_04_15=0.05)
+    e0, w0 = library.run_turn_of_month(base, cost=0.0)
+    e1, _ = library.run_turn_of_month(inside, cost=0.0)
+    e2, _ = library.run_turn_of_month(outside, cost=0.0)
+    assert abs(e1.iloc[-1] / e0.iloc[-1] - 1.05 / 1.0001) < 1e-9 and abs(e2.iloc[-1] / e0.iloc[-1] - 1) < 1e-9
+    ec, _ = library.run_turn_of_month(base, cost=0.002)
+    apr = lambda e: e["2024-04-30"] / e["2024-03-31"]
+    # April: out after the 3rd session, back in for the last 4 = 2 switches of a full swap (turnover 2 each)
+    assert abs(apr(ec) / apr(e0) - (1 - 0.002 * 2) ** 2) < 1e-9
+    assert w0 == {"NIFTY": 1.0}                                     # next session is 1 July, the month's first
+    assert library.run_turn_of_month(base[:"2024-06-12"])[1] == {"CASH": 1.0}
+    assert library.run_turn_of_month(base[:"2024-06-24"])[1] == {"NIFTY": 1.0}      # 25 June = 4th-last session
+
+
+def test_calendar_strategies_are_in_the_library_report():
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    import bt_report
+    lib = bt_report.run(hist, nifty, CFG, demo=True).pop("_library")
+    rows = {r["id"]: r for r in lib["strategies"]}
+    for sid in ("sell_in_may", "turn_of_month"):
+        assert rows[sid]["all"]["months"] > 24 and rows[sid]["source"] and rows[sid]["market"] == "Global assets (INR)"
+        assert set(lib["current_allocations"][sid]) <= {"NIFTY", "CASH"}
+
+
+def test_selector_ledger_turn_of_month_waits_in_cash_and_says_so():
+    """It trades inside the month, so the month-end ledger must not hold Nifty for the whole month in its name."""
+    import selector_ledger as sl
+    led = sl.step({}, _sel_lib("2026-11-30", ["turn_of_month"]), _sel_assets(), _ts("2026-12-08 14:00"), 35000)
+    s = led["pending"]["slots"][0]
+    assert s["id"] == "turn_of_month" and s["untracked"] and s["weights"] == {"CASH": 1.0}
+
+
 # ---------------------------------------------------------------- glitch fixes (2026-12-08)
 def test_jsonsafe_never_writes_nan():
     import jsonsafe

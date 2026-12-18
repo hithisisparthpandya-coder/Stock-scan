@@ -15,7 +15,7 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
     close's entry / exit signals (from the scan's own price history, same textbook rules as the backtest) trade at
     the NEXT close (the backtest trades at the next open), best-ranked entries first, 0.2% per trade. If a re-pick
     keeps the strategy, its positions stay. A day without signals (scan failure) just holds what it has.
-  • The app's swing funnels are not tracked: their slot waits in the liquid fund and is marked "untracked".
+  • The app's swing funnels and the turn-of-month rule (it trades inside the month) are not tracked: their slot waits in the liquid fund and is marked "untracked".
 """
 from __future__ import annotations
 

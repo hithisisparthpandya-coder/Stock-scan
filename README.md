@@ -115,13 +115,16 @@ swapping a stale holding (held ≥5 days, never reached +0.5R) for a new signal 
 before the test; shown in the Strategy lab; the live 3-position rule is unchanged.
 
 ## 🧠 Library tab (strategy library + selector – research and paper only)
-33 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
+35 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
 - **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).
 - **Indian stocks – rules:** Turtle 55/20 breakout, Donchian 20/10 breakout, golden cross, Appel MACD(12,26,9) crossover, Wilder ADX(14) > 25 trend, Keltner 10-day channel breakout, Pagonidis IBS mean reversion (IBS < 0.2 above the 200-day, out at IBS > 0.8), Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
 - **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
   52-week high, 1-month reversal – top 15 of the 200 most-traded stocks.
 - **Global assets (INR, Yahoo data):** buy-and-hold Nifty / S&P 500 / Nasdaq 100 / gold, 60/40, all-weather
-  (inverse volatility), Faber 10-month trend, Antonacci dual momentum, top-2 rotation.
+  (inverse volatility), Faber 10-month trend, Antonacci dual momentum, top-2 rotation,
+  Sell in May (Nifty November–April, else a liquid fund; Bouman & Jacobsen), turn of the month (Nifty on the last 4 and
+  first 3 trading days, else a liquid fund; Etula et al., *Dash for Cash*). Turn of the month runs on daily closes and pays
+  the same 0.2% of turnover as the others, on two full switches a month (about 9–10% a year).
 - **Mutual funds:** Nifty / S&P 500 FoF / gold FoF rotation, else a liquid fund. **Crypto:** BTC buy-and-hold, BTC trend, BTC/ETH momentum.
 
 The **walk-forward selector** picks, at each month end and using only earlier months, the 3 strategies with the best
@@ -141,7 +144,8 @@ The **selector paper account** now tracks monthly stock strategies too (their mo
 each, priced from the scan's split-adjusted closes) and, from 2026-12-12, rule-based stock strategies: the slot runs
 the rule itself like a fresh account (5 places of a fifth each, starting in the liquid fund), using the scan's own
 textbook entry/exit signals; a close's signal trades at the next close (the backtest uses the next open), 0.2% per
-trade, and a re-pick of the same strategy keeps its positions. Only the app's swing funnels still wait in cash.
+trade, and a re-pick of the same strategy keeps its positions. Only the app's swing funnels and the
+turn-of-month rule (it trades inside the month) still wait in cash.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
 **Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished
