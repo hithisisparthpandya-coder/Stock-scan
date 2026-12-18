@@ -2,26 +2,26 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-17",
+ "last_date": "2026-12-18",
  "capital": 35000,
- "equity": 34510.07,
- "return_pct": -1.4,
+ "equity": 34353.62,
+ "return_pct": -1.85,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-17",
-  "total_return_pct": -1.4,
-  "cagr_pct": -43.6,
-  "max_drawdown_pct": -1.7,
-  "sharpe": -4.85,
-  "trades": 2,
-  "trades_per_year": 81.2,
+  "end": "2026-12-18",
+  "total_return_pct": -1.8,
+  "cagr_pct": -49.4,
+  "max_drawdown_pct": -2.1,
+  "sharpe": -6.0,
+  "trades": 3,
+  "trades_per_year": 109.6,
   "win_rate_pct": 0.0,
-  "avg_r": -0.564,
+  "avg_r": -0.757,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.56,
+  "avg_loss_r": -0.76,
   "profit_factor": 0.0,
-  "max_losing_streak": 2,
-  "avg_days_held": 1.5
+  "max_losing_streak": 3,
+  "avg_days_held": 2.3
  },
  "open_positions": [
   {
@@ -29,74 +29,66 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 79.29,
+   "last": 79.32,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -28.0,
-   "r": -0.08
-  },
-  {
-   "symbol": "IREDA",
-   "qty": 71,
-   "entry": 118.9,
-   "stop": 114.06,
-   "last": 115.84,
-   "entry_date": "2026-12-14",
-   "setup": "Order block retest",
-   "partial_done": false,
-   "unrealized": -234.0,
-   "r": -0.68
+   "unrealized": -25.0,
+   "r": -0.07
   }
  ],
  "queued": [
   {
-   "symbol": "63MOONS",
-   "limit": 915.97,
-   "stop": 878.59
+   "symbol": "J&KBANK",
+   "limit": 142.05,
+   "stop": 135.74
   },
   {
-   "symbol": "PRESTIGE",
-   "limit": 1715.89,
-   "stop": 1655.18
+   "symbol": "STUDDS",
+   "limit": 475.2,
+   "stop": 454.76
   },
   {
-   "symbol": "ASAHIINDIA",
-   "limit": 1181.9,
-   "stop": 1149.22
+   "symbol": "BANCOINDIA",
+   "limit": 730.13,
+   "stop": 689.73
   },
   {
-   "symbol": "TRIVENI",
-   "limit": 251.92,
-   "stop": 238.8
+   "symbol": "HCLTECH",
+   "limit": 1460.56,
+   "stop": 1362.35
   },
   {
-   "symbol": "CEATLTD",
-   "limit": 3601.36,
-   "stop": 3493.84
+   "symbol": "MEDPLUS",
+   "limit": 638.88,
+   "stop": 599.29
   },
   {
-   "symbol": "KSHINTL",
-   "limit": 1050.2,
-   "stop": 988.33
+   "symbol": "HDFCLIFE",
+   "limit": 602.67,
+   "stop": 573.02
   },
   {
-   "symbol": "CHOICEIN",
-   "limit": 780.98,
-   "stop": 760.18
-  },
-  {
-   "symbol": "MFSL",
-   "limit": 1435.51,
-   "stop": 1399.57
-  },
-  {
-   "symbol": "BAJAJFINSV",
-   "limit": 1873.55,
-   "stop": 1809.9
+   "symbol": "GMMPFAUDLR",
+   "limit": 1614.59,
+   "stop": 1520.16
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "IREDA",
+   "entry_date": "2026-12-14",
+   "exit_date": "2026-12-18",
+   "entry": 118.9,
+   "exit": 114.06,
+   "qty": 71,
+   "pnl": -392.72,
+   "r": -1.143,
+   "reason": "stop",
+   "setup": "Order block retest",
+   "regime": "green",
+   "days": 4
+  },
   {
    "symbol": "WOCKPHARMA",
    "entry_date": "2026-12-09",
@@ -126,14 +118,17 @@
    "days": 1
   }
  ],
- "events_latest": [],
+ "events_latest": [
+  "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)"
+ ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
   "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
   "2026-12-09: BOUGHT HITECH 71 @ ₹79.52, stop ₹74.62",
   "2026-12-10: SOLD ANTHEM 8 @ ₹1,020.00 (breakeven/trail stop) → −₹49 (-0.22R)",
   "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)",
-  "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06"
+  "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06",
+  "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -143,14 +138,15 @@
   "2026-12-14": 34748.63,
   "2026-12-15": 34603.79,
   "2026-12-16": 34569.71,
-  "2026-12-17": 34510.07
+  "2026-12-17": 34510.07,
+  "2026-12-18": 34353.62
  },
  "sim": {
-  "cash": 20655.84,
+  "cash": 28721.9,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 6,
-  "equity": 34510.07,
+  "n": 7,
+  "equity": 34353.62,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -169,114 +165,73 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.5693877551020431,
-    "last_close": 79.29,
+    "last_close": 79.32,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 11.29184
-   },
-   "IREDA": {
-    "sym": "IREDA",
-    "qty": 71,
-    "entry": 118.9,
-    "stop": 114.06,
-    "R": 4.840000000000003,
-    "risk_amt": 343.6400000000002,
-    "entry_n": 3,
-    "entry_date": "2026-12-14",
-    "setup": "Order block retest",
-    "regime": "green",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
-    "exit_next": null,
-    "mfe": 0.9938016528925588,
-    "last_close": 115.84,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 16.8838
    }
   },
   "pending": [
    {
-    "symbol": "63MOONS",
-    "stop": 878.59,
+    "symbol": "J&KBANK",
+    "stop": 135.74,
     "setup": "Order block retest",
-    "limit": 915.9689999999999,
+    "limit": 142.04639999999998,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "PRESTIGE",
-    "stop": 1655.18,
+    "symbol": "STUDDS",
+    "stop": 454.76,
     "setup": "Order block retest",
-    "limit": 1715.8890000000001,
+    "limit": 475.205,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "ASAHIINDIA",
-    "stop": 1149.22,
+    "symbol": "BANCOINDIA",
+    "stop": 689.73,
     "setup": "Order block retest",
-    "limit": 1181.902,
+    "limit": 730.129,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "TRIVENI",
-    "stop": 238.8,
+    "symbol": "HCLTECH",
+    "stop": 1362.35,
     "setup": "Order block retest",
-    "limit": 251.92430000000002,
+    "limit": 1460.561,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "CEATLTD",
-    "stop": 3493.84,
+    "symbol": "MEDPLUS",
+    "stop": 599.29,
     "setup": "Order block retest",
-    "limit": 3601.357,
+    "limit": 638.8755,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "KSHINTL",
-    "stop": 988.33,
+    "symbol": "HDFCLIFE",
+    "stop": 573.02,
     "setup": "Order block retest",
-    "limit": 1050.1979999999999,
+    "limit": 602.667,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "CHOICEIN",
-    "stop": 760.18,
+    "symbol": "GMMPFAUDLR",
+    "stop": 1520.16,
     "setup": "Order block retest",
-    "limit": 780.9825,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "MFSL",
-    "stop": 1399.57,
-    "setup": "Order block retest",
-    "limit": 1435.513,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "BAJAJFINSV",
-    "stop": 1809.9,
-    "setup": "Order block retest",
-    "limit": 1873.55,
+    "limit": 1614.586,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
@@ -310,6 +265,20 @@
     "setup": "Order block retest",
     "regime": "green",
     "days": 2
+   },
+   {
+    "symbol": "IREDA",
+    "entry_date": "2026-12-14",
+    "exit_date": "2026-12-18",
+    "entry": 118.9,
+    "exit": 114.06,
+    "qty": 71,
+    "pnl": -392.72,
+    "r": -1.143,
+    "reason": "stop",
+    "setup": "Order block retest",
+    "regime": "green",
+    "days": 4
    }
   ]
  }

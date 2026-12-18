@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-17",
+ "last_date": "2026-12-18",
  "capital": 35000,
- "equity": 34597.29,
- "return_pct": -1.15,
+ "equity": 34390.83,
+ "return_pct": -1.74,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-17",
-  "total_return_pct": -1.2,
-  "cagr_pct": -11.7,
-  "max_drawdown_pct": -1.9,
-  "sharpe": -1.61,
+  "end": "2026-12-18",
+  "total_return_pct": -1.7,
+  "cagr_pct": -16.7,
+  "max_drawdown_pct": -2.5,
+  "sharpe": -2.35,
   "trades": 4,
-  "trades_per_year": 43.0,
+  "trades_per_year": 41.7,
   "win_rate_pct": 0.0,
   "avg_r": -0.4,
   "avg_win_r": 0.0,
@@ -29,41 +29,41 @@
    "qty": 3,
    "entry": 1439.1,
    "stop": 1346.23,
-   "last": 1414.5,
+   "last": 1377.0,
    "entry_date": "2026-12-04",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -82.0,
-   "r": -0.3
+   "unrealized": -195.0,
+   "r": -0.7
   },
   {
    "symbol": "ROLEXRINGS",
    "qty": 36,
    "entry": 204.28,
    "stop": 194.77,
-   "last": 206.72,
+   "last": 204.11,
    "entry_date": "2026-12-16",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 73.0,
-   "r": 0.21
+   "unrealized": -21.0,
+   "r": -0.06
   }
  ],
  "queued": [
   {
-   "symbol": "SHREEJISPG",
-   "limit": 925.92,
-   "stop": 875.2
+   "symbol": "GROWW",
+   "limit": 248.58,
+   "stop": 229.16
   },
   {
-   "symbol": "MOTILALOFS",
-   "limit": 1299.57,
-   "stop": 1230.72
+   "symbol": "ACE",
+   "limit": 1394.71,
+   "stop": 1285.74
   },
   {
-   "symbol": "HONASA",
-   "limit": 564.44,
-   "stop": 519.99
+   "symbol": "CEMPRO",
+   "limit": 1406.73,
+   "stop": 1283.15
   }
  ],
  "recent_trades": [
@@ -162,14 +162,15 @@
   "2026-12-14": 34990.57,
   "2026-12-15": 34711.36,
   "2026-12-16": 34620.93,
-  "2026-12-17": 34597.29
+  "2026-12-17": 34597.29,
+  "2026-12-18": 34390.83
  },
  "sim": {
   "cash": 22911.87,
   "peak": 35285.07,
   "halt_until": -1,
-  "n": 23,
-  "equity": 34597.29,
+  "n": 24,
+  "equity": 34390.83,
   "positions": {
    "UNOMINDA": {
     "sym": "UNOMINDA",
@@ -188,7 +189,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.3940992785614319,
-    "last_close": 1414.5,
+    "last_close": 1377.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -210,8 +211,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.49526813880126314,
-    "last_close": 206.72,
+    "mfe": 0.5909568874868569,
+    "last_close": 204.11,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -220,28 +221,28 @@
   },
   "pending": [
    {
-    "symbol": "SHREEJISPG",
-    "stop": 875.2,
-    "setup": "Pullback to support",
-    "limit": 925.9175,
+    "symbol": "GROWW",
+    "stop": 229.16,
+    "setup": "Breakout from base",
+    "limit": 248.5812,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "MOTILALOFS",
-    "stop": 1230.72,
-    "setup": "Pullback to support",
-    "limit": 1299.567,
+    "symbol": "ACE",
+    "stop": 1285.74,
+    "setup": "Breakout from base",
+    "limit": 1394.709,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0
    },
    {
-    "symbol": "HONASA",
-    "stop": 519.99,
+    "symbol": "CEMPRO",
+    "stop": 1283.15,
     "setup": "Pullback to support",
-    "limit": 564.4385,
+    "limit": 1406.728,
     "risk": 0.01,
     "regime": "green",
     "partial_R": 2.0

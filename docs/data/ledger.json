@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-17",
+ "last_date": "2026-12-18",
  "capital": 35000,
- "equity": 34128.5,
- "return_pct": -2.49,
+ "equity": 34278.3,
+ "return_pct": -2.06,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-17",
-  "total_return_pct": -2.5,
-  "cagr_pct": -23.1,
+  "end": "2026-12-18",
+  "total_return_pct": -2.1,
+  "cagr_pct": -19.1,
   "max_drawdown_pct": -2.9,
-  "sharpe": -3.15,
+  "sharpe": -2.49,
   "trades": 5,
-  "trades_per_year": 52.2,
+  "trades_per_year": 50.7,
   "win_rate_pct": 0.0,
   "avg_r": -1.001,
   "avg_win_r": 0.0,
@@ -29,36 +29,36 @@
    "qty": 4,
    "entry": 1703.98,
    "stop": 1703.98,
-   "last": 1778.0,
+   "last": 1785.7,
    "entry_date": "2026-11-23",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 282.0,
-   "r": 0.92
+   "unrealized": 313.0,
+   "r": 1.02
   },
   {
    "symbol": "KPRMILL",
    "qty": 6,
    "entry": 1245.4,
    "stop": 1202.36,
-   "last": 1258.2,
+   "last": 1258.9,
    "entry_date": "2026-12-11",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 62.0,
-   "r": 0.24
+   "unrealized": 66.0,
+   "r": 0.26
   },
   {
    "symbol": "ASTRAMICRO",
    "qty": 4,
    "entry": 1763.1,
    "stop": 1692.69,
-   "last": 1766.9,
+   "last": 1795.6,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 1.0,
-   "r": 0.0
+   "unrealized": 116.0,
+   "r": 0.41
   }
  ],
  "queued": [],
@@ -134,9 +134,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -178,14 +176,15 @@
   "2026-12-14": 34231.3,
   "2026-12-15": 34026.1,
   "2026-12-16": 34071.4,
-  "2026-12-17": 34128.5
+  "2026-12-17": 34128.5,
+  "2026-12-18": 34278.3
  },
  "sim": {
   "cash": 12399.7,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 24,
-  "equity": 34128.5,
+  "n": 25,
+  "equity": 34278.3,
   "positions": {
    "LGEINDIA": {
     "sym": "LGEINDIA",
@@ -204,7 +203,7 @@
     "be_next": true,
     "exit_next": null,
     "mfe": 1.732083255705101,
-    "last_close": 1778.0,
+    "last_close": 1785.7,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -227,7 +226,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.6761152416356826,
-    "last_close": 1258.2,
+    "last_close": 1258.9,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -249,8 +248,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.43317710552478433,
-    "last_close": 1766.9,
+    "mfe": 0.6376935094446837,
+    "last_close": 1795.6,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
