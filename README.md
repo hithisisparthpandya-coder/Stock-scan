@@ -144,8 +144,9 @@ The **selector paper account** now tracks monthly stock strategies too (their mo
 each, priced from the scan's split-adjusted closes) and, from 2026-12-12, rule-based stock strategies: the slot runs
 the rule itself like a fresh account (5 places of a fifth each, starting in the liquid fund), using the scan's own
 textbook entry/exit signals; a close's signal trades at the next close (the backtest uses the next open), 0.2% per
-trade, and a re-pick of the same strategy keeps its positions. Only the app's swing funnels and the
-turn-of-month rule (it trades inside the month) still wait in cash.
+trade, and a re-pick of the same strategy keeps its positions. From 2026-12-19 the turn-of-month rule is followed day
+by day: at each close its slot moves to Nifty if the next session is in the window, else to the liquid fund, paying
+0.2% of turnover per switch (around an exchange holiday it can be a day late). Only the app's swing funnels still wait in cash.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
 **Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished

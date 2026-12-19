@@ -652,15 +652,65 @@ def test_calendar_strategies_are_in_the_library_report():
         assert set(lib["current_allocations"][sid]) <= {"NIFTY", "CASH"}
 
 
-def test_selector_ledger_turn_of_month_waits_in_cash_and_says_so():
-    """It trades inside the month, so the month-end ledger must not hold Nifty for the whole month in its name."""
+def _tom_ledger(A, days, led=None, lib=None):
+    """Evening runs on each of `days` with turn of the month chosen for November 2026 (other two slots in cash)."""
     import selector_ledger as sl
-    led = sl.step({}, _sel_lib("2026-11-30", ["turn_of_month"]), _sel_assets(), _ts("2026-12-08 14:00"), 35000)
-    s = led["pending"]["slots"][0]
-    assert s["id"] == "turn_of_month" and s["untracked"] and s["weights"] == {"CASH": 1.0}
+    led, seen = led or {}, {}
+    for d in days:
+        led = sl.step(led, lib or _sel_lib("2026-11-30", ["turn_of_month"]), A, _ts(f"{d:%Y-%m-%d} 14:00"), 35000)
+        if led["slots"]:
+            seen[led["last_date"]] = led["slots"][0]
+    return led, seen
 
 
-# ---------------------------------------------------------------- glitch fixes (2026-12-08)
+def test_selector_ledger_follows_turn_of_month_day_by_day():
+    A = _sel_assets()
+    led, seen = _tom_ledger(A, pd.bdate_range("2026-12-08", "2027-01-12"))
+    assert not led["slots"][0].get("untracked")
+    held = [d for d, s in seen.items() if s["weights"] == {"NIFTY": 1.0}]
+    # bought at the close before the window (4th-last session = Mon 28 Dec), sold at the close of January's 3rd session
+    assert held == ["2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-04"]
+    assert all(s["weights"] in ({"NIFTY": 1.0}, {"CASH": 1.0}) and list(s["hold"]) == list(s["weights"]) for s in seen.values())
+
+
+def test_selector_ledger_turn_of_month_earns_what_the_backtest_earns():
+    import library
+    A = _sel_assets()
+    _, seen = _tom_ledger(A, pd.bdate_range("2026-12-08", "2027-02-02"))
+    back, _ = library.run_turn_of_month(A[:"2027-01-29"])
+    got = seen["2027-01-29"]["value"] / seen["2026-12-31"]["value"]
+    assert abs(got / (back.iloc[-1] / back.iloc[-2]) - 1) < 1e-6           # same days held, same cost per switch
+
+
+def test_selector_ledger_turn_of_month_runs_do_not_depend_on_how_often_it_runs():
+    A = _sel_assets()
+    days = pd.bdate_range("2026-12-08", "2027-01-12")
+    daily, seen = _tom_ledger(A, days)
+    assert any(s["weights"] == {"NIFTY": 1.0} for s in seen.values())
+    gaps, _ = _tom_ledger(A, [days[0], days[4], days[-1]])              # scans missed over the window
+    assert abs(daily["equity"] - gaps["equity"]) < .05 and daily["slots"][0]["weights"] == gaps["slots"][0]["weights"]
+
+
+def test_selector_ledger_turn_of_month_never_trades_on_an_exchange_holiday():
+    A = _sel_assets()
+    A.loc["2026-12-25", "NIFTY"] = A.at[pd.Timestamp("2026-12-24"), "NIFTY"]       # Christmas: the close is carried forward
+    _, seen = _tom_ledger(A, pd.bdate_range("2026-12-08", "2027-01-12"))
+    assert seen["2026-12-25"]["weights"] == {"CASH": 1.0} and seen["2026-12-28"]["weights"] == {"NIFTY": 1.0}
+
+
+def test_selector_ledger_turn_of_month_position_survives_a_re_pick():
+    A, dec = _sel_assets(), _sel_lib("2026-12-31", ["turn_of_month"])
+    led, _ = _tom_ledger(A, pd.bdate_range("2026-12-08", "2026-12-31"))
+    assert led["slots"][0]["weights"] == {"NIFTY": 1.0}
+    kept, _ = _tom_ledger(A, pd.bdate_range("2027-01-01", "2027-01-05"), led)          # the same days without a re-pick
+    led, _ = _tom_ledger(A, pd.bdate_range("2027-01-01", "2027-01-05"), led, dec)      # re-picked at the 4 Jan close
+    assert led["month"] == "2026-12-31" and led["last_date"] == "2027-01-04"
+    assert led["slots"][0]["weights"] == {"NIFTY": 1.0}
+    assert abs(led["equity"] - kept["equity"]) < .02                                   # no sell-and-rebuy cost
+    led, _ = _tom_ledger(A, pd.bdate_range("2027-01-06", "2027-01-06"), led, dec)
+    assert led["slots"][0]["weights"] == {"CASH": 1.0}                                 # and the window still closes on time
+
+
 def test_jsonsafe_never_writes_nan():
     import jsonsafe
     out = json.loads(jsonsafe.dumps({"a": float("nan"), "b": [np.float64("inf"), 1.5], "c": np.int64(3), "d": "NaN text"}))

@@ -15,7 +15,10 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
     close's entry / exit signals (from the scan's own price history, same textbook rules as the backtest) trade at
     the NEXT close (the backtest trades at the next open), best-ranked entries first, 0.2% per trade. If a re-pick
     keeps the strategy, its positions stay. A day without signals (scan failure) just holds what it has.
-  • The app's swing funnels and the turn-of-month rule (it trades inside the month) are not tracked: their slot waits in the liquid fund and is marked "untracked".
+  • Turn of the month trades inside the month, so its slot is checked at every close: Nifty if the next session is in
+    the window, else the liquid fund; each switch pays 0.2% of turnover, as in the backtest. Nothing trades on an
+    exchange holiday (an unchanged Nifty close), so around one a switch can come a day late.
+  • The app's swing funnels are not tracked: their slot waits in the liquid fund and is marked "untracked".
 """
 from __future__ import annotations
 
@@ -27,12 +30,13 @@ import pandas as pd
 
 import jsonsafe
 from global_assets import ASSETS
-from library import RULE_IDS, SEL, SIGNAL_SLOTS, _monthly, allocation_rules
+from library import RULE_IDS, SEL, SIGNAL_SLOTS, _monthly, allocation_rules, turn_of_month_next
 
 ASSET_COST = 0.002                    # run_allocation's cost per unit of turnover
 # Their price history is re-scaled (dividends / a moving start date), so units are adjusted to match.
 RESCALED = {"USBOND", "CASH"}
 STK = "STK:"                          # stock prices in the combined frame (split-adjusted, so also re-scaled)
+DAILY = {"turn_of_month": turn_of_month_next}     # rules that switch inside the month: Nifty closes → next session's weights
 N_HOLD = 15                           # places in a monthly stock strategy (library.build uses n_hold=15)
 
 
@@ -80,6 +84,25 @@ def _stock_slot(sid: str, month: str, lib: dict | None, A: pd.DataFrame) -> dict
     return {"weights": w, "stocks": stocks, "missing": [r["symbol"] for r in rows if not have(r["symbol"])]}
 
 
+def _daily_weights(sid: str, A: pd.DataFrame, d: pd.Timestamp, now: dict) -> dict:
+    """What a daily rule holds from this close on; `now` is kept on a day the exchange was shut."""
+    n = A["NIFTY"].loc[:d].dropna()
+    if len(n) < 2 or n.index[-1] != d or n.iloc[-1] == n.iloc[-2]:
+        return now
+    return DAILY[sid](n)
+
+
+def _daily_switch(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
+    """Move a daily rule's slot at this close if its target for the next session changed."""
+    was, w = slot["weights"], _daily_weights(slot["id"], A, d, slot["weights"])
+    if w == was:
+        return
+    v = slot["value"] * (1 - ASSET_COST * sum(abs(w.get(a, 0) - was.get(a, 0)) for a in set(w) | set(was)))
+    slot["hold"] = {a: {"units": v * x / float(A[a][d]), "px": float(A[a][d]), "date": d.date().isoformat()}
+                    for a, x in w.items()}
+    slot.update(weights=w, value=round(v, 4))
+
+
 def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) -> list[dict] | None:
     """Target weights per slot from prices up to that month end; None if the prices aren't complete yet."""
     if A.index[-1] < pd.offsets.BDay().rollback(pd.Timestamp(month)) or \
@@ -99,6 +122,8 @@ def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) ->
                 s["missing"] = st["missing"]
         elif sid in RULE_IDS:
             s.update(stocks=[], rule={"slots": SIGNAL_SLOTS, "since": {}, "orders": None})
+        elif sid in DAILY:
+            s.update(daily=True, weights=_daily_weights(sid, A, A.index[-1], {"CASH": 1.0}))
         elif sid is not None and sid not in rules:
             s["untracked"] = True
         slots.append(s)
@@ -127,6 +152,8 @@ def _trade(led: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
     for s in new:
         prev = old.get(s["id"]) if s["id"] else (spare.pop() if spare else None)
         was = prev["weights"] if prev else {}
+        if s.get("daily"):                                           # today's target, not the one when it was chosen
+            s["weights"] = _daily_weights(s["id"], A, d, was or {"CASH": 1.0})
         turnover = sum(abs(s["weights"].get(a, 0) - was.get(a, 0)) for a in set(was) | set(s["weights"]))
         if s.get("rule") is not None and prev and prev.get("rule") is not None and prev["value"] > 0:
             k = total / SEL["top"] / prev["value"]                   # same rule strategy kept: positions stay, resized
@@ -245,10 +272,17 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
             led["equity"] = sum(s["value"] for s in led["slots"])
         p = led["pending"]
         need = {a for s in p["slots"] for a in s["weights"]} if p else set()
+        if p and any(s.get("daily") for s in p["slots"]):
+            need |= {"NIFTY", "CASH"}
         if p and d > pd.Timestamp(p["decided"]) and all(a in A and pd.notna(A[a][d]) for a in need):
             _trade(led, A, d)
             led["equity"] = sum(s["value"] for s in led["slots"])
             led["started"] = led["started"] or d.date().isoformat()
+        for s in led["slots"]:
+            if s.get("daily"):
+                _daily_switch(s, A, d)
+        if led["slots"]:
+            led["equity"] = sum(s["value"] for s in led["slots"])
         for s in led["slots"]:
             if s.get("rule") is not None:
                 _rule_orders(s, (rules or {}).get(s["id"]), d)

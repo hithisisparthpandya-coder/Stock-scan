@@ -311,19 +311,23 @@ def turn_of_month_days(nifty: pd.Series) -> pd.Series:
     return first | last
 
 
+def turn_of_month_next(nifty: pd.Series) -> dict:
+    """What to hold from the last close in `nifty` into the next session."""
+    s = nifty.dropna()
+    ahead = pd.concat([s, pd.Series([np.inf], index=[s.index[-1] + pd.offsets.BDay()])])     # only its date matters
+    return {"NIFTY": 1.0} if turn_of_month_days(ahead).iloc[-1] else {"CASH": 1.0}
+
+
 def run_turn_of_month(A: pd.DataFrame, cost: float = 0.002) -> tuple[pd.Series, dict]:
     """(month-end equity, what to hold for the next session). Switches at the close before the window opens and
     at the close that ends it; cost on turnover, as in run_allocation (a full swap is a turnover of 2)."""
     nifty = A["NIFTY"].dropna()
-    nxt = nifty.index[-1] + pd.offsets.BDay()
-    ahead = pd.concat([nifty, pd.Series([np.inf], index=[nxt])])     # only its date matters
-    w = {"NIFTY": 1.0} if turn_of_month_days(ahead).iloc[-1] else {"CASH": 1.0}
     hold = turn_of_month_days(nifty)
     px = A.loc[hold.index, ["NIFTY", "CASH"]].pct_change().fillna(0.0)
     r = px["NIFTY"].where(hold, px["CASH"])
     turnover = 2.0 * (hold != hold.shift()).astype(float)
     turnover.iloc[0] = 1.0
-    return month_end(100 * ((1 + r) * (1 - cost * turnover)).cumprod()), w
+    return month_end(100 * ((1 + r) * (1 - cost * turnover)).cumprod()), turn_of_month_next(nifty)
 
 
 def allocation_rules() -> dict:

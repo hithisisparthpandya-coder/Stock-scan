@@ -31,7 +31,7 @@ Everything is research or paper trading: no broker integration, no order placeme
       Pagonidis), as a rule strategy
 - [x] 2026-12-18 Turn-of-month on Nifty (last 4 + first 3 trading days, Etula et al.) · Sell in May (Nov–Apr only,
       Bouman & Jacobsen), as asset strategies
-- [ ] Selector paper ledger: follow the turn-of-month rule day by day (its slot waits in cash, marked untracked)
+- [x] 2026-12-19 Selector paper ledger: follows the turn-of-month rule day by day (its slot used to wait in cash, untracked)
 - [ ] NSE sector-index momentum rotation (top 3 sectors by 6-month return, via sector index funds/ETFs)
 - [ ] Nifty valuation timing (NSE P/E or dividend yield bands) – only if a free point-in-time history exists
 - [ ] Pairs trading in Nifty banks (cointegration, 2σ entry, 0σ exit), paper only
