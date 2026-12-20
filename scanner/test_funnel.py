@@ -266,6 +266,48 @@ def test_telegram_network_outage_does_not_crash_the_scan():
                 os.environ[k] = v
 
 
+def test_missing_nifty_close_is_refetched_on_the_next_run():
+    """NSE publishes the index file after the stock file, so an early scan can store a day without its Nifty
+    close (2026-12-15). Later runs must fill the hole, or the 50/200-day averages stay wrong for months."""
+    import tempfile
+    import run
+
+    class FakeNSE:
+        index_ready = False
+        asked = []
+
+        def bhavcopy(self, d):
+            if d != dt.date(2026, 12, 15):
+                return None
+            return pd.DataFrame({"date": pd.Timestamp(d), "symbol": ["AAA"], "open": [10.0], "high": [11.0], "low": [9.0],
+                                 "close": [10.5], "prev_close": [10.0], "volume": [100]})
+
+        def nifty_close(self, d):
+            self.asked.append(d)
+            return 25800.0 if self.index_ready else None
+
+    old = run.CACHE, run.HIST, run.NIFTY
+    with tempfile.TemporaryDirectory() as tmp:
+        run.CACHE = Path(tmp); run.HIST = run.CACHE / "h.csv.gz"; run.NIFTY = run.CACHE / "n.csv"
+        try:
+            pd.DataFrame({"date": ["2026-12-14"], "symbol": ["AAA"], "open": [10.0], "high": [10.2], "low": [9.8],
+                          "close": [10.0], "prev_close": [9.9], "volume": [90]}).to_csv(run.HIST, index=False, compression="gzip")
+            pd.DataFrame({"date": ["2026-12-14"], "close": [25931.5]}).to_csv(run.NIFTY, index=False)
+            cfg = {"history_trading_days": 300, "backfill_calendar_days": 430}
+            nse = FakeNSE()
+            _, nifty = run.update_history(nse, cfg, dt.date(2026, 12, 15))
+            assert pd.Timestamp("2026-12-15") not in nifty.index
+            nse.index_ready = True
+            _, nifty = run.update_history(nse, cfg, dt.date(2026, 12, 15))
+            assert nifty[pd.Timestamp("2026-12-15")] == 25800.0
+            assert list(nifty.index) == sorted(nifty.index) and nifty[pd.Timestamp("2026-12-14")] == 25931.5
+            nse.asked.clear()
+            run.update_history(nse, cfg, dt.date(2026, 12, 15))
+            assert nse.asked == []                       # nothing missing: no extra requests
+        finally:
+            run.CACHE, run.HIST, run.NIFTY = old
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

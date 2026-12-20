@@ -101,6 +101,15 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
     keep = sorted(hist["date"].unique())[-cfg["history_trading_days"]:]
     hist = hist[hist["date"].isin(keep)]
     hist.to_csv(HIST, index=False, compression="gzip")
+    # NSE publishes the index file after the stock file, so an early scan can store a day without its Nifty close;
+    # re-ask for the last 60 sessions' holes, otherwise the 50/200-day averages stay off until the day ages out
+    for g in [pd.Timestamp(x) for x in keep[-60:] if pd.Timestamp(x) not in nifty.index]:
+        nc = nse.nifty_close(g.date())
+        if nc:
+            nifty[g] = nc
+            print(f"  filled missing Nifty close {g.date()}: {nc}")
+        else:
+            print(f"  WARNING: no Nifty close for {g.date()} yet; using the previous one until NSE publishes it")
     nifty = nifty[~nifty.index.duplicated(keep="last")].sort_index()
     nifty.rename("close").rename_axis("date").to_csv(NIFTY)
     return hist, nifty

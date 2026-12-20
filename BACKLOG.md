@@ -43,6 +43,9 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [ ] Each strategy's live paper record alongside its backtest once 3 months of data exist
 
 ## Done
+- [x] 2026-12-20 Data fix: the delayed 16:42 IST scan on 2026-12-15 ran before NSE published that day's index file, so its
+      Nifty close was skipped silently and never retried (that scan used 12-14's close; the two Nifty 50-day averages
+      then disagreed by ~65 points). Each run now re-asks for missing Nifty closes in the last 60 sessions and logs a warning.
 - [x] 2026-12-16 Health fix: a Telegram network outage (api.telegram.org unreachable) crashed the 14:05 UTC scan, so that
   run's picks were never published. Alerts now retry twice and then give up quietly; the scan always finishes and publishes.
 - [x] 2026-12-13 Data fix: NSE's archive served the previous session's file under holiday names, so 85 holidays since 2019
