@@ -1221,13 +1221,13 @@ def test_selector_change_gets_one_telegram_line():
 
 def test_asset_funds_map_holdings_to_the_top_fund_of_each_bucket():
     import library
-    from global_assets import ASSETS
+    from global_assets import ASSETS, SECTORS
     top = lambda code, name: {"top": [{"code": code, "name": name, "cagr_3y": 9.5}, {"code": 1, "name": "Runner-up"}]}
     mf = {"nav_date": "2026-12-01", "buckets": {"idx_n50": top(118741, "Nifty 50 Fund - Direct Growth"),
                                                   "gold": top(200, "Gold FoF - Direct Growth"),
                                                   "liquid": top(300, "Liquid Fund - Direct Growth")}}
     m = library.asset_funds(mf)
-    assert set(m) == set(ASSETS) | {"CASH"}                      # every asset the strategies can hold is named
+    assert set(m) == set(ASSETS) | set(SECTORS) | {"CASH"}                      # every asset the strategies can hold is named
     assert m["NIFTY"]["fund"] == "Nifty 50 Fund - Direct Growth" and m["NIFTY"]["code"] == 118741
     assert m["NIFTY"]["from"] == "mf" and m["NIFTY"]["nav_date"] == "2026-12-01"
     assert m["GOLD"]["code"] == 200 and m["CASH"]["code"] == 300
@@ -1236,6 +1236,8 @@ def test_asset_funds_map_holdings_to_the_top_fund_of_each_bucket():
         assert m[a].get("code") is None
     for a in ("USBOND", "BTC", "ETH"):
         assert m[a]["note"]
+    for a in SECTORS:
+        assert m[a]["from"] == "named" and "ETF" in m[a]["fund"] and m[a]["note"]
     # no mf.json (or an empty bucket): fall back to the generic description, never crash or invent a fund
     m0 = library.asset_funds(None)
     assert m0["NIFTY"]["from"] == "generic" and m0["NIFTY"].get("code") is None and m0["NIFTY"]["fund"]
@@ -1244,6 +1246,109 @@ def test_asset_funds_map_holdings_to_the_top_fund_of_each_bucket():
     # the library writer attaches the map from the real mf.json
     import bt_report
     assert bt_report.MF.name == "mf.json"
+
+
+def _sector_assets(daily, start="2024-01-01", end="2026-11-30"):
+    """_sel_assets plus the ten sector indices, each growing at its own fixed daily rate (default: flat)."""
+    from global_assets import SECTORS
+    return _sel_assets(start, end, daily={**{a: 0.0 for a in SECTORS}, **daily})
+
+
+def test_sector_rotation_holds_the_top_3_sectors_by_6_month_return():
+    import library
+    from global_assets import SECTORS
+    assert len(SECTORS) == 10                                       # Faber's ten sectors, top three
+    A = _sector_assets({"SEC_IT": .003, "SEC_AUTO": .002, "SEC_METAL": .001, "SEC_BANK": .0005})
+    # Pharma led for years but has gone nowhere for 6 months: only the last 6 months count
+    A["SEC_PHARMA"] = np.where(A.index < "2026-05-01", np.linspace(1, 900, len(A)), 900.0)
+    label, source, market, fn = library.allocation_rules()["sector_rotation"]
+    M = library._monthly(A)
+    w = fn(M, len(M) - 1)
+    assert set(w) == {"SEC_IT", "SEC_AUTO", "SEC_METAL"} and all(abs(x - 1 / 3) < 1e-9 for x in w.values())
+    assert "Faber" in source and market == "Indian sectors (ETFs)"
+    # no cash filter in the rule: it stays in the three best sectors even when all of them fall
+    M2 = library._monthly(_sector_assets({a: -.001 * (k + 1) for k, a in enumerate(SECTORS)}))
+    assert set(fn(M2, len(M2) - 1)) == set(list(SECTORS)[:3])
+
+
+def test_sector_rotation_waits_for_enough_sector_history_and_skips_a_sector_without_prices():
+    import library
+    from global_assets import SECTORS
+    fn = library.allocation_rules()["sector_rotation"][3]
+    A = _sector_assets({a: .001 * (k + 1) for k, a in enumerate(SECTORS)})
+    late = list(SECTORS)[:5]
+    A.loc[:"2025-06-30", late] = np.nan                             # five sectors start in July 2025
+    M = library._monthly(A)
+    at = lambda d: fn(M.loc[:d], len(M.loc[:d]) - 1)
+    assert at("2025-06-30") is None and at("2025-12-31") is None    # five sectors can't give a top three of ten
+    assert at("2026-01-31") is not None
+    assert library.run_allocation(A, fn).index[0] == pd.Timestamp("2026-02-28")
+    best = list(SECTORS)[-1]
+    M.loc["2026-11-30", best] = np.nan                              # the leader's price feed died
+    w = fn(M, len(M) - 1)
+    assert best not in w and len(w) == 3
+    assert fn(M.drop(columns=list(SECTORS)), len(M) - 1) is None
+
+
+def test_global_assets_fetch_adds_sector_indices_in_rupees_and_drops_a_dead_feed():
+    import contextlib, io, types
+    import global_assets as ga
+    idx = pd.bdate_range("2024-01-01", periods=600)
+    tick = [t for t, _, _ in ga.ASSETS.values()] + [ga.FX] + [t for t, _ in ga.SECTORS.values()]
+    raw = pd.DataFrame(100.0, index=idx, columns=tick)
+    raw[ga.FX] = 80.0
+    auto, it = ga.SECTORS["SEC_AUTO"][0], ga.SECTORS["SEC_IT"][0]
+    raw.loc[idx[-3]:, it] = np.nan                                  # a few late days: last close carried
+    raw.loc[idx[-40]:, auto] = np.nan                               # stopped two months ago: not a flat price
+    class Gone:
+        def __init__(self, t): pass
+        def history(self, **k): raise OSError("gone")
+    fake = types.SimpleNamespace(download=lambda t, **k: pd.concat({"Close": raw[list(t)]}, axis=1), Ticker=Gone)
+    had = sys.modules.get("yfinance")
+    sys.modules["yfinance"] = fake
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            A = ga.fetch()
+            raw[auto] = np.nan                                      # never came at all: the other assets still do
+            B = ga.fetch()
+    finally:
+        sys.modules.pop("yfinance")
+        if had is not None:
+            sys.modules["yfinance"] = had
+    assert A["SEC_IT"].iloc[-1] == 100 and A["SP500"].iloc[-1] == 8000       # sectors are already in rupees
+    assert pd.isna(A["SEC_AUTO"].iloc[-1]) and A["SEC_AUTO"].iloc[0] == 100
+    assert B["NIFTY"].notna().all() and ("SEC_AUTO" not in B or B["SEC_AUTO"].isna().all())
+
+
+def test_selector_ledger_tracks_sector_rotation_and_waits_for_every_sector():
+    import selector_ledger as sl
+    A = _sector_assets({"SEC_IT": .003, "SEC_AUTO": .002, "SEC_METAL": .001}, end="2027-02-26")
+    lib = _sel_lib("2026-11-30", ["sector_rotation"])
+    for B in (A.drop(columns="SEC_IT"), A.assign(SEC_IT=A["SEC_IT"].where(A.index < "2026-11-02"))):
+        led = sl.step({}, lib, B, _ts("2026-12-08 14:00"), 35000)    # the leader's prices are missing: don't rank without it
+        assert led["pending"] is None and led["slots"] == []
+        other = sl.step({}, _sel_lib("2026-11-30", ["bh_nifty"]), B, _ts("2026-12-08 14:00"), 35000)
+        assert other["pending"]                                      # strategies without sectors don't wait for them
+    for d in ("2026-12-08", "2026-12-10"):
+        led = sl.step(led, lib, A, _ts(d + " 14:00"), 35000)
+    s = led["slots"][0]
+    assert set(s["weights"]) == {"SEC_IT", "SEC_AUTO", "SEC_METAL"} and not s.get("untracked")
+    v0 = s["value"]
+    led = sl.step(led, lib, A, _ts("2026-12-11 14:00"), 35000)
+    assert abs(led["slots"][0]["value"] / v0 - (1 + (.003 + .002 + .001) / 3)) < 1e-5
+
+
+def test_sector_rotation_is_in_the_library_report():
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    import bt_report
+    from global_assets import SECTORS
+    lib = bt_report.run(hist, nifty, CFG, demo=True).pop("_library")
+    row = next(r for r in lib["strategies"] if r["id"] == "sector_rotation")
+    assert row["all"]["months"] > 24
+    w = lib["current_allocations"]["sector_rotation"]
+    assert len(w) == 3 and set(w) <= set(SECTORS)
+    html = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text()
+    assert all(f"{a}:" in html for a in SECTORS)                     # the app has a plain name for each
 
 
 if __name__ == "__main__":  # noqa

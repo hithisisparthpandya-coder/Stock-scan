@@ -7,7 +7,7 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
   • Only finished daily bars are used (dates before today in UTC), so the record is about one day behind.
   • Costs as in the backtest: 0.5% per switched slot, 0.2% of turnover inside each slot. Unlike the backtest, a
     newly chosen strategy pays full entry turnover.
-  • Asset strategies are tracked. Monthly stock strategies are tracked with the month-end list library.json gives
+  • Asset strategies (sector rotation included) are tracked. Monthly stock strategies are tracked with the month-end list library.json gives
     for that month (equal 1/15 shares, ₹35,000 sizing; a share that can't be priced, and empty places, wait in the
     liquid fund), priced from the scan's split-adjusted closes.
   • Rule-based stock strategies (Turtle, golden cross, RSI-2, Bollinger, NR7) run their own rules inside the slot,
@@ -29,7 +29,7 @@ from pathlib import Path
 import pandas as pd
 
 import jsonsafe
-from global_assets import ASSETS
+from global_assets import ASSETS, SECTORS
 from library import RULE_IDS, SEL, SIGNAL_SLOTS, _monthly, allocation_rules, turn_of_month_next
 
 ASSET_COST = 0.002                    # run_allocation's cost per unit of turnover
@@ -105,8 +105,9 @@ def _daily_switch(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
 
 def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) -> list[dict] | None:
     """Target weights per slot from prices up to that month end; None if the prices aren't complete yet."""
+    needed = [*ASSETS, *(SECTORS if "sector_rotation" in chosen else ())]
     if A.index[-1] < pd.offsets.BDay().rollback(pd.Timestamp(month)) or \
-            any(a not in A or pd.isna(A[a].iloc[-1]) for a in ASSETS):
+            any(a not in A or pd.isna(A[a].iloc[-1]) for a in needed):
         return None
     M, rules, slots = _monthly(A.loc[:month]), allocation_rules(), []
     for sid in (list(chosen) + [None] * SEL["top"])[: SEL["top"]]:

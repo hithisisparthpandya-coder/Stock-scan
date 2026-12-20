@@ -12,6 +12,7 @@ Each one is reduced to a month-end equity curve in rupees, net of costs, so they
   Global assets (in INR)     buy-and-hold, 60/40, inverse-volatility all-weather, Faber trend (10-month
                              average), dual momentum, top-2 rotation, Nov–Apr only and turn-of-month Nifty,
                              an Indian mutual-fund rotation
+  Indian sectors (ETFs)      top 3 of ten NSE sector indices by 6-month return, monthly
   Crypto                     buy-and-hold BTC, BTC trend, BTC/ETH momentum
 
 The selector, at every month end, uses ONLY the months before it: trailing 36-month Sharpe ratio of every
@@ -28,6 +29,8 @@ from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
+
+from global_assets import SECTORS
 
 SEL = {"lookback": 36, "min_hist": 24, "top": 3, "switch_cost": 0.005, "max_crypto": 1}
 SIGNAL_SLOTS = 5          # equal-weight positions for the rule-based stock strategies (₹7,000 each on ₹35,000)
@@ -224,6 +227,7 @@ def monthly_holdings(P: dict, f: dict, cfg: dict, rank_fn, market_filter: bool =
 ASSET_BUCKET = {"NIFTY": "idx_n50", "GOLD": "gold", "CASH": "liquid"}
 OVERSEAS_NOTE = ("Overseas fund-of-funds have paused new money at times under SEBI's industry-wide overseas "
                  "investment limit – check the fund house's latest notice before a lump sum or SIP.")
+SECTOR_NOTE = "Sector ETFs can trade thinly – use a limit order close to the fund's live NAV (iNAV)."
 NAMED_FUNDS = {
     "NIFTY": ("Nifty 50 index fund (direct plan, growth)", ""),
     "GOLD": ("Gold ETF or gold fund-of-fund (direct plan, growth)", ""),
@@ -235,12 +239,22 @@ NAMED_FUNDS = {
                "No Indian fund tracks US Treasuries closely; remittances above ₹10 lakh a year attract TCS."),
     "BTC": ("Bitcoin on an Indian exchange", "30% tax on gains, losses can't be set off, 1% TDS on sales."),
     "ETH": ("Ether on an Indian exchange", "30% tax on gains, losses can't be set off, 1% TDS on sales."),
+    "SEC_AUTO": ("Nippon India Nifty Auto ETF", SECTOR_NOTE),
+    "SEC_BANK": ("Nippon India ETF Nifty Bank BeES", SECTOR_NOTE),
+    "SEC_ENERGY": ("Axis Nifty Energy ETF", SECTOR_NOTE),
+    "SEC_FMCG": ("ICICI Prudential Nifty FMCG ETF", SECTOR_NOTE),
+    "SEC_INFRA": ("ICICI Prudential Nifty Infrastructure ETF", SECTOR_NOTE),
+    "SEC_IT": ("ICICI Prudential Nifty IT ETF", SECTOR_NOTE),
+    "SEC_METAL": ("ICICI Prudential Nifty Metal ETF", SECTOR_NOTE),
+    "SEC_PHARMA": ("Nippon India Nifty Pharma ETF", SECTOR_NOTE),
+    "SEC_PSUBANK": ("Kotak Nifty PSU Bank ETF", SECTOR_NOTE),
+    "SEC_REALTY": ("Motilal Oswal Nifty Realty ETF", SECTOR_NOTE),
 }
 
 
 def asset_funds(mf: dict | None) -> dict:
     """asset → {fund, code, from, note, nav_date}: the real fund to hold for each asset a strategy can pick.
-    from = "mf" (top fund of its mf.json bucket), "named" (a named overseas fund) or "generic" (no ranking)."""
+    from = "mf" (top fund of its mf.json bucket), "named" (a fund named by hand) or "generic" (no ranking)."""
     buckets = (mf or {}).get("buckets") or {}
     out = {}
     for a, (name, note) in NAMED_FUNDS.items():
@@ -390,6 +404,12 @@ def allocation_rules() -> dict:
             return None
         return {"NIFTY": 1.0} if (M.index[-1].month % 12) + 1 in (11, 12, 1, 2, 3, 4) else {"CASH": 1.0}
 
+    def sector_rotation(M, t):
+        pool = [a for a in SECTORS if _ok(M, a, 6)]
+        if len(pool) < 6:                       # a top three needs at least twice as many sectors to choose from
+            return None
+        return {a: 1 / 3 for a in sorted(pool, key=lambda a: _ret(M, a, 6), reverse=True)[:3]}
+
     def btc_trend(M, t):
         if not _ok(M, "BTC", 10):
             return None
@@ -415,6 +435,7 @@ def allocation_rules() -> dict:
         "top2_rotation": ("Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return", "Relative-strength asset rotation", G, top2),
         "sell_in_may": ("Sell in May: Nifty from November to April, liquid fund from May to October", "Bouman & Jacobsen, The Halloween Indicator (American Economic Review, 2002)", G, sell_in_may),
         "mf_rotation": ("Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund", "Relative-strength rotation with funds you can buy in India", "Mutual funds", mf_rotation),
+        "sector_rotation": ("Sector rotation: the 3 strongest of 10 Nifty sectors by 6-month return, monthly", "Mebane Faber, Relative Strength Strategies for Investing (top 3 of 10 sectors, no trend filter)", "Indian sectors (ETFs)", sector_rotation),
         "bh_btc": ("Buy & hold Bitcoin (in rupees)", "Benchmark", "Crypto", bh("BTC")),
         "btc_trend": ("Bitcoin only while above its 10-month average, else cash", "Trend following", "Crypto", btc_trend),
         "crypto_mom": ("Stronger of BTC / ETH by 3-month return if positive, else cash", "Momentum", "Crypto", crypto_mom),
@@ -658,7 +679,7 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
            "n_strategies": len(rows), "oos_start": sp.date().isoformat(),
            "notes": ["Every strategy uses its published textbook settings; none was tuned to this data.",
                      "Stock strategies trade ₹35,000 with whole shares and the app's costs; asset strategies pay 0.2% per unit of turnover.",
-                     "Global assets are in rupees; indices exclude dividends (understates buy-and-hold by ~1–2% a year). Debt/cash = 6% a year.",
+                     "Global assets are in rupees; global and sector indices exclude dividends and fund fees (understates buy-and-hold by ~1–2% a year). Debt/cash = 6% a year.",
                      "The after-tax check charges 20.8% (20% short-term capital gains + 4% cess) on each calendar year's gain, losses carried forward. Crypto (30%, losses can't be set off) and debt (slab rate) would be taxed more; the ₹1.25 lakh long-term exemption isn't applied because a monthly switcher rarely holds a year.",
                      "Crypto: at most one of the selector's three slots. Indian tax on crypto (30% + 1% TDS) is not deducted.",
                      "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",

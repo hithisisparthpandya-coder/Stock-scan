@@ -23,16 +23,32 @@ ASSETS = {
     "BTC": ("BTC-USD", True, "Bitcoin on an Indian exchange (30% tax + 1% TDS)"),
     "ETH": ("ETH-USD", True, "Ether on an Indian exchange (30% tax + 1% TDS)"),
 }
+# NSE sector indices (already in rupees) → (Yahoo ticker, sector name). Ten, as in Faber's sector study, fixed before any
+# test: every long-running NSE sector index an ETF tracks. Left out: Financial Services (mostly the same banks as
+# Nifty Bank) and Media (no fund tracks it, and Yahoo has no history).
+SECTORS = {
+    "SEC_AUTO": ("^CNXAUTO", "Auto"),
+    "SEC_BANK": ("^NSEBANK", "Bank"),
+    "SEC_ENERGY": ("^CNXENERGY", "Energy"),
+    "SEC_FMCG": ("^CNXFMCG", "FMCG"),
+    "SEC_INFRA": ("^CNXINFRA", "Infrastructure"),
+    "SEC_IT": ("^CNXIT", "IT"),
+    "SEC_METAL": ("^CNXMETAL", "Metal"),
+    "SEC_PHARMA": ("^CNXPHARMA", "Pharma"),
+    "SEC_PSUBANK": ("^CNXPSUBANK", "PSU Bank"),
+    "SEC_REALTY": ("^CNXREALTY", "Realty"),
+}
+SECTOR_STALE_DAYS = 10      # a sector feed silent for longer counts as missing, not as a flat price
 FX = "USDINR=X"
 CASH_YIELD = 0.06
 CRYPTO = {"BTC", "ETH"}
 
 
 def fetch(start: str = "2005-01-01", cache: Path | None = None) -> pd.DataFrame | None:
-    """Daily INR closes for ASSETS + CASH. Falls back to the cached copy if Yahoo is unreachable."""
+    """Daily INR closes for ASSETS, SECTORS + CASH. Falls back to the cached copy if Yahoo is unreachable."""
     try:
         import yfinance as yf
-        tick = [t for t, _, _ in ASSETS.values()] + [FX]
+        tick = [t for t, _, _ in ASSETS.values()] + [FX] + [t for t, _ in SECTORS.values()]
         # threads=False: yfinance's shared sqlite cache can fail with "database is locked" in parallel
         raw = yf.download(tick, start=start, auto_adjust=True, progress=False, threads=False)["Close"]
         for t in tick:                       # retry any ticker that came back empty, one at a time
@@ -52,6 +68,9 @@ def fetch(start: str = "2005-01-01", cache: Path | None = None) -> pd.DataFrame 
             if t in raw:
                 s = raw[t].ffill()
                 out[col] = s * fx if usd else s
+        for col, (t, _) in SECTORS.items():
+            if t in raw:
+                out[col] = raw[t].ffill(limit=SECTOR_STALE_DAYS)
         df = pd.DataFrame(out)
         df = df[df.index.dayofweek < 5].dropna(how="all")
         if len(df) < 500 or df["NIFTY"].notna().sum() < 500:
@@ -90,6 +109,8 @@ def demo_assets(years: float = 12.0, seed: int = 5) -> pd.DataFrame:
         if k in CRYPTO:
             s.iloc[: len(idx) // 3] = np.nan          # crypto history starts later
         out[k] = s
+    for k in SECTORS:
+        out[k] = pd.Series(100 * np.exp(np.cumsum(rng.normal(0.10 / 252 - 0.24 ** 2 / 504, 0.24 / np.sqrt(252), len(idx)))), index=idx)
     df = pd.DataFrame(out)
     df["CASH"] = cash_series(idx)
     return df

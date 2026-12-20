@@ -115,7 +115,7 @@ swapping a stale holding (held ≥5 days, never reached +0.5R) for a new signal 
 before the test; shown in the Strategy lab; the live 3-position rule is unchanged.
 
 ## 🧠 Library tab (strategy library + selector – research and paper only)
-35 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
+36 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
 - **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).
 - **Indian stocks – rules:** Turtle 55/20 breakout, Donchian 20/10 breakout, golden cross, Appel MACD(12,26,9) crossover, Wilder ADX(14) > 25 trend, Keltner 10-day channel breakout, Pagonidis IBS mean reversion (IBS < 0.2 above the 200-day, out at IBS > 0.8), Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
 - **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
@@ -125,6 +125,12 @@ before the test; shown in the Strategy lab; the live 3-position rule is unchange
   Sell in May (Nifty November–April, else a liquid fund; Bouman & Jacobsen), turn of the month (Nifty on the last 4 and
   first 3 trading days, else a liquid fund; Etula et al., *Dash for Cash*). Turn of the month runs on daily closes and pays
   the same 0.2% of turnover as the others, on two full switches a month (about 9–10% a year).
+- **Indian sectors (ETFs):** sector rotation – each month end, hold the 3 strongest of 10 Nifty sector indices (Auto, Bank,
+  Energy, FMCG, Infrastructure, IT, Metal, Pharma, PSU Bank, Realty) by 6-month return, a third each (Faber, *Relative
+  Strength Strategies for Investing*; no trend filter, so it stays invested in a falling market). The ten are every
+  long-running NSE sector index an ETF tracks, fixed before testing; Financial Services (mostly the same banks) and Media
+  (no fund) are left out. Index prices from Yahoo: no dividends, ETF fees or tracking error. Many of these ETFs are newer
+  than the index, so the early years could not have been traded this way.
 - **Mutual funds:** Nifty / S&P 500 FoF / gold FoF rotation, else a liquid fund. **Crypto:** BTC buy-and-hold, BTC trend, BTC/ETH momentum.
 
 The **walk-forward selector** picks, at each month end and using only earlier months, the 3 strategies with the best
@@ -139,7 +145,8 @@ today's close would change. Shown in the Library tab, including under a chosen s
 **Which fund to hold** (`asset_funds` in `library.json`): under every asset allocation the Library tab names a real
 fund – Nifty 50, gold and cash map to the top fund of their bucket in `mf.json` (the Mutual funds tab's ranking);
 S&P 500 and Nasdaq 100 name Motilal Oswal / ICICI Prudential fund-of-funds with a warning that overseas FoFs pause
-new money at times under SEBI's industry limit; US bonds and crypto carry their route and tax notes.
+new money at times under SEBI's industry limit; US bonds and crypto carry their route and tax notes;
+each sector names one ETF with a thin-trading warning.
 The **selector paper account** now tracks monthly stock strategies too (their month-end list, 1/15 of the slot
 each, priced from the scan's split-adjusted closes) and, from 2026-12-12, rule-based stock strategies: the slot runs
 the rule itself like a fresh account (5 places of a fifth each, starting in the liquid fund), using the scan's own

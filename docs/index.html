@@ -960,7 +960,8 @@ function fundsHtml(assets){
       (AFUNDS[a].from === "mf" ? ` <span style="opacity:.8">(top of its group, Mutual funds tab)</span>` : "")).join(" · ")}` +
     (notes.length ? `<br>⚠ ${notes.map(esc).join(" ")}` : "") + `</div>`;
 }
-const ASSET_BUY = {NIFTY:"Nifty 50 index fund", SP500:"S&P 500 fund-of-fund", NASDAQ100:"Nasdaq 100 fund-of-fund", GOLD:"Gold ETF / FoF", USBOND:"US Treasury ETF (LRS)", BTC:"Bitcoin", ETH:"Ether", CASH:"Liquid fund"};
+const ASSET_BUY = {NIFTY:"Nifty 50 index fund", SP500:"S&P 500 fund-of-fund", NASDAQ100:"Nasdaq 100 fund-of-fund", GOLD:"Gold ETF / FoF", USBOND:"US Treasury ETF (LRS)", BTC:"Bitcoin", ETH:"Ether",
+  SEC_AUTO:"Nifty Auto", SEC_BANK:"Nifty Bank", SEC_ENERGY:"Nifty Energy", SEC_FMCG:"Nifty FMCG", SEC_INFRA:"Nifty Infrastructure", SEC_IT:"Nifty IT", SEC_METAL:"Nifty Metal", SEC_PHARMA:"Nifty Pharma", SEC_PSUBANK:"Nifty PSU Bank", SEC_REALTY:"Nifty Realty", CASH:"Liquid fund"};
 async function loadLibrary(){
   try{ SEL = await getJSON("ledger_selector.json"); }catch(e){ SEL = null; }
   try{ renderLibrary(await getJSON("library.json")); }
