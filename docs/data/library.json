@@ -39,7 +39,7 @@
    "source": "Benchmark",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 12.5,
+    "cagr_pct": 12.6,
     "vol_pct": 13.8,
     "sharpe": 0.51,
     "max_drawdown_pct": -41.2,
@@ -100,39 +100,6 @@
    }
   },
   {
-   "id": "bh_nasdaq",
-   "label": "Buy & hold Nasdaq 100 (in rupees)",
-   "source": "Benchmark",
-   "market": "Global assets (INR)",
-   "all": {
-    "cagr_pct": 18.4,
-    "vol_pct": 17.4,
-    "sharpe": 0.73,
-    "max_drawdown_pct": -35.5,
-    "months": 261,
-    "start": "2005-03-31",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 18.5,
-    "vol_pct": 16.4,
-    "sharpe": 0.77,
-    "max_drawdown_pct": -35.5,
-    "months": 189,
-    "start": "2005-03-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 18.1,
-    "vol_pct": 19.9,
-    "sharpe": 0.65,
-    "max_drawdown_pct": -26.4,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
    "id": "top2_rotation",
    "label": "Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return",
    "source": "Relative-strength asset rotation",
@@ -158,8 +125,41 @@
    "out_of_sample": {
     "cagr_pct": 13.6,
     "vol_pct": 11.6,
-    "sharpe": 0.65,
+    "sharpe": 0.66,
     "max_drawdown_pct": -13.9,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "bh_nasdaq",
+   "label": "Buy & hold Nasdaq 100 (in rupees)",
+   "source": "Benchmark",
+   "market": "Global assets (INR)",
+   "all": {
+    "cagr_pct": 18.4,
+    "vol_pct": 17.4,
+    "sharpe": 0.73,
+    "max_drawdown_pct": -35.5,
+    "months": 261,
+    "start": "2005-03-31",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 18.5,
+    "vol_pct": 16.4,
+    "sharpe": 0.77,
+    "max_drawdown_pct": -35.5,
+    "months": 189,
+    "start": "2005-03-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 18.2,
+    "vol_pct": 19.9,
+    "sharpe": 0.65,
+    "max_drawdown_pct": -26.4,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -258,7 +258,7 @@
     "cagr_pct": 9.7,
     "vol_pct": 6.1,
     "sharpe": 0.6,
-    "max_drawdown_pct": -6.6,
+    "max_drawdown_pct": -6.5,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -298,6 +298,39 @@
    }
   },
   {
+   "id": "all_weather",
+   "label": "All-weather: Nifty, S&P 500, gold, US bonds weighted by inverse volatility",
+   "source": "Risk parity (Bridgewater-style, simplified)",
+   "market": "Global assets (INR)",
+   "all": {
+    "cagr_pct": 10.9,
+    "vol_pct": 7.1,
+    "sharpe": 0.67,
+    "max_drawdown_pct": -7.0,
+    "months": 250,
+    "start": "2006-02-28",
+    "end": "2026-12-31"
+   },
+   "in_sample": {
+    "cagr_pct": 11.3,
+    "vol_pct": 7.2,
+    "sharpe": 0.72,
+    "max_drawdown_pct": -6.9,
+    "months": 178,
+    "start": "2006-02-28",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 9.9,
+    "vol_pct": 6.9,
+    "sharpe": 0.56,
+    "max_drawdown_pct": -7.0,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
    "id": "donchian20",
    "label": "Donchian breakout (20-day high in, 10-day low out)",
    "source": "Richard Donchian's 4-week rule; Turtle rules (System 1)",
@@ -325,39 +358,6 @@
     "vol_pct": 27.2,
     "sharpe": 0.55,
     "max_drawdown_pct": -36.1,
-    "months": 72,
-    "start": "2020-12-31",
-    "end": "2026-12-31"
-   }
-  },
-  {
-   "id": "all_weather",
-   "label": "All-weather: Nifty, S&P 500, gold, US bonds weighted by inverse volatility",
-   "source": "Risk parity (Bridgewater-style, simplified)",
-   "market": "Global assets (INR)",
-   "all": {
-    "cagr_pct": 10.9,
-    "vol_pct": 7.1,
-    "sharpe": 0.67,
-    "max_drawdown_pct": -7.0,
-    "months": 250,
-    "start": "2006-02-28",
-    "end": "2026-12-31"
-   },
-   "in_sample": {
-    "cagr_pct": 11.3,
-    "vol_pct": 7.2,
-    "sharpe": 0.72,
-    "max_drawdown_pct": -6.9,
-    "months": 178,
-    "start": "2006-02-28",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 9.9,
-    "vol_pct": 6.9,
-    "sharpe": 0.55,
-    "max_drawdown_pct": -7.0,
     "months": 72,
     "start": "2020-12-31",
     "end": "2026-12-31"
@@ -420,7 +420,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 12.2,
+    "cagr_pct": 12.1,
     "vol_pct": 60.2,
     "sharpe": 0.39,
     "max_drawdown_pct": -70.5,
@@ -435,7 +435,7 @@
    "source": "Benchmark",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 8.1,
+    "cagr_pct": 8.2,
     "vol_pct": 20.3,
     "sharpe": 0.2,
     "max_drawdown_pct": -55.1,
@@ -453,9 +453,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 10.6,
-    "vol_pct": 14.3,
-    "sharpe": 0.37,
+    "cagr_pct": 10.7,
+    "vol_pct": 14.2,
+    "sharpe": 0.38,
     "max_drawdown_pct": -14.8,
     "months": 72,
     "start": "2020-12-31",
@@ -487,7 +487,7 @@
    },
    "out_of_sample": {
     "cagr_pct": 9.0,
-    "vol_pct": 8.6,
+    "vol_pct": 8.5,
     "sharpe": 0.37,
     "max_drawdown_pct": -8.3,
     "months": 72,
@@ -585,9 +585,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 9.3,
-    "vol_pct": 13.8,
-    "sharpe": 0.29,
+    "cagr_pct": 9.4,
+    "vol_pct": 13.7,
+    "sharpe": 0.3,
     "max_drawdown_pct": -25.4,
     "months": 72,
     "start": "2020-12-31",
@@ -666,7 +666,7 @@
    "source": "Bouman & Jacobsen, The Halloween Indicator (American Economic Review, 2002)",
    "market": "Global assets (INR)",
    "all": {
-    "cagr_pct": 5.7,
+    "cagr_pct": 5.8,
     "vol_pct": 14.3,
     "sharpe": 0.06,
     "max_drawdown_pct": -29.3,
@@ -684,9 +684,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 6.1,
+    "cagr_pct": 6.2,
     "vol_pct": 10.8,
-    "sharpe": 0.06,
+    "sharpe": 0.07,
     "max_drawdown_pct": -14.8,
     "months": 72,
     "start": "2020-12-31",
@@ -930,10 +930,10 @@
    "source": "Alexander Pagonidis, The IBS Effect: Mean Reversion in Equity ETFs (NAAIM Wagner Award paper)",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -16.4,
-    "vol_pct": 27.2,
+    "cagr_pct": -16.5,
+    "vol_pct": 27.1,
     "sharpe": -0.73,
-    "max_drawdown_pct": -88.3,
+    "max_drawdown_pct": -88.4,
     "months": 131,
     "start": "2016-01-31",
     "end": "2026-12-31"
@@ -948,9 +948,9 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -13.2,
-    "vol_pct": 23.6,
-    "sharpe": -0.73,
+    "cagr_pct": -13.4,
+    "vol_pct": 23.5,
+    "sharpe": -0.74,
     "max_drawdown_pct": -71.8,
     "months": 72,
     "start": "2020-12-31",
@@ -1185,7 +1185,7 @@
   "out_of_sample": {
    "cagr_pct": 15.9,
    "vol_pct": 20.7,
-   "sharpe": 0.53,
+   "sharpe": 0.54,
    "max_drawdown_pct": -32.2,
    "months": 72,
    "start": "2020-12-31",
@@ -1201,9 +1201,9 @@
    ],
    "latest": true,
    "scores": {
-    "faber_trend": 1.2,
-    "mf_rotation": 1.2,
-    "top2_rotation": 1.14
+    "faber_trend": 1.21,
+    "mf_rotation": 1.21,
+    "top2_rotation": 1.15
    },
    "data_to": "2026-12-18"
   },
@@ -1217,9 +1217,9 @@
     ],
     "latest": true,
     "scores": {
-     "faber_trend": 1.2,
-     "mf_rotation": 1.2,
-     "top2_rotation": 1.14
+     "faber_trend": 1.21,
+     "mf_rotation": 1.21,
+     "top2_rotation": 1.15
     },
     "data_to": "2026-12-18"
    },
@@ -1604,24 +1604,24 @@
    "2026-09-30": 3017.3,
    "2026-10-31": 2863.9,
    "2026-11-30": 2743.9,
-   "2026-12-31": 2703.9
+   "2026-12-31": 2709.4
   },
   "sensitivity": {
    "lookback_12m": {
     "label": "12-month lookback",
     "all": {
-     "cagr_pct": 19.7,
-     "vol_pct": 20.6,
-     "sharpe": 0.7,
+     "cagr_pct": 19.2,
+     "vol_pct": 20.3,
+     "sharpe": 0.68,
      "max_drawdown_pct": -29.5,
      "months": 236,
      "start": "2007-04-30",
      "end": "2026-12-31"
     },
     "out_of_sample": {
-     "cagr_pct": 13.9,
+     "cagr_pct": 14.3,
      "vol_pct": 16.1,
-     "sharpe": 0.53,
+     "sharpe": 0.55,
      "max_drawdown_pct": -21.4,
      "months": 72,
      "start": "2020-12-31",
@@ -1631,16 +1631,16 @@
    "lookback_24m": {
     "label": "24-month lookback",
     "all": {
-     "cagr_pct": 16.3,
-     "vol_pct": 19.7,
-     "sharpe": 0.57,
+     "cagr_pct": 15.6,
+     "vol_pct": 19.4,
+     "sharpe": 0.54,
      "max_drawdown_pct": -37.2,
      "months": 236,
      "start": "2007-04-30",
      "end": "2026-12-31"
     },
     "out_of_sample": {
-     "cagr_pct": 4.5,
+     "cagr_pct": 4.6,
      "vol_pct": 17.1,
      "sharpe": 0.0,
      "max_drawdown_pct": -37.2,
@@ -1673,7 +1673,7 @@
    "switch_cost_1pct": {
     "label": "1% switch cost",
     "all": {
-     "cagr_pct": 17.1,
+     "cagr_pct": 17.2,
      "vol_pct": 20.9,
      "sharpe": 0.58,
      "max_drawdown_pct": -40.0,
@@ -1787,7 +1787,7 @@
  },
  "nifty": {
   "all": {
-   "cagr_pct": 8.8,
+   "cagr_pct": 8.9,
    "vol_pct": 20.6,
    "sharpe": 0.23,
    "max_drawdown_pct": -55.1,
@@ -1805,9 +1805,9 @@
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 10.6,
-   "vol_pct": 14.3,
-   "sharpe": 0.37,
+   "cagr_pct": 10.7,
+   "vol_pct": 14.2,
+   "sharpe": 0.38,
    "max_drawdown_pct": -14.8,
    "months": 72,
    "start": "2020-12-31",
@@ -2045,7 +2045,7 @@
    "2026-09-30": 450.5,
    "2026-10-31": 459.1,
    "2026-11-30": 520.8,
-   "2026-12-31": 511.0
+   "2026-12-31": 512.4
   }
  },
  "best_in_hindsight": {
@@ -2073,10 +2073,10 @@
    "CASH": 0.4
   },
   "all_weather": {
-   "NIFTY": 0.142,
-   "SP500": 0.198,
-   "GOLD": 0.11,
-   "USBOND": 0.55
+   "NIFTY": 0.141,
+   "SP500": 0.197,
+   "GOLD": 0.109,
+   "USBOND": 0.553
   },
   "faber_trend": {
    "NIFTY": 0.25,
@@ -3327,7 +3327,7 @@
   "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
   "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."
  ],
- "generated_at": "2026-12-19T00:04+05:30",
+ "generated_at": "2026-12-20T15:53+05:30",
  "demo": false,
  "assets_ok": true,
  "asset_funds": {
