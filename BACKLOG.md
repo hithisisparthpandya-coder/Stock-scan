@@ -34,7 +34,8 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [x] 2026-12-19 Selector paper ledger: follows the turn-of-month rule day by day (its slot used to wait in cash, untracked)
 - [x] 2026-12-20 NSE sector-index momentum rotation (top 3 of 10 sectors by 6-month return, via sector ETFs; Faber), tracked
       by the selector paper ledger like the other asset strategies
-- [ ] Nifty valuation timing (NSE P/E or dividend yield bands) – only if a free point-in-time history exists
+- [x] 2026-12-22 Nifty valuation timing: Franklin India Dynamic PE Ratio FoF's P/E band table on Nifty 50's month-end P/E
+      from NSE's archived daily index files (point in time, 2012 on), as an asset strategy tracked by the selector ledger
 - [ ] Pairs trading in Nifty banks (cointegration, 2σ entry, 0σ exit), paper only
 - [ ] Gold / Nifty ratio switch · Crypto: BTC weekly trend, BTC dominance switch
 - [ ] Post-results drift – only once a results-date history is collected

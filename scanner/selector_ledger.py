@@ -109,6 +109,10 @@ def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) ->
     if A.index[-1] < pd.offsets.BDay().rollback(pd.Timestamp(month)) or \
             any(a not in A or pd.isna(A[a].iloc[-1]) for a in needed):
         return None
+    if "pe_bands" in chosen and A.index[-1] < pd.Timestamp(month) + 7 * pd.offsets.BDay():
+        pe = A["NIFTY_PE"].loc[:month].dropna() if "NIFTY_PE" in A else pd.Series(dtype=float)
+        if pe.empty or pe.index[-1].to_period("M") != pd.Period(month, freq="M"):
+            return None              # that month's P/E isn't in yet: wait up to 7 sessions, then the rule's own fallback
     M, rules, slots = _monthly(A.loc[:month]), allocation_rules(), []
     for sid in (list(chosen) + [None] * SEL["top"])[: SEL["top"]]:
         w = rules[sid][3](M, len(M) - 1) if sid in rules else None

@@ -113,4 +113,8 @@ def demo_assets(years: float = 12.0, seed: int = 5) -> pd.DataFrame:
         out[k] = pd.Series(100 * np.exp(np.cumsum(rng.normal(0.10 / 252 - 0.24 ** 2 / 504, 0.24 / np.sqrt(252), len(idx)))), index=idx)
     df = pd.DataFrame(out)
     df["CASH"] = cash_series(idx)
+    # Nifty 50 P/E on each month's last day: around 20, higher after Nifty has run up (own generator: the prices above stay as they were)
+    n = df["NIFTY"]
+    pe = 20 * n / n.rolling(750, min_periods=1).mean() * np.exp(np.random.default_rng(seed + 1).normal(0, .05, len(idx)))
+    df["NIFTY_PE"] = pe.where(pd.Series(idx.to_period("M"), index=idx).ne(pd.Series(idx.to_period("M"), index=idx).shift(-1)))
     return df

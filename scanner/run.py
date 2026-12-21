@@ -365,6 +365,14 @@ def main():
         lib_path = OUT.parent / "library.json"
         lib = json.loads(lib_path.read_text()) if lib_path.exists() else None
         assets = None if args.demo else fetch_assets(start=f"{now.year - 4}-01-01", cache=CACHE / "global.csv")
+        if assets is not None and lib and "pe_bands" in json.dumps(lib.get("selector", {})):
+            try:   # the valuation-timing strategy needs NSE's recent month-end Nifty P/E
+                from valuation import nifty_pe_history, with_pe
+                start = (pd.Timestamp(now.date()) - pd.DateOffset(months=4)).strftime("%Y-%m")
+                assets = with_pe(assets, nifty_pe_history(nse, CACHE / "nifty_pe.csv", start=start,
+                                                          today=pd.Timestamp(now.date())))
+            except Exception as e:
+                print("Nifty P/E unavailable:", type(e).__name__, e)
         sel = update_selector(OUT.parent / "ledger_selector.json", lib, assets, cfg["capital"], demo=args.demo,
                               stocks=P["C"],          # split-adjusted closes for the stock strategies
                               rule_source=lambda ids: rule_signals(P, feat, cfg, ids))

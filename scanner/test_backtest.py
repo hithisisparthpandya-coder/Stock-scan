@@ -1351,6 +1351,134 @@ def test_sector_rotation_is_in_the_library_report():
     assert all(f"{a}:" in html for a in SECTORS)                     # the app has a plain name for each
 
 
+
+# ---- Nifty valuation timing (Franklin India Dynamic PE Ratio FoF bands, month-end Nifty 50 P/E as NSE published it)
+def _pe_assets(pes: dict, start="2023-01-02", end="2024-12-31"):
+    """Flat Nifty + liquid fund, with NSE's Nifty 50 P/E on the given month ends ("YYYY-MM": pe)."""
+    A = _flat_assets(start, end)
+    A["NIFTY_PE"] = np.nan
+    for m, pe in pes.items():
+        A.loc[A.index[A.index.to_period("M") == pd.Period(m)][-1], "NIFTY_PE"] = pe
+    return A
+
+
+def test_pe_bands_follow_the_published_table_band_by_band():
+    import library
+    label, source, market, fn = library.allocation_rules()["pe_bands"]
+    assert "Franklin" in source and market == "Global assets (INR)"
+    # equity = middle of each published band's range: ≤12 → 90–100%, 12–16 → 70–90%, … , above 28 → 0–10%
+    for pe, eq in [(9, .95), (12, .95), (12.01, .80), (16, .80), (17, .60), (20, .60), (21.3, .40), (24, .40),
+                   (25, .20), (28, .20), (28.3, .05), (33.6, .05)]:
+        M = library._monthly(_pe_assets({"2023-06": pe}, end="2023-06-30"))
+        w = fn(M, len(M) - 1)
+        assert w == {"NIFTY": eq, "CASH": round(1 - eq, 2)}, (pe, w)
+
+
+def test_pe_bands_wait_for_a_pe_and_never_use_a_stale_or_later_one():
+    import library
+    fn = library.allocation_rules()["pe_bands"][3]
+    M = library._monthly(_pe_assets({"2023-06": 13, "2023-09": 27}))
+    assert fn(M.loc[:"2023-05"], 4) is None                         # no P/E yet: the strategy hasn't started
+    assert fn(M.loc[:"2023-06"], 5)["NIFTY"] == .80
+    assert fn(M.loc[:"2023-08"], 7)["NIFTY"] == .80                 # a missing month-end file: last P/E, up to 2 months old
+    assert fn(M.loc[:"2023-09"], 8)["NIFTY"] == .20
+    assert fn(M.loc[:"2023-12"], 11) is None                        # silent for 3 months: don't trade on it
+    e = library.run_allocation(_pe_assets({m: 30 for m in pd.period_range("2023-01", "2024-12", freq="M").astype(str)}),
+                               fn, cost=0.0)
+    assert e.index[0] == pd.Timestamp("2023-02-28")                 # the curve starts once the first P/E exists
+
+
+def _index_file(date: str, pe, name="Nifty 50"):
+    d = pd.Timestamp(date)
+    return ("Index Name,Index Date,Open Index Value,High Index Value,Low Index Value,Closing Index Value,Points Change,"
+            "Change(%),Volume,Turnover (Rs. Cr.),P/E,P/B,Div Yield\n"
+            f"Nifty Bank,{d:%d-%m-%Y},1,1,1,1,0,0,1,1,15.1,2.1,0.9\n"
+            f"{name},{d:%d-%m-%Y},1,1,1,25000,0,0,1,1,{pe},3.2,1.3\n").encode()
+
+
+class _FakeNSE:
+    """Serves NSE's daily index file for `files` {served-as date: (date inside the file, P/E)}; logs every request."""
+    def __init__(self, files):
+        import types
+        self.files, self.asked, self.types = files, [], types
+
+    def get(self, url, tries=3, timeout=30):
+        d = pd.to_datetime(url.rsplit("_", 1)[1][:8], format="%d%m%Y").date().isoformat()
+        self.asked.append(d)
+        if d not in self.files:
+            return None
+        inside, pe = self.files[d]
+        return self.types.SimpleNamespace(content=_index_file(inside, pe), status_code=200)
+
+
+def test_nifty_pe_history_reads_month_end_index_files_and_caches_finished_months(tmp=None):
+    import tempfile
+    import valuation
+    files = {"2024-01-31": ("2024-01-31", 22.5),
+             "2024-02-29": ("2024-02-28", 23.0),    # a holiday served under the month-end name: the file's own date counts
+             "2024-03-28": ("2024-03-28", 21.0),    # 29 March missing (holiday): step back to the last file of the month
+             "2024-04-30": ("2024-04-30", "-"),     # a file without a P/E is no P/E
+             "2024-04-29": ("2024-04-29", 20.4),
+             "2024-05-09": ("2024-05-09", 19.9)}    # the month in progress: its latest file so far
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = Path(tmp) / "nifty_pe.csv"
+        nse = _FakeNSE(files)
+        v = valuation.nifty_pe_history(nse, cache, start="2024-01", today=pd.Timestamp("2024-05-10"))
+        assert v.to_dict() == {pd.Timestamp("2024-01-31"): 22.5, pd.Timestamp("2024-02-28"): 23.0,
+                               pd.Timestamp("2024-03-28"): 21.0, pd.Timestamp("2024-04-29"): 20.4,
+                               pd.Timestamp("2024-05-09"): 19.9}
+        assert "2024-05-10" not in nse.asked                        # today's file isn't out at scan time: never asked
+        again = _FakeNSE(files)
+        v2 = valuation.nifty_pe_history(again, cache, start="2024-01", today=pd.Timestamp("2024-05-10"))
+        assert v2.equals(v) and set(again.asked) <= {f"2024-05-{d:02d}" for d in range(1, 10)}   # finished months come from the cache
+
+
+def test_nifty_pe_history_retries_a_recent_missing_month_but_not_an_old_one():
+    import tempfile
+    import valuation
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = Path(tmp) / "nifty_pe.csv"
+        nse = _FakeNSE({"2024-03-28": ("2024-03-28", 21.0)})
+        v = valuation.nifty_pe_history(nse, cache, start="2023-12", today=pd.Timestamp("2024-04-03"))
+        assert list(v) == [21.0]
+        late = _FakeNSE({"2024-03-28": ("2024-03-28", 21.0), "2024-02-29": ("2024-02-29", 23.0),
+                         "2023-12-29": ("2023-12-29", 24.0)})
+        v2 = valuation.nifty_pe_history(late, cache, start="2023-12", today=pd.Timestamp("2024-04-03"))
+        # February was missing only a month ago: asked again and found; December was given up on
+        assert v2.to_dict() == {pd.Timestamp("2024-02-29"): 23.0, pd.Timestamp("2024-03-28"): 21.0}
+        assert "2023-12-29" not in late.asked
+
+
+def test_with_pe_puts_each_pe_on_the_assets_last_day_of_that_month():
+    import valuation
+    A = _flat_assets("2024-01-01", "2024-04-30").drop(index=pd.Timestamp("2024-03-29"))
+    pe = pd.Series({pd.Timestamp("2024-02-29"): 23.0, pd.Timestamp("2024-03-29"): 21.0, pd.Timestamp("2024-05-02"): 20.0})
+    B = valuation.with_pe(A, pe)
+    assert B.drop(columns="NIFTY_PE").equals(A) and B.index.equals(A.index)
+    assert B["NIFTY_PE"].dropna().to_dict() == {pd.Timestamp("2024-02-29"): 23.0, pd.Timestamp("2024-03-28"): 21.0}
+    assert valuation.with_pe(A, None).equals(A) and valuation.with_pe(None, pe) is None
+
+
+def test_pe_bands_is_in_the_library_report_and_the_selector_ledger():
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    import bt_report
+    import selector_ledger as sl
+    lib = bt_report.run(hist, nifty, CFG, demo=True).pop("_library")
+    row = next(r for r in lib["strategies"] if r["id"] == "pe_bands")
+    assert row["all"]["months"] > 24
+    assert set(lib["current_allocations"]["pe_bands"]) == {"NIFTY", "CASH"}
+    A = _sel_assets("2026-06-01", "2026-12-10")
+    A["NIFTY_PE"] = np.nan
+    early = sl.step({}, _sel_lib("2026-11-30", ["pe_bands"]), A, _ts("2026-12-08 14:00"), 35000)
+    assert early["pending"] is None                                 # November's P/E not in yet: wait, don't guess
+    A.loc["2026-10-30", "NIFTY_PE"], A.loc["2026-11-30", "NIFTY_PE"] = 26.0, 21.3
+    led = {}
+    for d in ("2026-12-08", "2026-12-10"):
+        led = sl.step(led, _sel_lib("2026-11-30", ["pe_bands"]), A, _ts(d + " 14:00"), 35000)
+    assert led["slots"][0]["weights"] == {"NIFTY": .40, "CASH": .60}
+    assert abs(led["slots"][0]["value"] - 35000 / 3) < 50
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

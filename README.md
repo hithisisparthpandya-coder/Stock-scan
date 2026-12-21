@@ -115,7 +115,7 @@ swapping a stale holding (held ≥5 days, never reached +0.5R) for a new signal 
 before the test; shown in the Strategy lab; the live 3-position rule is unchanged.
 
 ## 🧠 Library tab (strategy library + selector – research and paper only)
-36 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
+37 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
 - **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).
 - **Indian stocks – rules:** Turtle 55/20 breakout, Donchian 20/10 breakout, golden cross, Appel MACD(12,26,9) crossover, Wilder ADX(14) > 25 trend, Keltner 10-day channel breakout, Pagonidis IBS mean reversion (IBS < 0.2 above the 200-day, out at IBS > 0.8), Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
 - **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
@@ -125,6 +125,11 @@ before the test; shown in the Strategy lab; the live 3-position rule is unchange
   Sell in May (Nifty November–April, else a liquid fund; Bouman & Jacobsen), turn of the month (Nifty on the last 4 and
   first 3 trading days, else a liquid fund; Etula et al., *Dash for Cash*). Turn of the month runs on daily closes and pays
   the same 0.2% of turnover as the others, on two full switches a month (about 9–10% a year).
+  Valuation timing (from 2026-12-22): each month end, Nifty 50's P/E sets the Nifty share by the band table of Franklin
+  India Dynamic PE Ratio FoF (P/E ≤ 12 → 95%, 12–16 → 80%, 16–20 → 60%, 20–24 → 40%, 24–28 → 20%, above 28 → 5%: the
+  middle of each published range), the rest in a liquid fund. The P/E is the one NSE printed that day in its archived
+  daily index file (`scanner/valuation.py`), so it is point in time; the archive starts in 2012, so this curve does too.
+  NSE switched the P/E to consolidated earnings in 2021 and the series is used as published, break included.
 - **Indian sectors (ETFs):** sector rotation – each month end, hold the 3 strongest of 10 Nifty sector indices (Auto, Bank,
   Energy, FMCG, Infrastructure, IT, Metal, Pharma, PSU Bank, Realty) by 6-month return, a third each (Faber, *Relative
   Strength Strategies for Investing*; no trend filter, so it stays invested in a falling market). The ten are every

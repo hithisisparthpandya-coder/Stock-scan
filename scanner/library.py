@@ -302,6 +302,12 @@ def _ret(M, a, months):
     return M[a].iloc[-1] / M[a].iloc[-1 - months] - 1
 
 
+# ---- valuation timing: Franklin India Dynamic PE Ratio FoF's table (Nifty 50 month-end P/E band → equity range).
+# Equity is the middle of each published range (≤12: 90–100%, 12–16: 70–90%, 16–20: 50–70%, 20–24: 30–50%,
+# 24–28: 10–30%, above 28: 0–10%); the rest sits in the liquid fund. Fixed from the scheme document, never fitted.
+PE_BANDS = ((12, .95), (16, .80), (20, .60), (24, .40), (28, .20), (float("inf"), .05))
+
+
 # ---- turn of the month: trades inside the month, so it runs on daily closes instead of month-end weights
 TOM = ("Nifty only on the last 4 and first 3 trading days of each month, else liquid fund",
        "Turn-of-the-month effect: Etula, Rinne, Suominen & Vaittinen, Dash for Cash (Review of Financial Studies, 2020)",
@@ -410,6 +416,15 @@ def allocation_rules() -> dict:
             return None
         return {a: 1 / 3 for a in sorted(pool, key=lambda a: _ret(M, a, 6), reverse=True)[:3]}
 
+    def pe_bands(M, t):
+        if "NIFTY_PE" not in M or "NIFTY" not in M or pd.isna(M["NIFTY"].iloc[-1]):
+            return None
+        pe = M["NIFTY_PE"].iloc[-3:].dropna()          # a missing month-end file: the last P/E, up to 2 months old
+        if pe.empty:
+            return None
+        eq = next(w for hi, w in PE_BANDS if pe.iloc[-1] <= hi)
+        return {"NIFTY": eq, "CASH": round(1 - eq, 2)}
+
     def btc_trend(M, t):
         if not _ok(M, "BTC", 10):
             return None
@@ -434,6 +449,9 @@ def allocation_rules() -> dict:
         "dual_momentum": ("Dual momentum: stronger of Nifty / S&P 500 if it beats cash over 12 months, else US bonds", "Gary Antonacci, Dual Momentum Investing", G, dual),
         "top2_rotation": ("Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return", "Relative-strength asset rotation", G, top2),
         "sell_in_may": ("Sell in May: Nifty from November to April, liquid fund from May to October", "Bouman & Jacobsen, The Halloween Indicator (American Economic Review, 2002)", G, sell_in_may),
+        "pe_bands": ("Valuation: Nifty / liquid fund by the Nifty 50 P/E band each month end (P/E ≤ 12 → 95% Nifty … above 28 → 5%)",
+                     "Franklin India Dynamic PE Ratio Fund of Funds allocation table (scheme document until Oct 2019); Nifty P/E as NSE published it",
+                     G, pe_bands),
         "mf_rotation": ("Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund", "Relative-strength rotation with funds you can buy in India", "Mutual funds", mf_rotation),
         "sector_rotation": ("Sector rotation: the 3 strongest of 10 Nifty sectors by 6-month return, monthly", "Mebane Faber, Relative Strength Strategies for Investing (top 3 of 10 sectors, no trend filter)", "Indian sectors (ETFs)", sector_rotation),
         "bh_btc": ("Buy & hold Bitcoin (in rupees)", "Benchmark", "Crypto", bh("BTC")),

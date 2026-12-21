@@ -373,6 +373,15 @@ def run_library(P: dict, f: dict, cfg: dict, nifty: pd.Series, split, demo: bool
         import library
         from global_assets import demo_assets, fetch
         assets = demo_assets() if demo else fetch(cache=LONG / "global.csv")
+        if not demo and assets is not None:
+            try:   # Nifty 50 month-end P/E from NSE's daily index files, for the valuation-timing strategy
+                from nse import NSE
+                from valuation import nifty_pe_history, with_pe
+                pe = nifty_pe_history(NSE(), LONG / "nifty_pe.csv", start="2012-01", today=pd.Timestamp.now(tz=IST).tz_localize(None))
+                print(f"Nifty P/E: {len(pe)} month ends, {pe.index[0].date() if len(pe) else '-'} → {pe.index[-1].date() if len(pe) else '-'}")
+                assets = with_pe(assets, pe)
+            except Exception as e:
+                print("Nifty P/E unavailable:", type(e).__name__, e)
         if assets is not None and "NIFTY" in assets and assets["NIFTY"].notna().sum() > 500:
             nifty_long = assets["NIFTY"].dropna()
         else:
