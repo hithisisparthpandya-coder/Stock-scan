@@ -2,17 +2,17 @@
  "demo": false,
  "strategy": "adaptive",
  "started": "2026-11-20",
- "last_date": "2026-12-18",
+ "last_date": "2026-12-21",
  "capital": 35000,
- "equity": 35161.51,
- "return_pct": 0.46,
+ "equity": 35115.86,
+ "return_pct": 0.33,
  "metrics": {
   "start": "2026-11-20",
-  "end": "2026-12-18",
-  "total_return_pct": 0.5,
-  "cagr_pct": 6.2,
+  "end": "2026-12-21",
+  "total_return_pct": 0.3,
+  "cagr_pct": 4.0,
   "max_drawdown_pct": -0.6,
-  "sharpe": 1.55,
+  "sharpe": 1.08,
   "trades": 0
  },
  "open_positions": [
@@ -21,43 +21,27 @@
    "qty": 11,
    "entry": 382.15,
    "stop": 352.32,
-   "last": 385.0,
+   "last": 383.65,
    "entry_date": "2026-12-10",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": 23.0,
-   "r": 0.07
+   "unrealized": 8.0,
+   "r": 0.02
   },
   {
    "symbol": "MOTILALOFS",
    "qty": 4,
    "entry": 1279.5,
    "stop": 1194.7,
-   "last": 1316.7,
+   "last": 1309.0,
    "entry_date": "2026-12-10",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": 139.0,
-   "r": 0.41
+   "unrealized": 108.0,
+   "r": 0.32
   }
  ],
- "queued": [
-  {
-   "symbol": "ACE",
-   "limit": 1394.71,
-   "stop": 1285.74
-  },
-  {
-   "symbol": "SHREEJISPG",
-   "limit": 967.88,
-   "stop": 890.39
-  },
-  {
-   "symbol": "GROWW",
-   "limit": 248.58,
-   "stop": 229.16
-  }
- ],
+ "queued": [],
  "recent_trades": [],
  "events_latest": [],
  "events_log": [
@@ -85,14 +69,15 @@
   "2026-12-15": 35023.71,
   "2026-12-16": 34825.21,
   "2026-12-17": 34976.61,
-  "2026-12-18": 35161.51
+  "2026-12-18": 35161.51,
+  "2026-12-21": 35115.86
  },
  "sim": {
   "cash": 25659.71,
   "peak": 35161.51,
   "halt_until": -1,
-  "n": 19,
-  "equity": 35161.51,
+  "n": 20,
+  "equity": 35115.86,
   "positions": {
    "NYKAA": {
     "sym": "NYKAA",
@@ -111,7 +96,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.1625879986590689,
-    "last_close": 385.0,
+    "last_close": 383.65,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -134,42 +119,14 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.5955188679245286,
-    "last_close": 1316.7,
+    "last_close": 1309.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 10.236
    }
   },
-  "pending": [
-   {
-    "symbol": "ACE",
-    "stop": 1285.74,
-    "setup": "Breakout from base",
-    "limit": 1394.709,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "SHREEJISPG",
-    "stop": 890.39,
-    "setup": "Breakout from base",
-    "limit": 967.8829999999999,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "GROWW",
-    "stop": 229.16,
-    "setup": "Breakout from base",
-    "limit": 248.5812,
-    "risk": 0.01,
-    "regime": "green",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": []
  }
 }

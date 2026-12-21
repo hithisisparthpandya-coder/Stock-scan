@@ -2,67 +2,80 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-18",
+ "last_date": "2026-12-21",
  "capital": 35000,
- "equity": 34278.3,
- "return_pct": -2.06,
+ "equity": 33924.17,
+ "return_pct": -3.07,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-18",
-  "total_return_pct": -2.1,
-  "cagr_pct": -19.1,
-  "max_drawdown_pct": -2.9,
-  "sharpe": -2.49,
-  "trades": 5,
-  "trades_per_year": 50.7,
+  "end": "2026-12-21",
+  "total_return_pct": -3.1,
+  "cagr_pct": -25.4,
+  "max_drawdown_pct": -3.2,
+  "sharpe": -3.45,
+  "trades": 6,
+  "trades_per_year": 56.2,
   "win_rate_pct": 0.0,
-  "avg_r": -1.001,
+  "avg_r": -0.858,
   "avg_win_r": 0.0,
-  "avg_loss_r": -1.0,
+  "avg_loss_r": -0.86,
   "profit_factor": 0.0,
-  "max_losing_streak": 5,
-  "avg_days_held": 7.0
+  "max_losing_streak": 6,
+  "avg_days_held": 9.2
  },
  "open_positions": [
-  {
-   "symbol": "LGEINDIA",
-   "qty": 4,
-   "entry": 1703.98,
-   "stop": 1703.98,
-   "last": 1785.7,
-   "entry_date": "2026-11-23",
-   "setup": "Pullback to support",
-   "partial_done": false,
-   "unrealized": 313.0,
-   "r": 1.02
-  },
   {
    "symbol": "KPRMILL",
    "qty": 6,
    "entry": 1245.4,
    "stop": 1202.36,
-   "last": 1258.9,
+   "last": 1238.3,
    "entry_date": "2026-12-11",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 66.0,
-   "r": 0.26
+   "unrealized": -58.0,
+   "r": -0.22
   },
   {
    "symbol": "ASTRAMICRO",
    "qty": 4,
    "entry": 1763.1,
    "stop": 1692.69,
-   "last": 1795.6,
+   "last": 1827.1,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 116.0,
-   "r": 0.41
+   "unrealized": 242.0,
+   "r": 0.86
   }
  ],
- "queued": [],
+ "queued": [
+  {
+   "symbol": "ACUTAAS",
+   "limit": 4399.66,
+   "stop": 4124.87
+  },
+  {
+   "symbol": "LUMAXTECH",
+   "limit": 2511.37,
+   "stop": 2330.29
+  }
+ ],
  "recent_trades": [
+  {
+   "symbol": "LGEINDIA",
+   "entry_date": "2026-11-23",
+   "exit_date": "2026-12-21",
+   "entry": 1703.98,
+   "exit": 1703.98,
+   "qty": 4,
+   "pnl": -43.55,
+   "r": -0.143,
+   "reason": "breakeven/trail stop",
+   "setup": "Pullback to support",
+   "regime": "amber",
+   "days": 20
+  },
   {
    "symbol": "GESHIP",
    "entry_date": "2026-11-16",
@@ -134,7 +147,9 @@
    "days": 1
   }
  ],
- "events_latest": [],
+ "events_latest": [
+  "2026-12-21: SOLD LGEINDIA 4 @ ₹1,703.98 (breakeven/trail stop) → −₹44 (-0.14R)"
+ ],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -148,7 +163,8 @@
   "2026-12-10: SOLD LODHA 3 @ ₹1,168.63 (stop) → −₹320 (-1.11R)",
   "2026-12-11: BOUGHT KPRMILL 6 @ ₹1,245.40, stop ₹1,202.36",
   "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)",
-  "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69"
+  "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69",
+  "2026-12-21: SOLD LGEINDIA 4 @ ₹1,703.98 (breakeven/trail stop) → −₹44 (-0.14R)"
  ],
  "equity_curve": {
   "2026-11-12": 35000.0,
@@ -177,38 +193,16 @@
   "2026-12-15": 34026.1,
   "2026-12-16": 34071.4,
   "2026-12-17": 34128.5,
-  "2026-12-18": 34278.3
+  "2026-12-18": 34278.3,
+  "2026-12-21": 33924.17
  },
  "sim": {
-  "cash": 12399.7,
+  "cash": 19185.97,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 25,
-  "equity": 34278.3,
+  "n": 26,
+  "equity": 33924.17,
   "positions": {
-   "LGEINDIA": {
-    "sym": "LGEINDIA",
-    "qty": 4,
-    "entry": 1703.976371308017,
-    "stop": 1703.976371308017,
-    "R": 74.77910098452874,
-    "risk_amt": 305.4399999999996,
-    "entry_n": 6,
-    "entry_date": "2026-11-23",
-    "setup": "Pullback to support",
-    "regime": "amber",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": true,
-    "be_next": true,
-    "exit_next": null,
-    "mfe": 1.732083255705101,
-    "last_close": 1785.7,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 13.92
-   },
    "KPRMILL": {
     "sym": "KPRMILL",
     "qty": 6,
@@ -226,7 +220,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.6761152416356826,
-    "last_close": 1258.9,
+    "last_close": 1238.3,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -248,15 +242,34 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.6376935094446837,
-    "last_close": 1795.6,
+    "mfe": 0.9359465984945352,
+    "last_close": 1827.1,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 14.1048
    }
   },
-  "pending": [],
+  "pending": [
+   {
+    "symbol": "ACUTAAS",
+    "stop": 4124.87,
+    "setup": "Pullback to support",
+    "limit": 4399.661,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "LUMAXTECH",
+    "stop": 2330.29,
+    "setup": "Pullback to support",
+    "limit": 2511.3650000000002,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   }
+  ],
   "trades": [
    {
     "symbol": "IIFLCAPS",
@@ -327,6 +340,20 @@
     "setup": "Pullback to support",
     "regime": "amber",
     "days": 22
+   },
+   {
+    "symbol": "LGEINDIA",
+    "entry_date": "2026-11-23",
+    "exit_date": "2026-12-21",
+    "entry": 1703.98,
+    "exit": 1703.98,
+    "qty": 4,
+    "pnl": -43.55,
+    "r": -0.143,
+    "reason": "breakeven/trail stop",
+    "setup": "Pullback to support",
+    "regime": "amber",
+    "days": 20
    }
   ]
  }

@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-18",
+ "last_date": "2026-12-21",
  "capital": 35000,
- "equity": 34353.62,
- "return_pct": -1.85,
+ "equity": 34062.82,
+ "return_pct": -2.68,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-18",
-  "total_return_pct": -1.8,
-  "cagr_pct": -49.4,
-  "max_drawdown_pct": -2.1,
-  "sharpe": -6.0,
+  "end": "2026-12-21",
+  "total_return_pct": -2.7,
+  "cagr_pct": -53.4,
+  "max_drawdown_pct": -3.0,
+  "sharpe": -7.83,
   "trades": 3,
-  "trades_per_year": 109.6,
+  "trades_per_year": 84.3,
   "win_rate_pct": 0.0,
   "avg_r": -0.757,
   "avg_win_r": 0.0,
@@ -29,49 +29,71 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 79.32,
+   "last": 78.53,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -25.0,
-   "r": -0.07
+   "unrealized": -82.0,
+   "r": -0.23
+  },
+  {
+   "symbol": "J&KBANK",
+   "qty": 60,
+   "entry": 140.95,
+   "stop": 135.74,
+   "last": 137.32,
+   "entry_date": "2026-12-21",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": -235.0,
+   "r": -0.75
   }
  ],
  "queued": [
   {
-   "symbol": "J&KBANK",
-   "limit": 142.05,
-   "stop": 135.74
+   "symbol": "TATACOMM",
+   "limit": 1771.04,
+   "stop": 1712.39
   },
   {
-   "symbol": "STUDDS",
-   "limit": 475.2,
-   "stop": 454.76
+   "symbol": "EMCURE",
+   "limit": 2238.36,
+   "stop": 2162.04
   },
   {
-   "symbol": "BANCOINDIA",
-   "limit": 730.13,
-   "stop": 689.73
+   "symbol": "ACE",
+   "limit": 1331.38,
+   "stop": 1285.74
   },
   {
-   "symbol": "HCLTECH",
-   "limit": 1460.56,
-   "stop": 1362.35
+   "symbol": "LAXMIDENTL",
+   "limit": 212.74,
+   "stop": 203.97
   },
   {
-   "symbol": "MEDPLUS",
-   "limit": 638.88,
-   "stop": 599.29
+   "symbol": "NAUKRI",
+   "limit": 1249.57,
+   "stop": 1201.56
   },
   {
-   "symbol": "HDFCLIFE",
-   "limit": 602.67,
-   "stop": 573.02
+   "symbol": "NATCOPHARM",
+   "limit": 862.29,
+   "stop": 814.01
   },
   {
-   "symbol": "GMMPFAUDLR",
-   "limit": 1614.59,
-   "stop": 1520.16
+   "symbol": "TITAN",
+   "limit": 4789.42,
+   "stop": 4537.2
+  },
+  {
+   "symbol": "NETWEB",
+   "limit": 4519.24,
+   "stop": 4339.19
+  },
+  {
+   "symbol": "SUNTECK",
+   "limit": 346.83,
+   "stop": 316.71
   }
  ],
  "recent_trades": [
@@ -119,7 +141,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)"
+  "2026-12-21: BOUGHT J&KBANK 60 @ ₹140.95, stop ₹135.74"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
@@ -128,7 +150,8 @@
   "2026-12-10: SOLD ANTHEM 8 @ ₹1,020.00 (breakeven/trail stop) → −₹49 (-0.22R)",
   "2026-12-11: SOLD WOCKPHARMA 3 @ ₹2,355.00 (stop (gap)) → −₹180 (-0.91R)",
   "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06",
-  "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)"
+  "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)",
+  "2026-12-21: BOUGHT J&KBANK 60 @ ₹140.95, stop ₹135.74"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -139,14 +162,15 @@
   "2026-12-15": 34603.79,
   "2026-12-16": 34569.71,
   "2026-12-17": 34510.07,
-  "2026-12-18": 34353.62
+  "2026-12-18": 34353.62,
+  "2026-12-21": 34062.82
  },
  "sim": {
-  "cash": 28721.9,
+  "cash": 20247.99,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 7,
-  "equity": 34353.62,
+  "n": 8,
+  "equity": 34062.82,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -165,75 +189,116 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.5693877551020431,
-    "last_close": 79.32,
+    "last_close": 78.53,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 11.29184
+   },
+   "J&KBANK": {
+    "sym": "J&KBANK",
+    "qty": 60,
+    "entry": 140.95,
+    "stop": 135.74,
+    "R": 5.2099999999999795,
+    "risk_amt": 312.5999999999988,
+    "entry_n": 8,
+    "entry_date": "2026-12-21",
+    "setup": "Order block retest",
+    "regime": "green",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.0,
+    "last_close": 137.32,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 16.914
    }
   },
   "pending": [
    {
-    "symbol": "J&KBANK",
-    "stop": 135.74,
+    "symbol": "TATACOMM",
+    "stop": 1712.39,
     "setup": "Order block retest",
-    "limit": 142.04639999999998,
+    "limit": 1771.035,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "STUDDS",
-    "stop": 454.76,
+    "symbol": "EMCURE",
+    "stop": 2162.04,
     "setup": "Order block retest",
-    "limit": 475.205,
+    "limit": 2238.3619999999996,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "BANCOINDIA",
-    "stop": 689.73,
+    "symbol": "ACE",
+    "stop": 1285.74,
     "setup": "Order block retest",
-    "limit": 730.129,
+    "limit": 1331.382,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "HCLTECH",
-    "stop": 1362.35,
+    "symbol": "LAXMIDENTL",
+    "stop": 203.97,
     "setup": "Order block retest",
-    "limit": 1460.561,
+    "limit": 212.7363,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "MEDPLUS",
-    "stop": 599.29,
+    "symbol": "NAUKRI",
+    "stop": 1201.56,
     "setup": "Order block retest",
-    "limit": 638.8755,
+    "limit": 1249.5720000000001,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "HDFCLIFE",
-    "stop": 573.02,
+    "symbol": "NATCOPHARM",
+    "stop": 814.01,
     "setup": "Order block retest",
-    "limit": 602.667,
+    "limit": 862.2875,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "GMMPFAUDLR",
-    "stop": 1520.16,
+    "symbol": "TITAN",
+    "stop": 4537.2,
     "setup": "Order block retest",
-    "limit": 1614.586,
+    "limit": 4789.42,
     "risk": 0.01,
-    "regime": "green",
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "NETWEB",
+    "stop": 4339.19,
+    "setup": "Order block retest",
+    "limit": 4519.245,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "SUNTECK",
+    "stop": 316.71,
+    "setup": "Order block retest",
+    "limit": 346.834,
+    "risk": 0.01,
+    "regime": "amber",
     "partial_R": 2.0
    }
   ],
