@@ -944,6 +944,15 @@ function holdingsHtml(x){
     if(x.sell_next_open.length) t += `<div class="sub" style="margin:6px 0 0">Sell at the next open: ${x.sell_next_open.map(esc).join(", ")}</div>`;
     return t + `<div class="sub" style="margin:4px 0 0">${x.hold.length}/${x.slots} slots · after the ${fmtDate(x.as_of)} close</div>`;
   }
+  if(x.kind === "pairs"){
+    const pr = p => `${open(p.long)} long · ${open(p.short)} short`;
+    let t = x.hold.length ? x.hold.map(h => `<div class="sub" style="margin:4px 0 0">${pr(h)} · since ${fmtDate(h.since)} · z ${num(h.z_entry)} → ${num(h.z)} · ${sg(h.ret_pct)}</div>`).join("")
+                          : `<div class="sub" style="margin:4px 0 0">No open pair – all ${x.slots} slots in cash.</div>`;
+    if(x.open_next.length) t += `<div class="sub" style="margin:6px 0 0">Open at the next open: ${x.open_next.map(p => `${esc(p.long)} long / ${esc(p.short)} short (z ${num(p.z)})`).join(" · ")}</div>`;
+    if(x.close_next.length) t += `<div class="sub" style="margin:6px 0 0">Close at the next open: ${x.close_next.map(p => `${esc(p.a)} / ${esc(p.b)}`).join(" · ")}</div>`;
+    t += `<div class="sub" style="margin:6px 0 0">Watched pairs: ${x.pairs.length ? x.pairs.map(p => `${esc(p.a)} / ${esc(p.b)} (z ${num(p.z)})`).join(" · ") : "none passed the cointegration test"}</div>`;
+    return t + `<div class="sub" style="margin:4px 0 0">${x.hold.length}/${x.slots} slots · pairs re-chosen ${fmtDate(x.formed_on)}, next in ${x.days_to_reformation} sessions · after the ${fmtDate(x.as_of)} close · the short leg is paper only</div>`;
+  }
   if(x.cash) return `<div class="sub" style="margin:4px 0 0">In cash for the month – Nifty was below its 200-day average at the ${fmtDate(x.picked_on)} month end.</div>`;
   const nw = (x.today||[]).map(h => h.symbol).filter(s => !x.hold.some(h => h.symbol === s));
   return (x.hold.length ? `<div class="chips">${x.hold.map(h => open(h.symbol)).join("")}</div>` : `<div class="sub" style="margin:4px 0 0">No stock fits a ₹${x.slot} slot.</div>`) +
@@ -1003,7 +1012,7 @@ function renderLibrary(d){
   h += `<h2>Recent choices</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(S.recent||[]).map(x => `<li><b>${fmtDate(x.month)}</b>: ${x.chosen.length ? x.chosen.map(id => esc((byId[id]||{}).label ? byId[id].label.split(" (")[0].split(":")[0] : id)).join(" · ") : "cash"}</li>`).join("")}</ul></div>`;
   const CH = d.current_holdings || {};
   if(Object.keys(CH).length) h += `<h2>What the stock strategies hold</h2><div class="card">` + Object.entries(CH).map(([id, x]) =>
-      `<details style="padding:6px 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer"><b>${esc(((byId[id]||{}).label || id).split(" (")[0])}</b> <span class="sub">${x.kind === "rules" ? `${x.hold.length}/${x.slots}` : x.cash ? "cash" : x.hold.length}</span></summary>${holdingsHtml(x)}</details>`).join("") +
+      `<details style="padding:6px 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer"><b>${esc(((byId[id]||{}).label || id).split(" (")[0])}</b> <span class="sub">${x.kind === "rules" || x.kind === "pairs" ? `${x.hold.length}/${x.slots}` : x.cash ? "cash" : x.hold.length}</span></summary>${holdingsHtml(x)}</details>`).join("") +
     `<p class="sub" style="margin:8px 0 0">Tap a stock to see its chart. Paper and research only – not buy signals, no orders are placed.</p></div>`;
   h += `<h2>How it was tested</h2><div class="card rules"><ul style="margin:0;padding-left:18px">${(d.notes||[]).map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
   h += `</div></div>`;

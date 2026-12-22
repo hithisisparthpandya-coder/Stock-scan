@@ -18,7 +18,8 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
   • Turn of the month trades inside the month, so its slot is checked at every close: Nifty if the next session is in
     the window, else the liquid fund; each switch pays 0.2% of turnover, as in the backtest. Nothing trades on an
     exchange holiday (an unchanged Nifty close), so around one a switch can come a day late.
-  • The app's swing funnels are not tracked: their slot waits in the liquid fund and is marked "untracked".
+  • The app's swing funnels and the bank pairs strategy are not tracked yet: their slot waits in the liquid fund and is
+    marked "untracked".
 """
 from __future__ import annotations
 

@@ -115,9 +115,17 @@ swapping a stale holding (held ≥5 days, never reached +0.5R) for a new signal 
 before the test; shown in the Strategy lab; the live 3-position rule is unchanged.
 
 ## 🧠 Library tab (strategy library + selector – research and paper only)
-37 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
+38 published strategies, each with its textbook settings (nothing tuned), turned into monthly equity curves in rupees:
 - **Indian stocks – swing:** the app's funnels (baseline, adaptive, breakouts only, order blocks).
 - **Indian stocks – rules:** Turtle 55/20 breakout, Donchian 20/10 breakout, golden cross, Appel MACD(12,26,9) crossover, Wilder ADX(14) > 25 trend, Keltner 10-day channel breakout, Pagonidis IBS mean reversion (IBS < 0.2 above the 200-day, out at IBS > 0.8), Connors RSI-2, Bollinger reversion, Crabel NR7 breakout.
+- **Indian stocks – pairs (from 2026-12-23):** pairs trading in the 14 Nifty Bank stocks (Gatev, Goetzmann &
+  Rouwenhorst, 2006). Every 6 months, the last 12 months of log closes are tested pair by pair with the Engle–Granger
+  cointegration test at 5% (critical value −3.34); the 5 strongest pairs with a positive hedge ratio are watched for the
+  next 6 months. When a pair's spread is more than 2σ from its mean at the close, the rich bank is sold and the cheap one
+  bought at the next open (β-weighted, one fifth of equity per pair); it closes when the spread crosses back through its
+  mean, or at the end of the 6 months. The app's costs on every leg. Paper only: an overnight short in India needs stock
+  futures or stock lending, whose fees and margin aren't charged; today's 14 banks are used for every year (hindsight).
+  The selector paper ledger doesn't follow it yet (its slot would wait in the liquid fund, marked untracked).
 - **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
   52-week high, 1-month reversal – top 15 of the 200 most-traded stocks.
 - **Global assets (INR, Yahoo data):** buy-and-hold Nifty / S&P 500 / Nasdaq 100 / gold, 60/40, all-weather

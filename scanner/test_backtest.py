@@ -1479,6 +1479,105 @@ def test_pe_bands_is_in_the_library_report_and_the_selector_ledger():
     assert abs(led["slots"][0]["value"] - 35000 / 3) < 50
 
 
+# ---------------------------------------------------------------- pairs trading in Nifty banks
+def _pair_panel(n=420, shock=None, seed=7):
+    """HDFCBANK follows ICICIBANK (cointegrated, beta 1.2 on logs) with a small stationary gap; SBIN is an
+    independent random walk. `shock`: {day: extra log gap on HDFCBANK} to push the spread out and back."""
+    from strategy import build_panel
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range("2024-01-01", periods=n)
+    lb = np.log(500) + np.cumsum(rng.normal(0, 0.01, n))
+    gap = 0.004 * np.sin(np.arange(n)) + rng.normal(0, 0.0003, n)     # stationary and bounded: never 2σ by itself
+    la = 0.3 + 1.2 * lb + gap
+    for d, x in (shock or {}).items():
+        la[d] += x
+    ls = np.log(600) + np.cumsum(rng.normal(0, 0.012, n))
+    rows = []
+    for i, d in enumerate(idx):
+        for s, l in (("HDFCBANK", la), ("ICICIBANK", lb), ("SBIN", ls)):
+            c = float(np.exp(l[i]))
+            rows.append({"date": d, "symbol": s, "open": c, "high": c, "low": c, "close": c,
+                         "prev_close": float(np.exp(l[max(i - 1, 0)])), "volume": 1e6, "turnover_cr": 100.0})
+    return build_panel(pd.DataFrame(rows))
+
+
+def test_engle_granger_finds_a_cointegrated_pair_and_rejects_independent_walks():
+    from library import PAIRS, engle_granger
+    P = _pair_panel()
+    L = np.log(P["C"].iloc[:252])
+    eg = engle_granger(L["HDFCBANK"].values, L["ICICIBANK"].values)
+    assert eg["t_stat"] < PAIRS["crit"] and abs(eg["beta"] - 1.2) < 0.1 and eg["sd"] > 0
+    assert engle_granger(L["SBIN"].values, L["ICICIBANK"].values)["t_stat"] > PAIRS["crit"]
+    assert PAIRS["formation"] == 252 and PAIRS["trading"] == 126 and PAIRS["entry_z"] == 2.0 and PAIRS["exit_z"] == 0.0
+
+
+def test_pairs_enter_beyond_2_sigma_at_the_next_open_and_exit_when_the_spread_crosses_its_mean():
+    from library import run_pairs
+    # day 260: HDFCBANK jumps 8% rich vs ICICIBANK (≫ 2σ); day 270 the gap is gone (spread back through 0)
+    shock = {d: 0.08 for d in range(260, 270)}
+    P = _pair_panel(shock=shock)
+    st = {}
+    zero = dict(ZERO, bt_capital=35000)
+    e = run_pairs(P, zero, ["HDFCBANK", "ICICIBANK", "SBIN"], 0, state=st)
+    tr = st["trades"]
+    assert tr, "the 2-sigma gap should open a trade"
+    t = next(x for x in tr if x["entry_i"] == 261)                    # signal at the day-260 close, trade at 261's open
+    assert t["short"] == "HDFCBANK" and t["long"] == "ICICIBANK"      # rich leg sold, cheap leg bought
+    assert 270 <= t["exit_i"] <= 272 and t["pnl"] > 0                 # closed at the open after the spread crosses back
+    assert not any(x["entry_i"] < 253 for x in tr)                    # nothing traded before the first formation
+    assert all(p["a"] != "SBIN" and p["b"] != "SBIN" for p in st["pairs"])
+    assert abs(e.iloc[0] - 35000) < 1e-6 and e.iloc[-1] > 35000
+
+
+def test_pairs_close_everything_at_the_end_of_the_trading_period():
+    from library import run_pairs
+    shock = {d: 0.08 for d in range(370, 420)}                        # opens at day 371, never reverts
+    P = _pair_panel(shock=shock)
+    st = {}
+    run_pairs(P, ZERO, ["HDFCBANK", "ICICIBANK", "SBIN"], 0, state=st)
+    t = next(x for x in st["trades"] if x["entry_i"] == 371)
+    assert t["exit_i"] == 378                                          # formed at day 251, period ends at 377 → next open
+
+
+def test_pairs_have_no_look_ahead():
+    from library import run_pairs
+    P = _pair_panel(shock={d: 0.08 for d in range(260, 270)})
+    Q = {k: v.copy() for k, v in P.items()}
+    for k in ("O", "H", "L", "C"):
+        Q[k].iloc[300:] *= 1.5
+    a = run_pairs(P, ZERO, ["HDFCBANK", "ICICIBANK", "SBIN"], 0)
+    b = run_pairs(Q, ZERO, ["HDFCBANK", "ICICIBANK", "SBIN"], 0)
+    assert np.allclose(a.iloc[:300].values, b.iloc[:300].values)
+
+
+def test_pairs_holdings_report_the_pairs_and_open_trades():
+    from library import NIFTY_BANK, pairs_holdings, run_pairs
+    assert len(NIFTY_BANK) == 14 and "YESBANK" in NIFTY_BANK and "UNIONBANK" in NIFTY_BANK
+    P = _pair_panel(n=376, shock={d: 0.08 for d in range(366, 376)})   # ends before the day-377 re-formation
+    st = {}
+    run_pairs(P, ZERO, ["HDFCBANK", "ICICIBANK", "SBIN"], 0, state=st)
+    h = pairs_holdings(P, st)
+    assert h["kind"] == "pairs" and h["slots"] == 5 and h["as_of"] == P["C"].index[-1].date().isoformat()
+    assert [(p["a"], p["b"]) for p in h["pairs"]] == [("HDFCBANK", "ICICIBANK")]
+    assert len(h["hold"]) == 1 and h["hold"][0]["short"] == "HDFCBANK" and h["hold"][0]["z"] > 2
+    assert h["formed_on"] == P["C"].index[251].date().isoformat()
+
+
+def test_pairs_strategy_is_in_the_library_report():
+    from library import NIFTY_BANK
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    ren = {f"LNG{i + 1:03d}": b for i, b in enumerate(NIFTY_BANK)}
+    hist = hist.assign(symbol=hist["symbol"].replace(ren))
+    import bt_report
+    lib = bt_report.run(hist, nifty, CFG, demo=True).pop("_library")
+    row = next(r for r in lib["strategies"] if r["id"] == "pairs_banks")
+    assert row["market"] == "Indian stocks – pairs" and "Gatev" in row["source"] and row["all"]["months"] > 12
+    h = lib["current_holdings"]["pairs_banks"]
+    assert h["kind"] == "pairs" and h["formed_on"] and all(p["a"] in NIFTY_BANK for p in h["pairs"])
+    html = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text()
+    assert 'x.kind === "pairs"' in html                                 # the Library tab knows how to show it
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

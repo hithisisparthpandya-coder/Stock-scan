@@ -7,6 +7,8 @@ Each one is reduced to a month-end equity curve in rupees, net of costs, so they
   Indian stocks – rules      Turtle breakout, Donchian 20/10, golden cross, MACD(12,26,9), ADX(14) trend,
                              Keltner channel, IBS reversion, RSI-2, Bollinger reversion, NR7 breakout
                              (equal-weight slots, buy next open, exit next open when the exit rule fires)
+  Indian stocks – pairs      cointegrated pairs of Nifty Bank stocks: long one, short the other beyond 2σ,
+                             out at the mean (Gatev et al. 12-month formation / 6-month trading)
   Indian stocks – monthly    momentum (vol-adjusted, 12-1, with market filter), low volatility, 52-week high,
                              1-month reversal: top 15 of the 200 most-traded stocks, rebalanced monthly
   Global assets (in INR)     buy-and-hold, 60/40, inverse-volatility all-weather, Faber trend (10-month
@@ -160,6 +162,140 @@ def signal_rules(P: dict, f: dict, cfg: dict) -> dict:
         "nr7_breakout": {"label": "NR7 breakout (narrowest range in 7 days, then a close above its high, above the 50-day)", "source": "Toby Crabel, Day Trading with Short Term Price Patterns",
                          "entry": a(nr7.shift(1) & (C > H.shift(1)) & (C > sma50)), "exit": a(C < sma20), "rank": mom, "max_hold": 20},
     }
+
+
+# ============================================================== Indian stocks: pairs trading in Nifty banks
+# Gatev, Goetzmann & Rouwenhorst (2006): 12-month formation, 6-month trading, open at 2σ, close when the spread
+# crosses back (0σ), close everything at the end of the trading period. Pairs are chosen by the Engle–Granger
+# cointegration test (Engle & Granger 1987; Vidyamurthy 2004) at 5%: MacKinnon's critical value for two series
+# with a constant is about -3.34. All fixed in advance from those sources, never fitted.
+NIFTY_BANK = ("HDFCBANK", "ICICIBANK", "SBIN", "KOTAKBANK", "AXISBANK", "INDUSINDBK", "BANKBARODA", "PNB", "AUBANK",
+              "FEDERALBNK", "IDFCFIRSTB", "CANBK", "YESBANK", "UNIONBANK")     # the 14 members since 31 Dec 2025
+PAIRS = {"formation": 252, "trading": 126, "entry_z": 2.0, "exit_z": 0.0, "slots": SIGNAL_SLOTS, "crit": -3.34}
+
+
+def engle_granger(a: np.ndarray, b: np.ndarray) -> dict:
+    """Engle–Granger on log prices: a = alpha + beta·b + e by least squares, then an ADF test (one lag) on e."""
+    X = np.column_stack([np.ones(len(b)), b])
+    (alpha, beta), *_ = np.linalg.lstsq(X, a, rcond=None)
+    e = a - alpha - beta * b
+    de = np.diff(e)
+    y, Z = de[1:], np.column_stack([e[1:-1], de[:-1]])
+    g, *_ = np.linalg.lstsq(Z, y, rcond=None)
+    res = y - Z @ g
+    s2 = float(res @ res) / max(1, len(y) - 2)
+    var = s2 * np.linalg.inv(Z.T @ Z)[0, 0]
+    t = float(g[0] / math.sqrt(var)) if var > 0 else 0.0
+    return {"alpha": float(alpha), "beta": float(beta), "t_stat": t, "sd": float(e.std(ddof=1))}
+
+
+def form_pairs(L: pd.DataFrame, k: int = PAIRS["slots"]) -> list[dict]:
+    """The k most strongly cointegrated pairs (5% level, positive hedge ratio) in a window of log closes."""
+    ok = [s for s in L.columns if L[s].notna().all()]
+    out = []
+    for x in range(len(ok)):
+        for y in range(x + 1, len(ok)):
+            a, b = sorted((ok[x], ok[y]))
+            eg = engle_granger(L[a].values, L[b].values)
+            if eg["t_stat"] < PAIRS["crit"] and eg["beta"] > 0 and eg["sd"] > 0:
+                out.append({"a": a, "b": b, **eg})
+    return sorted(out, key=lambda p: p["t_stat"])[:k]
+
+
+def run_pairs(P: dict, cfg: dict, symbols, start_i: int, state: dict | None = None) -> pd.Series:
+    """Paper pairs portfolio: k slots of equity/k, each pair beta-weighted (₹ in A = slot/(1+β), in B = β·slot/(1+β)),
+    one leg long and one short. Signals on the close, trades at the next open, the app's costs on every leg.
+    Returns daily equity; `state` gets the current pairs, open trades, orders for the next open and all trades."""
+    syms = [s for s in symbols if s in P["C"].columns]
+    O, C = P["O"][syms].values, P["C"][syms].values
+    idx, T = P["C"].index, len(P["C"].index)
+    F, Tr, k, ez = PAIRS["formation"], PAIRS["trading"], PAIRS["slots"], PAIRS["entry_z"]
+    col = {s: n for n, s in enumerate(syms)}
+    cs = cfg["cost_per_side"] + cfg["slippage_per_side"]
+    cash, last = float(cfg["bt_capital"]), np.full(len(syms), np.nan)
+    pairs, formed, opn, trades, eq = [], None, {}, [], []
+    to_open, to_close = [], []
+    next_form = max(start_i, F - 1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        LC = np.log(np.where(C > 0, C, np.nan))
+
+    def z_of(p, i):
+        la, lb = LC[i, col[p["a"]]], LC[i, col[p["b"]]]
+        return (la - p["alpha"] - p["beta"] * lb) / p["sd"]
+
+    for i in range(start_i, T):
+        o = O[i]
+        px = lambda j: o[j] if o[j] > 0 else last[j]
+        for key in to_close:
+            t = opn.pop(key)
+            ja, jb = col[t["a"]], col[t["b"]]
+            pa, pb = px(ja), px(jb)
+            cash += t["qa"] * pa + t["qb"] * pb - cs * (abs(t["qa"]) * pa + abs(t["qb"]) * pb) - cfg["dp_charge"]
+            pnl = t["qa"] * (pa - t["pa"]) + t["qb"] * (pb - t["pb"]) - cs * (abs(t["qa"]) * (pa + t["pa"]) + abs(t["qb"]) * (pb + t["pb"]))
+            trades.append({"long": t["long"], "short": t["short"], "entry_i": t["entry_i"], "exit_i": i,
+                           "pnl": float(pnl), "ret_pct": round(float(pnl / t["slot"] * 100), 2)})
+        equity_prev = cash + sum(t["qa"] * last[col[t["a"]]] + t["qb"] * last[col[t["b"]]] for t in opn.values())
+        for p, side, z in to_open:          # side +1: long A / short B (spread too low); -1: short A / long B
+            ja, jb = col[p["a"]], col[p["b"]]
+            if len(opn) >= k or not (o[ja] > 0 and o[jb] > 0):
+                continue
+            slot = equity_prev / k
+            qa = side * slot / (1 + p["beta"]) / o[ja]
+            qb = -side * slot * p["beta"] / (1 + p["beta"]) / o[jb]
+            cash -= qa * o[ja] + qb * o[jb] + cs * (abs(qa) * o[ja] + abs(qb) * o[jb])
+            opn[(p["a"], p["b"])] = {"a": p["a"], "b": p["b"], "qa": qa, "qb": qb, "pa": o[ja], "pb": o[jb], "side": side,
+                                     "slot": slot, "entry_i": i, "z_entry": z, "missing": 0, "p": p,
+                                     "long": p["a"] if side > 0 else p["b"], "short": p["b"] if side > 0 else p["a"]}
+        to_open, to_close = [], []
+        c = C[i]
+        good = c > 0
+        last = np.where(good, c, last)
+        for t in opn.values():
+            t["missing"] = 0 if good[col[t["a"]]] and good[col[t["b"]]] else t["missing"] + 1
+        eq.append(cash + sum(t["qa"] * last[col[t["a"]]] + t["qb"] * last[col[t["b"]]] for t in opn.values()))
+        if i >= next_form:                  # end of a trading period (or the first formation): close all, re-form
+            to_close = list(opn)
+            pairs = form_pairs(pd.DataFrame(LC[i - F + 1: i + 1], columns=syms))
+            formed, next_form = i, i + Tr
+            continue
+        for key, t in opn.items():
+            z = z_of(t["p"], i)
+            if t["missing"] > 5 or (t["side"] < 0 and z <= PAIRS["exit_z"]) or (t["side"] > 0 and z >= PAIRS["exit_z"]):
+                to_close.append(key)
+        free = k - len(opn) + len(to_close)
+        cand = []
+        for p in pairs:
+            if (p["a"], p["b"]) in opn:
+                continue
+            z = z_of(p, i)
+            if np.isfinite(z) and abs(z) > ez:
+                cand.append((p, -1 if z > 0 else 1, float(z)))
+        to_open = sorted(cand, key=lambda x: -abs(x[2]))[:max(0, free)]
+    if state is not None:
+        state.update(pairs=pairs, formed_i=formed, trades=trades, buy=to_open, sell=list(to_close),
+                     holding=[{**{x: t[x] for x in ("long", "short", "entry_i", "z_entry", "side")},
+                               "ret_pct": round(float((t["qa"] * (last[col[t["a"]]] - t["pa"]) + t["qb"] * (last[col[t["b"]]] - t["pb"]))
+                                                      / t["slot"] * 100), 1),
+                               "z": round(float(z_of(t["p"], T - 1)), 2)} for t in opn.values()],
+                     z_now={(p["a"], p["b"]): z_of(p, T - 1) for p in pairs})
+    return pd.Series(eq, index=idx[start_i:start_i + len(eq)], dtype=float)
+
+
+def pairs_holdings(P: dict, state: dict) -> dict:
+    idx = P["C"].index
+    d = lambda i: idx[i].date().isoformat()
+    zn = state.get("z_now", {})
+    r2 = lambda x: round(float(x), 2) if x is not None and np.isfinite(x) else None
+    return {"kind": "pairs", "as_of": d(-1), "slots": PAIRS["slots"],
+            "formed_on": d(state["formed_i"]) if state.get("formed_i") is not None else None,
+            "days_to_reformation": (state["formed_i"] + PAIRS["trading"] - (len(idx) - 1)) if state.get("formed_i") is not None else None,
+            "pairs": [{"a": p["a"], "b": p["b"], "beta": round(p["beta"], 3), "t_stat": round(p["t_stat"], 2),
+                       "z": r2(zn.get((p["a"], p["b"])))} for p in state.get("pairs", [])],
+            "hold": [{"long": h["long"], "short": h["short"], "since": d(h["entry_i"]), "z_entry": r2(h["z_entry"]),
+                      "z": h["z"], "ret_pct": h["ret_pct"]} for h in state.get("holding", [])],
+            "open_next": [{"long": p["a"] if s > 0 else p["b"], "short": p["b"] if s > 0 else p["a"], "z": r2(z)}
+                          for p, s, z in state.get("buy", [])],
+            "close_next": [{"a": a, "b": b} for a, b in state.get("sell", [])]}
 
 
 # ============================================================== Indian stocks: monthly rankings
@@ -604,6 +740,18 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
             holdings[sid] = rule_holdings(P, st)
     print(f"library: rule strategies ({time.time() - t0:.0f}s)")
 
+    # --- pairs trading in the Nifty Bank stocks (long one bank, short another)
+    banks = [b for b in NIFTY_BANK if b in P["C"].columns]
+    if len(banks) >= 2:
+        st = {}
+        add("pairs_banks", "Pairs trading in Nifty Bank stocks (cointegrated pairs, in beyond 2σ, out at the mean)",
+            "Gatev, Goetzmann & Rouwenhorst, Pairs Trading (Review of Financial Studies, 2006): 12-month formation, "
+            "6-month trading; Engle–Granger cointegration test at 5% (Vidyamurthy, Pairs Trading, 2004)",
+            "Indian stocks – pairs", run_pairs(P, cfg, banks, warm, state=st))
+        if "pairs_banks" in curves:
+            holdings["pairs_banks"] = pairs_holdings(P, st)
+    print(f"library: pairs ({time.time() - t0:.0f}s)")
+
     # --- monthly portfolios
     for sid, label, source, kw in [
             ("m_mom_voladj", "Top-15 volatility-adjusted momentum, monthly", "NSE Nifty200 Momentum 30 method", {"rank_fn": momentum_ranking}),
@@ -701,6 +849,7 @@ def build(P: dict, f: dict, cfg: dict, nifty: pd.Series, assets: pd.DataFrame | 
                      "The after-tax check charges 20.8% (20% short-term capital gains + 4% cess) on each calendar year's gain, losses carried forward. Crypto (30%, losses can't be set off) and debt (slab rate) would be taxed more; the ₹1.25 lakh long-term exemption isn't applied because a monthly switcher rarely holds a year.",
                      "Crypto: at most one of the selector's three slots. Indian tax on crypto (30% + 1% TDS) is not deducted.",
                      "Stock holdings: rule strategies show their backtest's open positions; monthly strategies show the list from the last month end, sized for a fresh ₹35,000 account (15 slots), so it can differ slightly from the backtest's own list.",
+                     "Pairs trading uses today's 14 Nifty Bank stocks for every year (banks that left the index earlier are missing, and Yes Bank and Union Bank, added in Dec 2025, count for earlier years too, so the universe is chosen with hindsight). Its short leg is paper only: in India an overnight short needs stock futures (lots far larger than a ₹3,500 leg) or stock lending; borrowing fees and futures margin aren't charged, and share quantities are fractional.",
                      "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."]}
     print(f"library: {len(rows)} strategies, selector OOS {selector['out_of_sample']} vs Nifty {out['nifty']['out_of_sample']} "
           f"({time.time() - t0:.0f}s)")
