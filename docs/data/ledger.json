@@ -2,66 +2,78 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-21",
+ "last_date": "2026-12-22",
  "capital": 35000,
- "equity": 33924.17,
- "return_pct": -3.07,
+ "equity": 33471.7,
+ "return_pct": -4.37,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-21",
-  "total_return_pct": -3.1,
-  "cagr_pct": -25.4,
-  "max_drawdown_pct": -3.2,
-  "sharpe": -3.45,
-  "trades": 6,
-  "trades_per_year": 56.2,
+  "end": "2026-12-22",
+  "total_return_pct": -4.4,
+  "cagr_pct": -33.5,
+  "max_drawdown_pct": -4.5,
+  "sharpe": -4.43,
+  "trades": 7,
+  "trades_per_year": 63.9,
   "win_rate_pct": 0.0,
-  "avg_r": -0.858,
+  "avg_r": -0.903,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.86,
+  "avg_loss_r": -0.9,
   "profit_factor": 0.0,
-  "max_losing_streak": 6,
-  "avg_days_held": 9.2
+  "max_losing_streak": 7,
+  "avg_days_held": 8.9
  },
  "open_positions": [
-  {
-   "symbol": "KPRMILL",
-   "qty": 6,
-   "entry": 1245.4,
-   "stop": 1202.36,
-   "last": 1238.3,
-   "entry_date": "2026-12-11",
-   "setup": "Pullback to support",
-   "partial_done": false,
-   "unrealized": -58.0,
-   "r": -0.22
-  },
   {
    "symbol": "ASTRAMICRO",
    "qty": 4,
    "entry": 1763.1,
    "stop": 1692.69,
-   "last": 1827.1,
+   "last": 1775.5,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 242.0,
-   "r": 0.86
+   "unrealized": 35.0,
+   "r": 0.13
   }
  ],
  "queued": [
   {
+   "symbol": "LAURUSLABS",
+   "limit": 2888.6,
+   "stop": 2643.02
+  },
+  {
    "symbol": "ACUTAAS",
-   "limit": 4399.66,
+   "limit": 4487.94,
    "stop": 4124.87
   },
   {
-   "symbol": "LUMAXTECH",
-   "limit": 2511.37,
-   "stop": 2330.29
+   "symbol": "FSL",
+   "limit": 307.95,
+   "stop": 287.56
+  },
+  {
+   "symbol": "WABAG",
+   "limit": 1910.11,
+   "stop": 1805.92
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "KPRMILL",
+   "entry_date": "2026-12-11",
+   "exit_date": "2026-12-22",
+   "entry": 1245.4,
+   "exit": 1202.36,
+   "qty": 6,
+   "pnl": -303.61,
+   "r": -1.176,
+   "reason": "stop",
+   "setup": "Pullback to support",
+   "regime": "green",
+   "days": 7
+  },
   {
    "symbol": "LGEINDIA",
    "entry_date": "2026-11-23",
@@ -148,7 +160,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-21: SOLD LGEINDIA 4 @ ₹1,703.98 (breakeven/trail stop) → −₹44 (-0.14R)"
+  "2026-12-22: SOLD KPRMILL 6 @ ₹1,202.36 (stop) → −₹304 (-1.18R)"
  ],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
@@ -164,7 +176,8 @@
   "2026-12-11: BOUGHT KPRMILL 6 @ ₹1,245.40, stop ₹1,202.36",
   "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)",
   "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69",
-  "2026-12-21: SOLD LGEINDIA 4 @ ₹1,703.98 (breakeven/trail stop) → −₹44 (-0.14R)"
+  "2026-12-21: SOLD LGEINDIA 4 @ ₹1,703.98 (breakeven/trail stop) → −₹44 (-0.14R)",
+  "2026-12-22: SOLD KPRMILL 6 @ ₹1,202.36 (stop) → −₹304 (-1.18R)"
  ],
  "equity_curve": {
   "2026-11-12": 35000.0,
@@ -194,38 +207,16 @@
   "2026-12-16": 34071.4,
   "2026-12-17": 34128.5,
   "2026-12-18": 34278.3,
-  "2026-12-21": 33924.17
+  "2026-12-21": 33924.17,
+  "2026-12-22": 33471.7
  },
  "sim": {
-  "cash": 19185.97,
+  "cash": 26369.7,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 26,
-  "equity": 33924.17,
+  "n": 27,
+  "equity": 33471.7,
   "positions": {
-   "KPRMILL": {
-    "sym": "KPRMILL",
-    "qty": 6,
-    "entry": 1245.4,
-    "stop": 1202.36,
-    "R": 43.04000000000019,
-    "risk_amt": 258.24000000000115,
-    "entry_n": 20,
-    "entry_date": "2026-12-11",
-    "setup": "Pullback to support",
-    "regime": "green",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
-    "exit_next": null,
-    "mfe": 0.6761152416356826,
-    "last_close": 1238.3,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 14.9448
-   },
    "ASTRAMICRO": {
     "sym": "ASTRAMICRO",
     "qty": 4,
@@ -243,7 +234,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.9359465984945352,
-    "last_close": 1827.1,
+    "last_close": 1775.5,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -252,19 +243,37 @@
   },
   "pending": [
    {
-    "symbol": "ACUTAAS",
-    "stop": 4124.87,
-    "setup": "Pullback to support",
-    "limit": 4399.661,
+    "symbol": "LAURUSLABS",
+    "stop": 2643.02,
+    "setup": "Breakout from base",
+    "limit": 2888.6,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "LUMAXTECH",
-    "stop": 2330.29,
+    "symbol": "ACUTAAS",
+    "stop": 4124.87,
+    "setup": "Breakout from base",
+    "limit": 4487.935,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "FSL",
+    "stop": 287.56,
+    "setup": "Breakout from base",
+    "limit": 307.94899999999996,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "WABAG",
+    "stop": 1805.92,
     "setup": "Pullback to support",
-    "limit": 2511.3650000000002,
+    "limit": 1910.112,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
@@ -354,6 +363,20 @@
     "setup": "Pullback to support",
     "regime": "amber",
     "days": 20
+   },
+   {
+    "symbol": "KPRMILL",
+    "entry_date": "2026-12-11",
+    "exit_date": "2026-12-22",
+    "entry": 1245.4,
+    "exit": 1202.36,
+    "qty": 6,
+    "pnl": -303.61,
+    "r": -1.176,
+    "reason": "stop",
+    "setup": "Pullback to support",
+    "regime": "green",
+    "days": 7
    }
   ]
  }

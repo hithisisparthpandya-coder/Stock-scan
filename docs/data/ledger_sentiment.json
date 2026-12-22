@@ -2,59 +2,68 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-21",
+ "last_date": "2026-12-22",
  "capital": 35000,
- "equity": 34003.0,
- "return_pct": -2.85,
+ "equity": 33985.16,
+ "return_pct": -2.9,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-21",
-  "total_return_pct": -2.8,
-  "cagr_pct": -24.3,
-  "max_drawdown_pct": -3.6,
+  "end": "2026-12-22",
+  "total_return_pct": -2.9,
+  "cagr_pct": -24.1,
+  "max_drawdown_pct": -3.7,
   "sharpe": -3.47,
-  "trades": 5,
-  "trades_per_year": 48.1,
+  "trades": 6,
+  "trades_per_year": 56.2,
   "win_rate_pct": 0.0,
-  "avg_r": -0.543,
+  "avg_r": -0.641,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.54,
+  "avg_loss_r": -0.64,
   "profit_factor": 0.0,
-  "max_losing_streak": 5,
-  "avg_days_held": 10.8
+  "max_losing_streak": 6,
+  "avg_days_held": 9.7
  },
  "open_positions": [
   {
-   "symbol": "ROLEXRINGS",
-   "qty": 36,
-   "entry": 204.28,
-   "stop": 194.77,
-   "last": 196.57,
-   "entry_date": "2026-12-16",
+   "symbol": "ACUTAAS",
+   "qty": 1,
+   "entry": 4357.8,
+   "stop": 4124.87,
+   "last": 4443.5,
+   "entry_date": "2026-12-22",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": -292.0,
-   "r": -0.85
+   "unrealized": 77.0,
+   "r": 0.33
   }
  ],
  "queued": [
   {
-   "symbol": "ACUTAAS",
-   "limit": 4399.66,
-   "stop": 4124.87
+   "symbol": "LAURUSLABS",
+   "limit": 2888.6,
+   "stop": 2643.02
   },
   {
-   "symbol": "LUMAXTECH",
-   "limit": 2511.37,
-   "stop": 2330.29
-  },
-  {
-   "symbol": "ASTRAMICRO",
-   "limit": 1845.37,
-   "stop": 1724.34
+   "symbol": "FSL",
+   "limit": 307.95,
+   "stop": 287.56
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "ROLEXRINGS",
+   "entry_date": "2026-12-16",
+   "exit_date": "2026-12-22",
+   "entry": 204.28,
+   "exit": 194.77,
+   "qty": 36,
+   "pnl": -387.09,
+   "r": -1.131,
+   "reason": "stop",
+   "setup": "Pullback to support",
+   "regime": "green",
+   "days": 4
+  },
   {
    "symbol": "UNOMINDA",
    "entry_date": "2026-12-04",
@@ -127,7 +136,8 @@
   }
  ],
  "events_latest": [
-  "2026-12-21: SOLD UNOMINDA 3 @ ₹1,346.23 (stop) → −₹311 (-1.12R)"
+  "2026-12-22: BOUGHT ACUTAAS 1 @ ₹4,357.80, stop ₹4,124.87",
+  "2026-12-22: SOLD ROLEXRINGS 36 @ ₹194.77 (stop) → −₹387 (-1.13R)"
  ],
  "events_log": [
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -140,7 +150,9 @@
   "2026-12-15: SOLD TINNARUBR 8 @ ₹913.00 (breakeven/trail stop) → −₹45 (-0.14R)",
   "2026-12-16: BOUGHT ROLEXRINGS 36 @ ₹204.28, stop ₹194.77",
   "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)",
-  "2026-12-21: SOLD UNOMINDA 3 @ ₹1,346.23 (stop) → −₹311 (-1.12R)"
+  "2026-12-21: SOLD UNOMINDA 3 @ ₹1,346.23 (stop) → −₹311 (-1.12R)",
+  "2026-12-22: BOUGHT ACUTAAS 1 @ ₹4,357.80, stop ₹4,124.87",
+  "2026-12-22: SOLD ROLEXRINGS 36 @ ₹194.77 (stop) → −₹387 (-1.13R)"
  ],
  "equity_curve": {
   "2026-11-13": 35000.0,
@@ -169,63 +181,55 @@
   "2026-12-16": 34620.93,
   "2026-12-17": 34597.29,
   "2026-12-18": 34390.83,
-  "2026-12-21": 34003.0
+  "2026-12-21": 34003.0,
+  "2026-12-22": 33985.16
  },
  "sim": {
-  "cash": 26926.48,
+  "cash": 29541.66,
   "peak": 35285.07,
   "halt_until": -1,
-  "n": 25,
-  "equity": 34003.0,
+  "n": 26,
+  "equity": 33985.16,
   "positions": {
-   "ROLEXRINGS": {
-    "sym": "ROLEXRINGS",
-    "qty": 36,
-    "entry": 204.28,
-    "stop": 194.77,
-    "R": 9.509999999999991,
-    "risk_amt": 342.3599999999997,
-    "entry_n": 22,
-    "entry_date": "2026-12-16",
+   "ACUTAAS": {
+    "sym": "ACUTAAS",
+    "qty": 1,
+    "entry": 4357.8,
+    "stop": 4124.87,
+    "R": 232.9300000000003,
+    "risk_amt": 232.9300000000003,
+    "entry_n": 26,
+    "entry_date": "2026-12-22",
     "setup": "Pullback to support",
-    "regime": "green",
+    "regime": "amber",
     "partial_R": 2.0,
     "partial_done": false,
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.5909568874868569,
-    "last_close": 196.57,
+    "mfe": 0.4713862533808442,
+    "last_close": 4443.5,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
-    "cost": 14.70816
+    "cost": 8.7156
    }
   },
   "pending": [
    {
-    "symbol": "ACUTAAS",
-    "stop": 4124.87,
-    "setup": "Pullback to support",
-    "limit": 4399.661,
+    "symbol": "LAURUSLABS",
+    "stop": 2643.02,
+    "setup": "Breakout from base",
+    "limit": 2888.6,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "LUMAXTECH",
-    "stop": 2330.29,
-    "setup": "Pullback to support",
-    "limit": 2511.3650000000002,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "ASTRAMICRO",
-    "stop": 1724.34,
-    "setup": "Pullback to support",
-    "limit": 1845.3709999999999,
+    "symbol": "FSL",
+    "stop": 287.56,
+    "setup": "Breakout from base",
+    "limit": 307.94899999999996,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
@@ -301,6 +305,20 @@
     "setup": "Breakout from base",
     "regime": "amber",
     "days": 11
+   },
+   {
+    "symbol": "ROLEXRINGS",
+    "entry_date": "2026-12-16",
+    "exit_date": "2026-12-22",
+    "entry": 204.28,
+    "exit": 194.77,
+    "qty": 36,
+    "pnl": -387.09,
+    "r": -1.131,
+    "reason": "stop",
+    "setup": "Pullback to support",
+    "regime": "green",
+    "days": 4
    }
   ]
  }

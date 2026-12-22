@@ -2,17 +2,17 @@
  "demo": false,
  "strategy": "adaptive",
  "started": "2026-11-20",
- "last_date": "2026-12-21",
+ "last_date": "2026-12-22",
  "capital": 35000,
- "equity": 35115.86,
- "return_pct": 0.33,
+ "equity": 35060.51,
+ "return_pct": 0.17,
  "metrics": {
   "start": "2026-11-20",
-  "end": "2026-12-21",
-  "total_return_pct": 0.3,
-  "cagr_pct": 4.0,
+  "end": "2026-12-22",
+  "total_return_pct": 0.2,
+  "cagr_pct": 2.0,
   "max_drawdown_pct": -0.6,
-  "sharpe": 1.08,
+  "sharpe": 0.55,
   "trades": 0
  },
  "open_positions": [
@@ -21,24 +21,24 @@
    "qty": 11,
    "entry": 382.15,
    "stop": 352.32,
-   "last": 383.65,
+   "last": 382.0,
    "entry_date": "2026-12-10",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": 8.0,
-   "r": 0.02
+   "unrealized": -10.0,
+   "r": -0.03
   },
   {
    "symbol": "MOTILALOFS",
    "qty": 4,
    "entry": 1279.5,
    "stop": 1194.7,
-   "last": 1309.0,
+   "last": 1299.7,
    "entry_date": "2026-12-10",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": 108.0,
-   "r": 0.32
+   "unrealized": 71.0,
+   "r": 0.21
   }
  ],
  "queued": [],
@@ -70,14 +70,15 @@
   "2026-12-16": 34825.21,
   "2026-12-17": 34976.61,
   "2026-12-18": 35161.51,
-  "2026-12-21": 35115.86
+  "2026-12-21": 35115.86,
+  "2026-12-22": 35060.51
  },
  "sim": {
   "cash": 25659.71,
   "peak": 35161.51,
   "halt_until": -1,
-  "n": 20,
-  "equity": 35115.86,
+  "n": 21,
+  "equity": 35060.51,
   "positions": {
    "NYKAA": {
     "sym": "NYKAA",
@@ -96,7 +97,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.1625879986590689,
-    "last_close": 383.65,
+    "last_close": 382.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -119,7 +120,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.5955188679245286,
-    "last_close": 1309.0,
+    "last_close": 1299.7,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
