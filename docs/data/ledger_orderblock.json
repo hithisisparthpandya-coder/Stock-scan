@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-22",
+ "last_date": "2026-12-23",
  "capital": 35000,
- "equity": 33890.29,
- "return_pct": -3.17,
+ "equity": 33909.47,
+ "return_pct": -3.12,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-22",
-  "total_return_pct": -3.2,
-  "cagr_pct": -56.9,
+  "end": "2026-12-23",
+  "total_return_pct": -3.1,
+  "cagr_pct": -53.7,
   "max_drawdown_pct": -3.5,
-  "sharpe": -8.82,
+  "sharpe": -8.13,
   "trades": 4,
-  "trades_per_year": 104.4,
+  "trades_per_year": 97.4,
   "win_rate_pct": 0.0,
   "avg_r": -0.857,
   "avg_win_r": 0.0,
@@ -29,59 +29,36 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 77.89,
+   "last": 77.18,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -127.0,
-   "r": -0.37
+   "unrealized": -177.0,
+   "r": -0.51
+  },
+  {
+   "symbol": "TRIDENT",
+   "qty": 346,
+   "entry": 24.44,
+   "stop": 23.75,
+   "last": 24.69,
+   "entry_date": "2026-12-23",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": 70.0,
+   "r": 0.29
   }
  ],
  "queued": [
   {
-   "symbol": "TRIDENT",
-   "limit": 24.69,
-   "stop": 23.75
+   "symbol": "GRAPHITE",
+   "limit": 801.89,
+   "stop": 766.85
   },
   {
-   "symbol": "TPLPLASTEH",
-   "limit": 76.82,
-   "stop": 72.64
-  },
-  {
-   "symbol": "PARAGMILK",
-   "limit": 362.74,
-   "stop": 344.77
-  },
-  {
-   "symbol": "HIMATSEIDE",
-   "limit": 65.27,
-   "stop": 60.18
-  },
-  {
-   "symbol": "SIEMENS",
-   "limit": 3744.57,
-   "stop": 3583.09
-  },
-  {
-   "symbol": "ARVSMART",
-   "limit": 652.76,
-   "stop": 617.4
-  },
-  {
-   "symbol": "GROWW",
-   "limit": 237.74,
-   "stop": 229.94
-  },
-  {
-   "symbol": "PIDILITIND",
-   "limit": 1596.31,
-   "stop": 1544.24
-  },
-  {
-   "symbol": "SHREEJISPG",
-   "limit": 917.99,
-   "stop": 877.59
+   "symbol": "ARVIND",
+   "limit": 557.87,
+   "stop": 538.59
   }
  ],
  "recent_trades": [
@@ -143,7 +120,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-22: SOLD J&KBANK 60 @ ₹135.74 (stop) → −₹362 (-1.16R)"
+  "2026-12-23: BOUGHT TRIDENT 346 @ ₹24.44, stop ₹23.75"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
@@ -154,7 +131,8 @@
   "2026-12-14: BOUGHT IREDA 71 @ ₹118.90, stop ₹114.06",
   "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)",
   "2026-12-21: BOUGHT J&KBANK 60 @ ₹140.95, stop ₹135.74",
-  "2026-12-22: SOLD J&KBANK 60 @ ₹135.74 (stop) → −₹362 (-1.16R)"
+  "2026-12-22: SOLD J&KBANK 60 @ ₹135.74 (stop) → −₹362 (-1.16R)",
+  "2026-12-23: BOUGHT TRIDENT 346 @ ₹24.44, stop ₹23.75"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -167,14 +145,15 @@
   "2026-12-17": 34510.07,
   "2026-12-18": 34353.62,
   "2026-12-21": 34062.82,
-  "2026-12-22": 33890.29
+  "2026-12-22": 33890.29,
+  "2026-12-23": 33909.47
  },
  "sim": {
-  "cash": 28360.1,
+  "cash": 19886.95,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 9,
-  "equity": 33890.29,
+  "n": 10,
+  "equity": 33909.47,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -193,91 +172,51 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.5693877551020431,
-    "last_close": 77.89,
+    "last_close": 77.18,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 11.29184
+   },
+   "TRIDENT": {
+    "sym": "TRIDENT",
+    "qty": 346,
+    "entry": 24.44,
+    "stop": 23.75,
+    "R": 0.6900000000000013,
+    "risk_amt": 238.74000000000044,
+    "entry_n": 10,
+    "entry_date": "2026-12-23",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.49275362318840465,
+    "last_close": 24.69,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 16.91248
    }
   },
   "pending": [
    {
-    "symbol": "TRIDENT",
-    "stop": 23.75,
+    "symbol": "GRAPHITE",
+    "stop": 766.85,
     "setup": "Order block retest",
-    "limit": 24.694499999999998,
+    "limit": 801.8895,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "TPLPLASTEH",
-    "stop": 72.64,
+    "symbol": "ARVIND",
+    "stop": 538.59,
     "setup": "Order block retest",
-    "limit": 76.8206,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "PARAGMILK",
-    "stop": 344.77,
-    "setup": "Order block retest",
-    "limit": 362.7415,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "HIMATSEIDE",
-    "stop": 60.18,
-    "setup": "Order block retest",
-    "limit": 65.26620000000001,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "SIEMENS",
-    "stop": 3583.09,
-    "setup": "Order block retest",
-    "limit": 3744.575,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "ARVSMART",
-    "stop": 617.4,
-    "setup": "Order block retest",
-    "limit": 652.7629999999999,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "GROWW",
-    "stop": 229.94,
-    "setup": "Order block retest",
-    "limit": 237.7439,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "PIDILITIND",
-    "stop": 1544.24,
-    "setup": "Order block retest",
-    "limit": 1596.305,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "SHREEJISPG",
-    "stop": 877.59,
-    "setup": "Order block retest",
-    "limit": 917.989,
+    "limit": 557.8735,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0

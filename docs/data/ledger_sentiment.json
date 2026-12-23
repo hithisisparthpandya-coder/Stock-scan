@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-22",
+ "last_date": "2026-12-23",
  "capital": 35000,
- "equity": 33985.16,
- "return_pct": -2.9,
+ "equity": 33971.32,
+ "return_pct": -2.94,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-22",
+  "end": "2026-12-23",
   "total_return_pct": -2.9,
-  "cagr_pct": -24.1,
+  "cagr_pct": -23.8,
   "max_drawdown_pct": -3.7,
-  "sharpe": -3.47,
+  "sharpe": -3.45,
   "trades": 6,
-  "trades_per_year": 56.2,
+  "trades_per_year": 54.8,
   "win_rate_pct": 0.0,
   "avg_r": -0.641,
   "avg_win_r": 0.0,
@@ -29,26 +29,39 @@
    "qty": 1,
    "entry": 4357.8,
    "stop": 4124.87,
-   "last": 4443.5,
+   "last": 4525.0,
    "entry_date": "2026-12-22",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 77.0,
-   "r": 0.33
-  }
- ],
- "queued": [
+   "unrealized": 158.0,
+   "r": 0.68
+  },
   {
    "symbol": "LAURUSLABS",
-   "limit": 2888.6,
-   "stop": 2643.02
+   "qty": 1,
+   "entry": 2860.0,
+   "stop": 2643.02,
+   "last": 2881.3,
+   "entry_date": "2026-12-23",
+   "setup": "Breakout from base",
+   "partial_done": false,
+   "unrealized": 16.0,
+   "r": 0.07
   },
   {
    "symbol": "FSL",
-   "limit": 307.95,
-   "stop": 287.56
+   "qty": 18,
+   "entry": 306.0,
+   "stop": 287.56,
+   "last": 300.45,
+   "entry_date": "2026-12-23",
+   "setup": "Breakout from base",
+   "partial_done": false,
+   "unrealized": -111.0,
+   "r": -0.33
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "ROLEXRINGS",
@@ -136,8 +149,8 @@
   }
  ],
  "events_latest": [
-  "2026-12-22: BOUGHT ACUTAAS 1 @ ₹4,357.80, stop ₹4,124.87",
-  "2026-12-22: SOLD ROLEXRINGS 36 @ ₹194.77 (stop) → −₹387 (-1.13R)"
+  "2026-12-23: BOUGHT LAURUSLABS 1 @ ₹2,860.00, stop ₹2,643.02",
+  "2026-12-23: BOUGHT FSL 18 @ ₹306.00, stop ₹287.56"
  ],
  "events_log": [
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -152,7 +165,9 @@
   "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)",
   "2026-12-21: SOLD UNOMINDA 3 @ ₹1,346.23 (stop) → −₹311 (-1.12R)",
   "2026-12-22: BOUGHT ACUTAAS 1 @ ₹4,357.80, stop ₹4,124.87",
-  "2026-12-22: SOLD ROLEXRINGS 36 @ ₹194.77 (stop) → −₹387 (-1.13R)"
+  "2026-12-22: SOLD ROLEXRINGS 36 @ ₹194.77 (stop) → −₹387 (-1.13R)",
+  "2026-12-23: BOUGHT LAURUSLABS 1 @ ₹2,860.00, stop ₹2,643.02",
+  "2026-12-23: BOUGHT FSL 18 @ ₹306.00, stop ₹287.56"
  ],
  "equity_curve": {
   "2026-11-13": 35000.0,
@@ -182,14 +197,15 @@
   "2026-12-17": 34597.29,
   "2026-12-18": 34390.83,
   "2026-12-21": 34003.0,
-  "2026-12-22": 33985.16
+  "2026-12-22": 33985.16,
+  "2026-12-23": 33971.32
  },
  "sim": {
-  "cash": 29541.66,
+  "cash": 21156.92,
   "peak": 35285.07,
   "halt_until": -1,
-  "n": 26,
-  "equity": 33985.16,
+  "n": 27,
+  "equity": 33971.32,
   "positions": {
    "ACUTAAS": {
     "sym": "ACUTAAS",
@@ -207,34 +223,61 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.4713862533808442,
-    "last_close": 4443.5,
+    "mfe": 0.902417035160776,
+    "last_close": 4525.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 8.7156
+   },
+   "LAURUSLABS": {
+    "sym": "LAURUSLABS",
+    "qty": 1,
+    "entry": 2860.0,
+    "stop": 2643.02,
+    "R": 216.98000000000002,
+    "risk_amt": 216.98000000000002,
+    "entry_n": 27,
+    "entry_date": "2026-12-23",
+    "setup": "Breakout from base",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.1751313485113835,
+    "last_close": 2881.3,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 5.72
+   },
+   "FSL": {
+    "sym": "FSL",
+    "qty": 18,
+    "entry": 306.0,
+    "stop": 287.56,
+    "R": 18.439999999999998,
+    "risk_amt": 331.91999999999996,
+    "entry_n": 27,
+    "entry_date": "2026-12-23",
+    "setup": "Breakout from base",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.22505422993492288,
+    "last_close": 300.45,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 11.016
    }
   },
-  "pending": [
-   {
-    "symbol": "LAURUSLABS",
-    "stop": 2643.02,
-    "setup": "Breakout from base",
-    "limit": 2888.6,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "FSL",
-    "stop": 287.56,
-    "setup": "Breakout from base",
-    "limit": 307.94899999999996,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "IIFLCAPS",

@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-22",
+ "last_date": "2026-12-23",
  "capital": 35000,
- "equity": 33471.7,
- "return_pct": -4.37,
+ "equity": 33666.79,
+ "return_pct": -3.81,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-22",
-  "total_return_pct": -4.4,
-  "cagr_pct": -33.5,
+  "end": "2026-12-23",
+  "total_return_pct": -3.8,
+  "cagr_pct": -29.2,
   "max_drawdown_pct": -4.5,
-  "sharpe": -4.43,
+  "sharpe": -3.67,
   "trades": 7,
-  "trades_per_year": 63.9,
+  "trades_per_year": 62.4,
   "win_rate_pct": 0.0,
   "avg_r": -0.903,
   "avg_win_r": 0.0,
@@ -29,36 +29,39 @@
    "qty": 4,
    "entry": 1763.1,
    "stop": 1692.69,
-   "last": 1775.5,
+   "last": 1802.6,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 35.0,
-   "r": 0.13
-  }
- ],
- "queued": [
+   "unrealized": 144.0,
+   "r": 0.51
+  },
   {
    "symbol": "LAURUSLABS",
-   "limit": 2888.6,
-   "stop": 2643.02
+   "qty": 1,
+   "entry": 2860.0,
+   "stop": 2643.02,
+   "last": 2881.3,
+   "entry_date": "2026-12-23",
+   "setup": "Breakout from base",
+   "partial_done": false,
+   "unrealized": 16.0,
+   "r": 0.07
   },
   {
    "symbol": "ACUTAAS",
-   "limit": 4487.94,
-   "stop": 4124.87
-  },
-  {
-   "symbol": "FSL",
-   "limit": 307.95,
-   "stop": 287.56
-  },
-  {
-   "symbol": "WABAG",
-   "limit": 1910.11,
-   "stop": 1805.92
+   "qty": 1,
+   "entry": 4445.0,
+   "stop": 4124.87,
+   "last": 4525.0,
+   "entry_date": "2026-12-23",
+   "setup": "Breakout from base",
+   "partial_done": false,
+   "unrealized": 71.0,
+   "r": 0.22
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "KPRMILL",
@@ -160,7 +163,8 @@
   }
  ],
  "events_latest": [
-  "2026-12-22: SOLD KPRMILL 6 @ ₹1,202.36 (stop) → −₹304 (-1.18R)"
+  "2026-12-23: BOUGHT LAURUSLABS 1 @ ₹2,860.00, stop ₹2,643.02",
+  "2026-12-23: BOUGHT ACUTAAS 1 @ ₹4,445.00, stop ₹4,124.87"
  ],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
@@ -177,7 +181,9 @@
   "2026-12-16: SOLD GESHIP 2 @ ₹1,526.10 (breakeven/trail stop) → −₹28 (-0.11R)",
   "2026-12-17: BOUGHT ASTRAMICRO 4 @ ₹1,763.10, stop ₹1,692.69",
   "2026-12-21: SOLD LGEINDIA 4 @ ₹1,703.98 (breakeven/trail stop) → −₹44 (-0.14R)",
-  "2026-12-22: SOLD KPRMILL 6 @ ₹1,202.36 (stop) → −₹304 (-1.18R)"
+  "2026-12-22: SOLD KPRMILL 6 @ ₹1,202.36 (stop) → −₹304 (-1.18R)",
+  "2026-12-23: BOUGHT LAURUSLABS 1 @ ₹2,860.00, stop ₹2,643.02",
+  "2026-12-23: BOUGHT ACUTAAS 1 @ ₹4,445.00, stop ₹4,124.87"
  ],
  "equity_curve": {
   "2026-11-12": 35000.0,
@@ -208,14 +214,15 @@
   "2026-12-17": 34128.5,
   "2026-12-18": 34278.3,
   "2026-12-21": 33924.17,
-  "2026-12-22": 33471.7
+  "2026-12-22": 33471.7,
+  "2026-12-23": 33666.79
  },
  "sim": {
-  "cash": 26369.7,
+  "cash": 19050.09,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 27,
-  "equity": 33471.7,
+  "n": 28,
+  "equity": 33666.79,
   "positions": {
    "ASTRAMICRO": {
     "sym": "ASTRAMICRO",
@@ -234,51 +241,60 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.9359465984945352,
-    "last_close": 1775.5,
+    "last_close": 1802.6,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 14.1048
+   },
+   "LAURUSLABS": {
+    "sym": "LAURUSLABS",
+    "qty": 1,
+    "entry": 2860.0,
+    "stop": 2643.02,
+    "R": 216.98000000000002,
+    "risk_amt": 216.98000000000002,
+    "entry_n": 28,
+    "entry_date": "2026-12-23",
+    "setup": "Breakout from base",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.1751313485113835,
+    "last_close": 2881.3,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 5.72
+   },
+   "ACUTAAS": {
+    "sym": "ACUTAAS",
+    "qty": 1,
+    "entry": 4445.0,
+    "stop": 4124.87,
+    "R": 320.1300000000001,
+    "risk_amt": 320.1300000000001,
+    "entry_n": 28,
+    "entry_date": "2026-12-23",
+    "setup": "Breakout from base",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.38421891106737877,
+    "last_close": 4525.0,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 8.89
    }
   },
-  "pending": [
-   {
-    "symbol": "LAURUSLABS",
-    "stop": 2643.02,
-    "setup": "Breakout from base",
-    "limit": 2888.6,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "ACUTAAS",
-    "stop": 4124.87,
-    "setup": "Breakout from base",
-    "limit": 4487.935,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "FSL",
-    "stop": 287.56,
-    "setup": "Breakout from base",
-    "limit": 307.94899999999996,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "WABAG",
-    "stop": 1805.92,
-    "setup": "Pullback to support",
-    "limit": 1910.112,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "IIFLCAPS",
