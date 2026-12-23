@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T11:37+05:30",
+ "generated_at": "2026-12-23T11:47+05:30",
  "demo": false,
  "market_status": "Open",
  "snapshot": "",
@@ -17,17 +17,17 @@
   "fii_dii": true
  },
  "nifty": {
-  "last": 25362.5,
-  "pchange": -0.4
+  "last": 25366.75,
+  "pchange": -0.39
  },
  "vix": {
-  "last": 13.28,
-  "pchange": -0.72
+  "last": 13.26,
+  "pchange": -0.89
  },
  "advance_decline": {
-  "advances": 245,
+  "advances": 246,
   "declines": 249,
-  "unchanged": 5
+  "unchanged": 4
  },
  "flows": {
   "dii": 3331.44,
@@ -37,124 +37,134 @@
  "sectors": [
   {
    "name": "Media",
-   "pchange": 0.52
+   "pchange": 0.86
   },
   {
    "name": "Realty",
-   "pchange": 0.46
+   "pchange": 0.32
   },
   {
    "name": "Auto",
-   "pchange": 0.13
-  },
-  {
-   "name": "FMCG",
-   "pchange": 0.06
+   "pchange": 0.1
   },
   {
    "name": "Pharma",
-   "pchange": 0.01
+   "pchange": 0.08
+  },
+  {
+   "name": "FMCG",
+   "pchange": 0.05
   },
   {
    "name": "PSU Bank",
-   "pchange": -0.03
+   "pchange": 0.04
   },
   {
    "name": "Energy",
-   "pchange": -0.16
+   "pchange": -0.15
   },
   {
    "name": "Midcap 100",
-   "pchange": -0.23
-  },
-  {
-   "name": "Metal",
-   "pchange": -0.27
+   "pchange": -0.25
   },
   {
    "name": "Bank",
-   "pchange": -0.37
+   "pchange": -0.31
+  },
+  {
+   "name": "Metal",
+   "pchange": -0.31
   },
   {
    "name": "IT",
-   "pchange": -1.3
+   "pchange": -1.43
   }
  ],
  "industries": [
   {
    "industry": "Realty",
-   "median": 1.23,
+   "median": 0.97,
    "n": 11
   },
   {
    "industry": "Textiles",
-   "median": 0.7,
+   "median": 0.74,
    "n": 5
   },
   {
    "industry": "Construction",
-   "median": 0.52,
+   "median": 0.55,
    "n": 13
   },
   {
+   "industry": "Services",
+   "median": 0.07,
+   "n": 14
+  },
+  {
+   "industry": "Media Entertainment & Publication",
+   "median": 0.06,
+   "n": 4
+  },
+  {
+   "industry": "Power",
+   "median": 0.06,
+   "n": 19
+  },
+  {
+   "industry": "Financial Services",
+   "median": 0.05,
+   "n": 98
+  },
+  {
+   "industry": "Healthcare",
+   "median": 0.05,
+   "n": 44
+  },
+  {
    "industry": "Metals & Mining",
-   "median": 0.12,
+   "median": 0.05,
    "n": 20
   },
   {
    "industry": "Automobile and Auto Components",
-   "median": 0.09,
+   "median": 0.03,
    "n": 40
   },
   {
-   "industry": "Consumer Services",
-   "median": 0.04,
-   "n": 23
-  },
-  {
-   "industry": "Financial Services",
-   "median": 0.04,
-   "n": 98
-  },
-  {
    "industry": "Oil Gas & Consumable Fuels",
-   "median": 0.04,
+   "median": 0.02,
    "n": 19
   },
   {
-   "industry": "Healthcare",
-   "median": 0.01,
-   "n": 44
+   "industry": "Consumer Services",
+   "median": 0.0,
+   "n": 23
   },
   {
-   "industry": "Media Entertainment & Publication",
-   "median": 0.01,
-   "n": 4
+   "industry": "Capital Goods",
+   "median": -0.03,
+   "n": 69
   },
   {
    "industry": "Fast Moving Consumer Goods",
-   "median": -0.0,
+   "median": -0.03,
    "n": 28
   },
   {
    "industry": "Construction Materials",
-   "median": -0.05,
+   "median": -0.11,
    "n": 11
   },
   {
-   "industry": "Power",
-   "median": -0.06,
-   "n": 19
-  },
-  {
-   "industry": "Capital Goods",
-   "median": -0.12,
-   "n": 69
-  },
-  {
    "industry": "Consumer Durables",
-   "median": -0.21,
+   "median": -0.16,
    "n": 16
+  },
+  {
+   "industry": "Telecommunication",
+   "median": -0.18,
+   "n": 11
   },
   {
    "industry": "Chemicals",
@@ -162,23 +172,13 @@
    "n": 26
   },
   {
-   "industry": "Telecommunication",
-   "median": -0.28,
-   "n": 11
-  },
-  {
-   "industry": "Services",
-   "median": -0.47,
-   "n": 14
-  },
-  {
    "industry": "Information Technology",
-   "median": -0.88,
+   "median": -0.85,
    "n": 25
   }
  ],
  "mood": {
-  "score": 61.2,
+  "score": 62.0,
   "band": "neutral",
   "risk_mult": 1.0,
   "max_new": 3,
@@ -199,7 +199,7 @@
    {
     "key": "calm",
     "label": "Calm volatility (India VIX)",
-    "value": 63,
+    "value": 64,
     "weight": 0.2
    },
    {
@@ -211,7 +211,7 @@
    {
     "key": "news",
     "label": "News tone",
-    "value": 59,
+    "value": 62,
     "weight": 0.2
    },
    {
@@ -223,11 +223,17 @@
   ]
  },
  "news_tone": {
-  "avg": 0.173,
+  "avg": 0.234,
   "count": 23,
-  "positive": 17,
-  "negative": 6,
+  "positive": 18,
+  "negative": 5,
   "top_positive": [
+   {
+    "title": "Vedanta vs Vedanta Oil &amp; Gas vs Hindustan Zinc vs Vedanta Aluminium Metal: Best Vedanta stock to buy amid share buyback",
+    "link": "https://www.livemint.com/market/stock-market-news/vedanta-vs-vedanta-oil-gas-vs-hindustan-zinc-vs-vedanta-aluminium-metal-best-vedanta-stock-to-buy-amid-share-buyb-11797998340044.html",
+    "source": "Mint",
+    "score": 0.635
+   },
    {
     "title": "Indian shares seen opening flat; oil surge dents sentiment",
     "link": "https://www.livemint.com/market/indian-shares-seen-opening-flat-oil-surge-dents-sentiment-11797992646409.html",
@@ -245,12 +251,6 @@
     "link": "https://www.livemint.com/market/stock-market-news/vedanta-aluminium-share-buyback-stock-repurchase-plan-size-per-share-price-and-record-date-full-details-11797955024073.html",
     "source": "Mint",
     "score": 0.635
-   },
-   {
-    "title": "Cohance Lifescience shares up 20% this month after 6-month consolidation | Will this rally continue?",
-    "link": "https://www.livemint.com/market/stock-market-news/cohance-lifescience-shares-up-20-this-month-after-6-month-consolidation-will-this-rally-continue-11798002196956.html",
-    "source": "Mint",
-    "score": 0.537
    }
   ],
   "top_negative": [
@@ -267,16 +267,16 @@
     "score": -0.929
    },
    {
-    "title": "Quick Heal shares hit lower circuit after bulk deal, cybersecurity stock up 88% in month- Buy the dip? Technical target",
-    "link": "https://www.livemint.com/market/stock-market-news/quick-heal-shares-hit-lower-circuit-after-bulk-deal-cybersecurity-stock-up-88-in-month-buy-the-dip-technical-target-11797945448530.html",
-    "source": "Mint",
-    "score": -0.762
-   },
-   {
     "title": "Oil Declines After Trump Says No Immediate Plan to Strike Iran",
     "link": "https://www.livemint.com/market/oil-declines-after-trump-says-no-immediate-plan-to-strike-iran-11797998909688.html",
     "source": "Mint",
     "score": -0.691
+   },
+   {
+    "title": "Gold Drop Extends as Traders Weigh Energy-Driven Inflation Risks",
+    "link": "https://www.livemint.com/market/gold-drop-extends-as-traders-weigh-energy-driven-inflation-risks-11797977297084.html",
+    "source": "Mint",
+    "score": -0.336
    }
   ]
  },
@@ -286,15 +286,15 @@
     "symbol": "JBMA",
     "name": "JBM Auto Ltd.",
     "industry": "Automobile and Auto Components",
-    "last": 482.15,
-    "pchange": 17.64,
-    "value_cr": 590.6,
+    "last": 483.35,
+    "pchange": 17.69,
+    "value_cr": 611.5,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "Heavy volume: 123.3× a normal day's pace – strong conviction",
-     "Stock-specific: Automobile and Auto Components peers flat (+0.1%)",
+     "Heavy volume: 119.1× a normal day's pace – strong conviction",
+     "Broke above its 20-day high (₹483)",
+     "Stock-specific: Automobile and Auto Components peers flat (+0.0%)",
      "News -0.16: “JBM Auto Ltd Falls to 52-Week Low of Rs 424.6 as Sell-Off Deepens” – the tone doesn't match the move (priced in / 'sell the news'?)",
-     "Bounce inside a downtrend (still below its 50-day average)",
      "Closing near the day's high"
     ],
     "headlines": [
@@ -302,7 +302,7 @@
       "title": "JBM Auto Ltd Falls to 52-Week Low of Rs 424.6 as Sell-Off Deepens",
       "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPaXZnazlWUkpHWDJoc2dsOC0zdXRlMkpZYWdGZ3NzOVhoMi1zMGdXVWZDMHM4dzBxMUNiMlhFUk5FNHh6YVVsQWNLNGpnVDVnd3VWZnpFVVN5V3I0akNBckJyUDN5aWd3UnBZbzhZc2ZMX2F4a2N2RTFUTTR0eXNRMHplTXJlRGpfa210b0diZWhiU29KYXFQSEJxT1VBSXcwZDNqcWU4OVVIRXY4MGxCTFZFbnI2ZTA?oc=5",
       "source": "MarketsMojo",
-      "age_h": 47.0,
+      "age_h": 47.2,
       "score": -0.935,
       "red_flag": false
      }
@@ -312,23 +312,23 @@
     "symbol": "BOSCHLTD",
     "name": "Bosch Ltd.",
     "industry": "Automobile and Auto Components",
-    "last": 3125.0,
-    "pchange": 14.08,
-    "value_cr": 865.0,
+    "last": 3110.0,
+    "pchange": 13.71,
+    "value_cr": 922.2,
     "verdict": "Likely news / event driven",
     "reasons": [
      "News +0.66: “Bosch shares jump 5% after 1:5 stock split, 3:1 bonus issue adjustment”",
-     "Heavy volume: 122.0× a normal day's pace – strong conviction",
+     "Heavy volume: 121.2× a normal day's pace – strong conviction",
      "Gapped down -94.9% at the open – overnight news or orders",
-     "At a 52-week high",
-     "Stock-specific: Automobile and Auto Components peers flat (+0.1%)"
+     "Stock-specific: Automobile and Auto Components peers flat (+0.0%)",
+     "Bounce inside a downtrend (still below its 50-day average)"
     ],
     "headlines": [
      {
       "title": "Bosch shares jump 5% after 1:5 stock split, 3:1 bonus issue adjustment",
       "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxORlpqTUNvWWM3RE5SVWJ0dm90YjA0cUplZEZwTEx1X2pTN3JOcjRvNV83SkExUlc2RVVDcTJ4Q1dhLXZnMmtSTTVpVmZhbFphck55OWc5Skhzd2plTTRQTzNFMGk2cjhNQkp1WWxUYlk0TFRkOW9wVWxFUjlMU3pLaFdGZFc5V0FSSVBvUWdkdnFEWDhvOUVDUVdzZURoNDNyZVZ4bGFRcktfM1pVeWFFNmJKbTE1RmdvZlJWYjhwTElyZ1JNcFJCbl9ObUVsUzZ10gHWAUFVX3lxTFBVVXRNZFFVNFNlV0ZkSGlhS3hIQXJaY0RQb29jZ253a09wa3FFUk4tT0s5ci01Vm1xcjJHZ0Q2VW1fSnp1SWwzOF9LNHFCbnRDSFZmWFo0QWxod2JZZVlmMG1FUFNwaWdiQmgwMmR2SzY5SjM5azNzbG9XcnJUX3FTZk56S3VmblBST3dTR0FsQWdPUXNxbFJ1Y1ZKME1uQ0pzYkJ1ZDZvRTRNT1Q3SlZmdXIxVDJndGFhdWR4QlQ1aF9GV2c4WkViXzR0aWszaWFzejA5RGc?oc=5",
       "source": "Business Standard",
-      "age_h": 2.0,
+      "age_h": 2.2,
       "score": 0.8,
       "red_flag": false
      },
@@ -336,7 +336,7 @@
       "title": "Bosch Ltd. Share Price at yearly low: price and metrics",
       "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1lYWMxRTBFOENCWXJwLUJQcVlhTmtwYzhCWVZvQWk4QmZyR2hZbXpFRW9TYVp1TGdzRzdVdEVvX1g1NHJCbzgxdktXem1jYU5Mc3VDdThYWE5kM3JFX1JzeVZkY09WUXAyMkdlVkhzWlRtbGtkN2NHeG9tV09TZw?oc=5",
       "source": "Univest",
-      "age_h": 2.2,
+      "age_h": 2.3,
       "score": 0.0,
       "red_flag": false
      },
@@ -344,7 +344,7 @@
       "title": "Bosch sets December 23 as record date for stock split and bonus",
       "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNUHd5eEwxcDhkWjE0T3JJa19Pbmo5QnVtTlM2aTZ3QWNDOUNZU2RvRk9nQXgydWRkd2hXNnc1WXJpdUFNcWpwbWJncWRPdWlsZHE1Mzd1ejdUSkpqZUhiYW1iU3RRZy1UbGNoUnIxeFJDcy1yUUtfZnI4ek1mTzR2aVZkeVdjWDRPbnhkT3RXSHk2Rm5LOUZ6WnphUUFCM0cwQU5pZGlLbUo4bUhRZVE?oc=5",
       "source": "scanx.trade",
-      "age_h": 17.8,
+      "age_h": 18.0,
       "score": 0.0,
       "red_flag": false
      }
@@ -354,21 +354,21 @@
     "symbol": "OLECTRA",
     "name": "Olectra Greentech Ltd.",
     "industry": "Automobile and Auto Components",
-    "last": 1005.45,
-    "pchange": 12.18,
-    "value_cr": 527.3,
+    "last": 1006.7,
+    "pchange": 12.3,
+    "value_cr": 581.6,
     "verdict": "Likely news / event driven",
     "reasons": [
      "News +0.23: “JBM Auto, Olectra Greentech shares rallied up to 19% today; here's why”",
-     "Heavy volume: 42.5× a normal day's pace – strong conviction",
-     "Stock-specific: Automobile and Auto Components peers flat (+0.1%)"
+     "Heavy volume: 43.8× a normal day's pace – strong conviction",
+     "Stock-specific: Automobile and Auto Components peers flat (+0.0%)"
     ],
     "headlines": [
      {
       "title": "JBM Auto, Olectra Greentech shares rallied up to 19% today; here's why",
       "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNRmhObm9vd1RzQk9sdGt5UU80MWtPNW1sOENPSFJ3TG9UT3FxdWVNMllHbDd0RndjZFBwak1sRV9NelBHMEZzY2hSQWdpUnRReUdUUndJTUoyWmREOS1FNGUzTzFXbnVkSDlBSmVIaE1WN3huQUhoWGlITlB6Q1NWRzdpcTVUaFNOSl9MckRRNjNZOS1LZXI2dGJGMUN0aHZLUTg2Z0YyYk5EZG9rQ01ESnFSeFBqQ2x0dnQxaFpLWGZoZmphQkpxVkwyZmvSAdIBQVVfeXFMT2QxT1QtS0VrWU1XdjhFSTVwZkwyZ1F0V3B5X1pzSVJhdDk3YTBSWG5ZUThkM01wLVR3MGVfN1o1TW9vLUVRc1dSSUFlNTFTUVNBeExCZXpTS0JHVm9KRlBrMlFWRC1TUnZBOWoyUks5Sk94RWI4d0plc01WWDRrQVBWWnBPbXJKYkk3RmktSUJsN2hPVUwzM29kNVNRNjhsVXV0ODlUMUhnVmFqLUN6VHpuNkRBVC15WldOdmQxb3FweXVmVjVuSVVsbVh6YmhndzVR?oc=5",
       "source": "Business Today",
-      "age_h": 0.3,
+      "age_h": 0.5,
       "score": 0.537,
       "red_flag": false
      },
@@ -376,7 +376,7 @@
       "title": "Olectra Greentech's Insulator Export Contribution Falls From 40% to 13%: How Will It Affect Segment Profitability?",
       "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPODFMWlpqdW1LMmpUSDN3UEk3QVFqQld2NWNKTU5yZ0Y2YnFNZjU0NkJIYlQ3NVZOem9XVjE0ZG1QZDlKUk53YTVod0FLbnBaTy1CeW50dWkzVk1OVnlUamFrYUU3RmNjU2lzM2xuRERNd283bEZXRW5mVDhJX2t5WENMRFNjWmo0YmtvQ0xScjZMU0NFdk9fdFBWejZsT21OZHd1YmlrVUxiSDVtXy01aTdJdXBhMFUtM216RktIbjhBd3BtaUtIM2Z3c0UwaFpzQ2JDNTMyQ1ZORWRGVU5SeWdvelh0aWZzcHhFUA?oc=5",
       "source": "Trade Brains",
-      "age_h": 21.1,
+      "age_h": 21.3,
       "score": -0.336,
       "red_flag": false
      }
@@ -386,15 +386,15 @@
     "symbol": "CGCL",
     "name": "Capri Global Capital Ltd.",
     "industry": "Financial Services",
-    "last": 220.35,
-    "pchange": 10.21,
-    "value_cr": 1054.1,
+    "last": 219.0,
+    "pchange": 10.13,
+    "value_cr": 1096.3,
     "verdict": "Likely news / event driven",
     "reasons": [
      "News +0.61: “Multibagger stock Capri Global snaps two-day losing streak, jumps 9% despite tepid market | Buy, sell or hold?”",
-     "Heavy volume: 15.3× a normal day's pace – strong conviction",
+     "Heavy volume: 14.8× a normal day's pace – strong conviction",
      "Gapped up +5.0% at the open – overnight news or orders",
-     "Stock-specific: Financial Services peers flat (+0.0%)",
+     "Stock-specific: Financial Services peers flat (+0.1%)",
      "Bounce inside a downtrend (still below its 50-day average)"
     ],
     "headlines": [
@@ -402,7 +402,7 @@
       "title": "Multibagger stock Capri Global snaps two-day losing streak, jumps 9% despite tepid market | Buy, sell or hold?",
       "link": "https://www.livemint.com/market/stock-market-news/multibagger-stock-capri-global-snaps-two-day-losing-streak-jumps-9-despite-tepid-market-buy-sell-or-hold-11798001056404.html",
       "source": "Mint",
-      "age_h": 0.6,
+      "age_h": 0.7,
       "score": 0.537,
       "red_flag": false
      },
@@ -410,7 +410,7 @@
       "title": "Capri Global shares rebound 13% after 23% plunge in just two trading sessions. What’s happening?",
       "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPZnFUWW5VeDZ0d1A5eGhwUE1ZZVd6LU9EUUx2dVBtMVViZHRzWWV1OXdhdHI4MXlzdFFNVVRyekkxVnZRdTFVNVdfWlotQ0tHLTY3SmxzRHRydVVrMTFUNFZNSm1JdU1sakUzTEd3MlBlb1BrQWhRSDZxQy1LdWZzZ2xhaS1iM1J6ZTRvOEdlQ0hnOVd3dEpPUk1heXFsaTNuaVZlYXJSVUNWd2hUSnJ3dXJrU0o3MFJBNmhiMVA2QV9qbEdyY1hMZUVWWkd6d0JweEdfT1BESm9raW9na1IwTGFoUzR6QTl2VE5hd1N5Y3FPVWRRUHJWZtIB_gFBVV95cUxQcEdoMUdlX0VlVEdwLVJYaDk4SVV1cjN1dy1uNEFiWFpvQjM2UXRCUm5BTndaMEIyUFB0Z3I4ckVUQVBGUGF0bDk4YmhtbTQ3a2NsZVg5cWtfNWxsRjhkaE01YUdTMWpZQkE3LUV0aUlHc19MbU9GbmxJdk1TSVZSRGRLc1c1TGVBazZJb2pRNHp3OTF4OE9jZERJMGRtTy1maTR2eFRWdWE3bnlpa29NMzZUelVTRlR2RWVjbldUeHFYWUtSa2dkRnVQVGdDbGJEOFp5OTBjYTNTRjEzZjFjZFZCRXk5X19NR0pwZG50U2tnSnhwZG83V1R0NnYwQQ?oc=5",
       "source": "The Economic Times",
-      "age_h": 0.8,
+      "age_h": 1.0,
       "score": -0.38,
       "red_flag": false
      },
@@ -418,7 +418,7 @@
       "title": "Why Did Capri Global Share Price Rally 12% In Trade Today? Details Here",
       "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQVjJmUXRWZkdGck82Q2NJeC0wNWhsSXBWUmRTVWhtY3pOdDRHUGlTNi1XV2I3UnBMWlNlanRBSTNaRkVDYm51SmRDdm5BME9CVC14amRsbGdjdW9fTzdfYmVuU2VHYldJM0JoTUZqMTRaaEJla05ZTUlNT2xwYWE2OXE4VnRQNW5ZdGpPbkpDMlgtR3ZrTDdTRGhkZHlja3JadlFmWDMyb1Vyem5lUHh0S19CLW9ZM3lTNXlBNUtGbWRXWFEzZDd6SVBYVUdubHpkMHNJek9JYm1Bc1ZIdERweDVB0gHqAUFVX3lxTE9idXNpS1VvZTlUMUZKMFhxUDZXVTh2ZzBwWWpBOEl2SnRKWGwwbFhKY1dsbEM2Z0k3bF9XdTd2U21rLTVCM1BaaDZLTHl5aVNFZlUwU1RLZzkxS01jMmhlWWJnYjM4OUxsQzNGSjhuNXR6MEROSjZxQ2EyNHlrdkRDLWEwTGJqeThpQnVHZmdzQVBxaTdSdkpqT2Y4X3dYNC01Y28yVEUxWGRfS3hZU3lNQUxjX1ptbUdlRU80OFdIVHI3MHl5cXZZWWhNMmZoWWFiQkxuel9HYTJReDVPeHRMWnF1M284Q1BjZw?oc=5",
       "source": "NDTV Profit",
-      "age_h": 1.8,
+      "age_h": 2.0,
       "score": 0.537,
       "red_flag": false
      }
@@ -428,21 +428,21 @@
     "symbol": "IREDA",
     "name": "Indian Renewable Energy Development Agency Ltd.",
     "industry": "Financial Services",
-    "last": 118.47,
-    "pchange": 8.11,
-    "value_cr": 527.7,
+    "last": 117.19,
+    "pchange": 6.72,
+    "value_cr": 555.9,
     "verdict": "Likely news / event driven",
     "reasons": [
      "News +0.83: “Premier Energies, Waaree Energies, IREDA shares rise up to 11%; here's why”",
-     "Heavy volume: 22.6× a normal day's pace – strong conviction",
-     "Stock-specific: Financial Services peers flat (+0.0%)"
+     "Heavy volume: 22.3× a normal day's pace – strong conviction",
+     "Stock-specific: Financial Services peers flat (+0.1%)"
     ],
     "headlines": [
      {
       "title": "Premier Energies, Waaree Energies, IREDA shares rise up to 11%; here's why",
       "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOZURJNHZPUlRRc1R0dHg4R2lUYmJ1NXJKV3ZFTEVqMWI5bFFtVjRWTXYwS09iZnY1Q3lGSjExQ0lIcHpWd19RRFZIbTNRdk1EeXl5LXJoZzlNYlJha3BPd2tHRjlvMHlfY3JxTzItZXM0UTZKVVdwRW9zZlBqc3FGRGJObFMxaHo4OXlhZWFUTWNmdzducmh0N3E0XzgwQ0l5ckMxSXh6ZEhaT002Q0ZaSjRMaWtqZFJBZUtnSU1VU1FaNWZmWHJYWk8zeENfVGhWNk9F0gHYAUFVX3lxTFBONWtzZkt4emJncUFLV3BZUEE0UzJnNnZvZ0FtZXQ0dHJuV1hHV0ZBc2ZRTnB1M0RRRHoyVmt5Z2pMcDBhUWlRN2FTd1Vja3NuT2FGYkNMekdjcjR5dEFZcVFfb2tNdU5QYkNVc2hOT0Q5VEYtMk1yODFJdmxhdnZnc0dIazdON2RPQngwcHhBN3JQRWVBcWdiSVZwUHVhQjZ6bWUzNV9LSGdzWW5fRTFoN3lILTdSRVBIUUdtTjAtTzU5Z2VoTExNY19pOF9tYzdkX0xXa3pUdA?oc=5",
       "source": "Business Today",
-      "age_h": 0.9,
+      "age_h": 1.0,
       "score": 0.336,
       "red_flag": false
      },
@@ -450,7 +450,7 @@
       "title": "Multibagger stock: IREDA shares jump 9% post 6-day fall; biggest one day gain in over a month; Buy, sell or hold?",
       "link": "https://www.livemint.com/market/stock-market-news/multibagger-stock-ireda-shares-jump-9-post-6-day-fall-biggest-one-day-gain-in-over-a-month-buy-sell-or-hold-11798000991366.html",
       "source": "Mint",
-      "age_h": 1.1,
+      "age_h": 1.3,
       "score": 0.537,
       "red_flag": false
      },
@@ -458,49 +458,32 @@
       "title": "IREDA Shares Surge 10% After Six-Day Losing Streak, Trading Volumes More Than Double",
       "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdEVtVGtXR0RTTUxFQmplR1N1LU5NN3ZyTGxEdGV3bHpWYW5rR3UzcE83Yms2OEdlYnIzX25PSUl5b0xVUlpUd3ZVM0hTR3BEWmp0c3g5ZEpQNjhvcVNNSWd4UUVidmpNVFdhSmdPeUdWbjZLZjBod3hDdG9lT0w3QmtyQ1gtaEx2cmxiVUo5dG41SzJrdXFsYldQWmZpRDjSAacBQVVfeXFMUGVPeGV5aWwtYkhGN2lldmN3VWZCM2Y2UjViMGUyQWFpci1BbkhUSXF5Q0F0cnVsZGdobDlFcUNQaFBJQnIwZGstV19ESEJuZ1VIcm10ZmNxaEEyRkRYUVJTWjluZnNIY0NEQUhYaVVybDJnajhkLW02TWxmSFo5N1dpdEs0dkFuSWtsZy1BTXI4UGZBcXBOcDBfdXpwdVBoWGx5eHNkbUE?oc=5",
       "source": "NDTV Profit",
-      "age_h": 1.6,
+      "age_h": 1.8,
       "score": 0.635,
       "red_flag": false
      }
     ]
    },
    {
-    "symbol": "SJVN",
-    "name": "SJVN Ltd.",
-    "industry": "Power",
-    "last": 66.8,
-    "pchange": 4.83,
-    "value_cr": 731.2,
+    "symbol": "COHANCE",
+    "name": "Cohance Lifesciences Ltd.",
+    "industry": "Healthcare",
+    "last": 602.15,
+    "pchange": 4.64,
+    "value_cr": 161.8,
     "verdict": "Likely news / event driven",
     "reasons": [
-     "News +0.84: “SJVN shares surge 26% in two days after hitting upper circuit amid heavy trading volume”",
-     "Heavy volume: 12.6× a normal day's pace – strong conviction",
-     "Gapped up +2.6% at the open – overnight news or orders",
-     "Broke above its 20-day high (₹64) in an uptrend",
-     "Stock-specific: Power peers flat (-0.1%)"
+     "News +0.34: “Cohance Lifescience shares up 20% this month after 6-month consolidation | Will this rally continue?”",
+     "Heavy volume: 2.2× a normal day's pace – strong conviction",
+     "Broke above its 20-day high (₹585) in an uptrend",
+     "Stock-specific: Healthcare peers flat (+0.1%)"
     ],
     "headlines": [
      {
-      "title": "SJVN shares surge 26% in two days after hitting upper circuit amid heavy trading volume",
-      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOSWVTRGVLME93cnU0dzgwQk01UDJlWjB6V1c5Z2xucGFoZkI3MlZKN2t1N3Z0NG1qVXgxYmNOQVlGcHJTdjVmcF9rZHpheG1yVE1BX1lwWnRkOHJFZzMzWEtocGo3YnRIUFJCQ1BvUHAtbGNKN2poYzlJYjAwVkpRNm5wQjRIY0hzeVA1RlpmanUxYWFUaGhoWmpYZEpvam1yX2FLbEV5LVlCYmg0NktoNC03N3lER0Z3NS0wanFoWUNUYW5mRnh3Zl9ycnhRUmxvM0tVUXgtRG5NUC1fa1RPV0RWdjNMUdIB6wFBVV95cUxNb0d4UnNaNy1rYk1iWG9UaF9VdUFyLWJVcnRRMFRMX01acnRhMkVxUlRrYzFtVFRxeWxYZXd2UmxIenVnTXhVdE9EeHlSU2xiU1JGbVlXR1FKUTFPN3ZmdHpGblg0UFhjRmFxMTNwSGQtMWk3VGRKM1hfbTN2SjRwc0hJaWFQbS1IQTU5WGZ1WkJ4TXp6RF9jUXFNU0JLakg1X2wwLWdyWDVyem9LY251bHZlc2R3b2xiWlIwQmx0ckVLTUpJeXhuNERNckxST0dBWXdKNGJ3U2tIeklrUDVYdzVkb25ZSkkwczZj?oc=5",
-      "source": "Moneycontrol.com",
-      "age_h": 1.5,
-      "score": 0.905,
-      "red_flag": false
-     },
-     {
-      "title": "Top Gainers Today 22 Dec 2026: SJVN Surges 19.99% in India",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNY3NMLUdRd3ZWRUtkVzdKY21RVGtQRElFcG5DTWY4NjA4RWZ2bHdVdVdWVVlyeWVHMUtxZjRWTkd6Z05jWlIwTkd0ckc5TjdXYzIzdHlhSk9LVWNsSTZSTm9ma1g4aTRVbF8yMWNkX3FNNFJQQktCN3ljbllXU1hpYkE3MGw1ZkFo?oc=5",
-      "source": "Multibagg AI",
-      "age_h": 19.1,
-      "score": 0.635,
-      "red_flag": false
-     },
-     {
-      "title": "Top Traded by Volume Today 22-Dec-2026: SJVN Rallies 19.99%",
-      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPcW52ampBLUNTemhNZXJmOE1WVzRjNUR3YXBmZXV2d2xaOXZkeEZMbmMxMWlKXzNHNkhnMEpzQXhEN0lvOUx0RlU1RGZBTEFwaVdQU0FVRkFOR0Y1T202ZEEyU09aRVY4N1JENnNyTGxVcTdFR28zV3lQaTAwTW83T3JlVV9WZFk?oc=5",
-      "source": "Multibagg AI",
-      "age_h": 19.1,
+      "title": "Cohance Lifescience shares up 20% this month after 6-month consolidation | Will this rally continue?",
+      "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOQUlBeHNUSGh0SUJvbHNILTdKY0RscW5oR3ZHak5EVGlON2twSFhIRVZXUFpmTTBjN0szdnZDbk16ejhacUNVUDVJMTZHcG1xNy1FMkdUOVhHNV9XT1ZfOTVWYVdtZ3hFakFBSjBCdW1sb2xRWWN0MnlJV1VWU0N1OGIwN0pEYlVYT0RRVEdad0xVc2VXczFTeUowWkxNMzJSakMxcGJkRm43WVBnUHdxZjJ6Y0M4UkZNUVlYb1BuSU1ITnZFQi1aN2U4NF9WMEpPeFlFWWpRSmcxNGdxTnlvOHIwN1VQUHRQRXVJZzgyMEszeWlGbnRDLTNYRzdyY3PSAf8BQVVfeXFMTkFJQXhzVEhodElCb2xzSC03SmNEbHFuaEd2R2pORFRpTjdrcEhYSEVWV1BaZk0wYzdLM3Z2Q25Neno4WnFDVVA1STE2R3BtcTctRTJHVDlYRzVfV09WXzk1VmFXbWd4RWpBQUowQnVtbG9sUVljdDJ5SVdVVlNDdThiMDdKRGJVWE9EUVRHWndMVXNlV3MxU3lKMFpMTTMyUmpDMXBiZEZuN1lQZ1B3cWYyemNDOFJGTVFZWG9QbklNSE52RUItWjdlODRfVjBKT3hZRVlqUUpnMTRncU55bzhyMDdVUFB0UEV1SWc4MjBLM3lpRm50Qy0zWEc3cmNz?oc=5",
+      "source": "Livemint",
+      "age_h": 0.4,
       "score": 0.537,
       "red_flag": false
      }
@@ -510,38 +493,55 @@
     "symbol": "ESCORTS",
     "name": "Escorts Kubota Ltd.",
     "industry": "Capital Goods",
-    "last": 2460.0,
-    "pchange": 4.73,
-    "value_cr": 90.3,
+    "last": 2455.6,
+    "pchange": 4.59,
+    "value_cr": 91.2,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "Heavy volume: 8.6× a normal day's pace – strong conviction",
-     "Stock-specific: Capital Goods peers flat (-0.1%)",
+     "Heavy volume: 8.1× a normal day's pace – strong conviction",
+     "Stock-specific: Capital Goods peers flat (-0.0%)",
      "Bounce inside a downtrend (still below its 50-day average)"
     ],
     "headlines": []
    },
    {
-    "symbol": "COHANCE",
-    "name": "Cohance Lifesciences Ltd.",
-    "industry": "Healthcare",
-    "last": 601.65,
-    "pchange": 4.61,
-    "value_cr": 160.2,
+    "symbol": "SJVN",
+    "name": "SJVN Ltd.",
+    "industry": "Power",
+    "last": 66.6,
+    "pchange": 4.43,
+    "value_cr": 744.6,
     "verdict": "Likely news / event driven",
     "reasons": [
-     "News +0.34: “Cohance Lifescience shares up 20% this month after 6-month consolidation | Will this rally continue?”",
-     "Heavy volume: 2.3× a normal day's pace – strong conviction",
-     "Broke above its 20-day high (₹585) in an uptrend",
-     "Stock-specific: Healthcare peers flat (+0.0%)"
+     "News +0.84: “SJVN shares surge 26% in two days after hitting upper circuit amid heavy trading volume”",
+     "Heavy volume: 12.0× a normal day's pace – strong conviction",
+     "Gapped up +2.6% at the open – overnight news or orders",
+     "Broke above its 20-day high (₹64) in an uptrend",
+     "Stock-specific: Power peers flat (+0.1%)"
     ],
     "headlines": [
      {
-      "title": "Cohance Lifescience shares up 20% this month after 6-month consolidation | Will this rally continue?",
-      "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOQUlBeHNUSGh0SUJvbHNILTdKY0RscW5oR3ZHak5EVGlON2twSFhIRVZXUFpmTTBjN0szdnZDbk16ejhacUNVUDVJMTZHcG1xNy1FMkdUOVhHNV9XT1ZfOTVWYVdtZ3hFakFBSjBCdW1sb2xRWWN0MnlJV1VWU0N1OGIwN0pEYlVYT0RRVEdad0xVc2VXczFTeUowWkxNMzJSakMxcGJkRm43WVBnUHdxZjJ6Y0M4UkZNUVlYb1BuSU1ITnZFQi1aN2U4NF9WMEpPeFlFWWpRSmcxNGdxTnlvOHIwN1VQUHRQRXVJZzgyMEszeWlGbnRDLTNYRzdyY3PSAf8BQVVfeXFMTkFJQXhzVEhodElCb2xzSC03SmNEbHFuaEd2R2pORFRpTjdrcEhYSEVWV1BaZk0wYzdLM3Z2Q25Neno4WnFDVVA1STE2R3BtcTctRTJHVDlYRzVfV09WXzk1VmFXbWd4RWpBQUowQnVtbG9sUVljdDJ5SVdVVlNDdThiMDdKRGJVWE9EUVRHWndMVXNlV3MxU3lKMFpMTTMyUmpDMXBiZEZuN1lQZ1B3cWYyemNDOFJGTVFZWG9QbklNSE52RUItWjdlODRfVjBKT3hZRVlqUUpnMTRncU55bzhyMDdVUFB0UEV1SWc4MjBLM3lpRm50Qy0zWEc3cmNz?oc=5",
-      "source": "Livemint",
-      "age_h": 0.3,
+      "title": "SJVN shares surge 26% in two days after hitting upper circuit amid heavy trading volume",
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOSWVTRGVLME93cnU0dzgwQk01UDJlWjB6V1c5Z2xucGFoZkI3MlZKN2t1N3Z0NG1qVXgxYmNOQVlGcHJTdjVmcF9rZHpheG1yVE1BX1lwWnRkOHJFZzMzWEtocGo3YnRIUFJCQ1BvUHAtbGNKN2poYzlJYjAwVkpRNm5wQjRIY0hzeVA1RlpmanUxYWFUaGhoWmpYZEpvam1yX2FLbEV5LVlCYmg0NktoNC03N3lER0Z3NS0wanFoWUNUYW5mRnh3Zl9ycnhRUmxvM0tVUXgtRG5NUC1fa1RPV0RWdjNMUdIB6wFBVV95cUxNb0d4UnNaNy1rYk1iWG9UaF9VdUFyLWJVcnRRMFRMX01acnRhMkVxUlRrYzFtVFRxeWxYZXd2UmxIenVnTXhVdE9EeHlSU2xiU1JGbVlXR1FKUTFPN3ZmdHpGblg0UFhjRmFxMTNwSGQtMWk3VGRKM1hfbTN2SjRwc0hJaWFQbS1IQTU5WGZ1WkJ4TXp6RF9jUXFNU0JLakg1X2wwLWdyWDVyem9LY251bHZlc2R3b2xiWlIwQmx0ckVLTUpJeXhuNERNckxST0dBWXdKNGJ3U2tIeklrUDVYdzVkb25ZSkkwczZj?oc=5",
+      "source": "Moneycontrol.com",
+      "age_h": 1.6,
+      "score": 0.905,
+      "red_flag": false
+     },
+     {
+      "title": "Top Traded by Volume Today 22-Dec-2026: SJVN Rallies 19.99%",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPcW52ampBLUNTemhNZXJmOE1WVzRjNUR3YXBmZXV2d2xaOXZkeEZMbmMxMWlKXzNHNkhnMEpzQXhEN0lvOUx0RlU1RGZBTEFwaVdQU0FVRkFOR0Y1T202ZEEyU09aRVY4N1JENnNyTGxVcTdFR28zV3lQaTAwTW83T3JlVV9WZFk?oc=5",
+      "source": "Multibagg AI",
+      "age_h": 19.2,
       "score": 0.537,
+      "red_flag": false
+     },
+     {
+      "title": "Top Gainers Today 22 Dec 2026: SJVN Surges 19.99% in India",
+      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNY3NMLUdRd3ZWRUtkVzdKY21RVGtQRElFcG5DTWY4NjA4RWZ2bHdVdVdWVVlyeWVHMUtxZjRWTkd6Z05jWlIwTkd0ckc5TjdXYzIzdHlhSk9LVWNsSTZSTm9ma1g4aTRVbF8yMWNkX3FNNFJQQktCN3ljbllXU1hpYkE3MGw1ZkFo?oc=5",
+      "source": "Multibagg AI",
+      "age_h": 19.3,
+      "score": 0.635,
       "red_flag": false
      }
     ]
@@ -550,53 +550,44 @@
     "symbol": "MAHABANK",
     "name": "Bank of Maharashtra",
     "industry": "Financial Services",
-    "last": 87.93,
-    "pchange": 4.35,
-    "value_cr": 315.3,
+    "last": 87.99,
+    "pchange": 4.28,
+    "value_cr": 322.4,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "Heavy volume: 2.6× a normal day's pace – strong conviction",
-     "Stock-specific: Financial Services peers flat (+0.0%)",
+     "Heavy volume: 2.5× a normal day's pace – strong conviction",
+     "Stock-specific: Financial Services peers flat (+0.1%)",
      "Bounce inside a downtrend (still below its 50-day average)"
     ],
     "headlines": []
    },
    {
-    "symbol": "INOXWIND",
-    "name": "Inox Wind Ltd.",
-    "industry": "Capital Goods",
-    "last": 50.72,
-    "pchange": 4.28,
-    "value_cr": 76.3,
+    "symbol": "LLOYDSME",
+    "name": "Lloyds Metals And Energy Ltd.",
+    "industry": "Metals & Mining",
+    "last": 1579.8,
+    "pchange": 4.23,
+    "value_cr": 64.0,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "Heavy volume: 2.9× a normal day's pace – strong conviction",
-     "Stock-specific: Capital Goods peers flat (-0.1%)",
-     "News -0.28: “Inox Wind Ltd. Futures: Live Inox Wind Ltd. Futures Contract Prices” – the tone doesn't match the move (priced in / 'sell the news'?)",
-     "Bounce inside a downtrend (still below its 50-day average)"
+     "Stock-specific: Metals & Mining peers flat (+0.1%)",
+     "Bounce inside a downtrend (still below its 50-day average)",
+     "News +0.00: “Lloyds Metals Signs Term Sheet to Redevelop Panguna Copper-Gold Mine in Bougainville | EquityBulls” – neutral tone"
     ],
     "headlines": [
      {
-      "title": "Inox Wind Ltd. Futures: Live Inox Wind Ltd. Futures Contract Prices",
-      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE0tQzJjUjVrbVkzbzE4VTlWdVgybzdHdTF5djBsOTR5SWdtckV6VjNVRUd5QjdhZElYTkE4dTB2SXUtX2V3Z3B5TjRPRjFBVTg0VzdUX09zUUNUTWpQUllJRTQxaGZhdWNpdFE?oc=5",
-      "source": "NDTV Profit",
-      "age_h": 0.3,
+      "title": "Lloyds Metals Signs Term Sheet to Redevelop Panguna Copper-Gold Mine in Bougainville | EquityBulls",
+      "link": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE1SeWJQM3NmeWQtbnc0d3o1bFZVODZBZXd4RGg4a0UybUo2dXhzd0VQSmt6eXdab0d2a3pB?oc=5",
+      "source": "Howl.link",
+      "age_h": 14.8,
       "score": 0.0,
       "red_flag": false
      },
      {
-      "title": "Markets Rally, But Inox Wind Ltd Sinks to 52-Week Low in Stock-Specific Sell-Off",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNNi1uSWtkbHNFS3ZYUm1fenE4YWdHbFgzQjlFTjNzWmNyQ2swRkxILUVZaWZaSVZVSXZPVTB3bmJka3JHOGVyQzVCNXNZVzl1dWxRUTJlRDFoQmtQbWFkRXpRQXI4TDlmNHZfUXQxdHhmMHB5bE9peVVKNFhyX0JKSXFEcVg2YkV4MWRtZFZPWk5Ja2JmV1BQczc4bEcyUEc4TXVpaklNc21PTUNSWkVIdnd1RjcyUEpvRERR?oc=5",
-      "source": "MarketsMojo",
-      "age_h": 25.4,
-      "score": -0.905,
-      "red_flag": false
-     },
-     {
-      "title": "Inox Wind Trader Analysis | StockIQ",
-      "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxORWpJUFdwa284Q1gwcnpnM3o1R2pPbkNYYjVXWlg1LVJ1c3VSS1VRZzZRSzdrZ2p1SmFVT2Fob1lBTXU4RjlCdWd3MERkYUZfX1Z5bTljMjlXbDJUNXc2NW05b2dmSGxIYXBsampXUDJycWpSTWVQYTBUbXZKakIwaHpLYTRPZw?oc=5",
-      "source": "The Economic Times",
-      "age_h": 33.0,
+      "title": "Lloyds Metals signs term sheet for Panguna copper-gold mine redevelopment in Papua New Guinea",
+      "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPbHM1cUVXNXdMQkUxeExDTE02TjBvc1FxWHBVVkNBb2Y3MGZ3XzRVeW1yVVlaV2VUVW8tNmphUmRnX1ZFVUl3M3FTeDE4UFY3NUlqaFJxYTNROFpUMFBiS1VNZGNfTlhkMHpjNzg3WlBWakJCOHdaTVRzem5xbE41MzZsdHJGM3cyWHdMekdOaFZkWDVlWDV4OEdIODVoOTBGcXgyam1TcWtCSl9RZHhIUzRaaGxhak5lSnE3X3ZJSlN4bVV5azl1aTdqVTJac09JbTRSWTJ6WXFaSHNrSWotRVprWHZ6ZTVMV2p6SXh30gHzAUFVX3lxTE54clBPMHJZbkJnazlkX3Q5UERqMkdqVHhFVUJhdGlDbjY5bS16aU42NXNRWkd0bHRXWmQ0NjdPNzVoY1RHWG1zelVRMm5XQ3phYmFja25zcjRVM04tNmxBNzJScEZmU0JndFl0cEJxX1hONzhQR0FEVWFwbGltUXV1ejNSbnNHUkNRbkVlR3NJWkhWWkttYXlIdHBVd3JnX2NlNHZRNWFiOTU2V0VpT3VKTjRkb1lZVkNudE54TVBBVjNuMmthcFhOYTlVRndFRzNxcmh1T09FRDdFWnplc0hGTjJza21WNGtDdU5BLUR0OTBDRQ?oc=5",
+      "source": "CNBC TV18",
+      "age_h": 16.0,
       "score": 0.0,
       "red_flag": false
      }
@@ -608,31 +599,22 @@
     "symbol": "SCI",
     "name": "Shipping Corporation of India Ltd.",
     "industry": "Services",
-    "last": 222.55,
-    "pchange": -4.37,
-    "value_cr": 207.6,
+    "last": 222.65,
+    "pchange": -4.33,
+    "value_cr": 210.2,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "Heavy volume: 3.4× a normal day's pace – strong conviction",
-     "Stock-specific: Services peers flat (-0.5%)",
-     "News +0.20: “Top Traded by Value Today 22-Dec-2026: SCI Leads Rally” – the tone doesn't match the move (priced in / 'sell the news'?)",
-     "Closing near the day's low"
+     "Heavy volume: 3.2× a normal day's pace – strong conviction",
+     "Stock-specific: Services peers flat (+0.1%)",
+     "News +0.20: “Top Traded by Value Today 22-Dec-2026: SCI Leads Rally” – the tone doesn't match the move (priced in / 'sell the news'?)"
     ],
     "headlines": [
      {
       "title": "Top Traded by Value Today 22-Dec-2026: SCI Leads Rally",
       "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5pV2ZVWHo2dUYwdjNodnFKaTNuXy1jN0E4UlpiQWkydXhLUW4yMFpsNlV1Yk90b29fRGVESG92SEVEVzN3azk1VmhmcGphaXpZY2JjMXc5TzFVREdiZVpzaUVBY2lTOWZQeFh3RFpyZklOYy1rSGZZ?oc=5",
       "source": "Multibagg AI",
-      "age_h": 19.1,
+      "age_h": 19.2,
       "score": 0.537,
-      "red_flag": false
-     },
-     {
-      "title": "SCI Share Price Today - Shipping Corporation of India on NSE/BSE",
-      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE85R2JaOTRJTW1Yal9sWTNYY2tPbkZWRkNPQm9xd1V6ZGhZM2pudFN1clBhTzhVY192U1A5SktMZDQzeVhiN3FPa0hyNXVvVVRsVEpTZURrTEw5UXEtbmxZRmxKZzBxcGtkRllaVmFB?oc=5",
-      "source": "scanx.trade",
-      "age_h": 72.0,
-      "score": 0.0,
       "red_flag": false
      }
     ]
@@ -641,9 +623,9 @@
     "symbol": "BBOX",
     "name": "Black Box Ltd.",
     "industry": "Information Technology",
-    "last": 1074.3,
-    "pchange": -3.96,
-    "value_cr": 60.9,
+    "last": 1076.6,
+    "pchange": -3.87,
+    "value_cr": 61.8,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
      "News +0.00: “Black Box may hire 1,000 workers as data center orders grow” – neutral tone",
@@ -654,7 +636,7 @@
       "title": "Black Box may hire 1,000 workers as data center orders grow",
       "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPMHhBVHphQXhadFprWTFuaUpveWs0LVRTN3JvTWtCNXpIYlVLaGpCSlhURUtwVTJod0Ewb3RvY1ozTVNpY0tqMmpuQzVvbDlpd3hxMjZ5SlE1aVpDczZRRVVfbUM0b25TbDhVS3ZQYXd2TWZOUUlobEYwSGNWNWtLZkd4MXpVVDdsMXNaRWRDM0ZrUDBuSmFtVFJST3YxclYwbHBKaDkzdngwWHJaOHB4aGU5ZUgtdmI1c2hEWWxnMVdZSHdrX29UZkx3LU9TR0ZzOG1jeG5KRWxLd2xq0gHcAUFVX3lxTE8weEFUemFBeFp0WmtZMW5pSm95azQtVFM3cm9Na0I1ekhiVUtoakJKWFRFS3BVMmh3QTBvdG9jWjNNU2ljS2oyam5DNW9sOWl3eHEyNnlKUTVpWkNzNlFFVV9tQzRvblNsOFVLdlBhd3ZNZk5RSWhsRjBIY1Y1a0tmR3gxelVUN2wxc1pFZEMzRmtQMG5KYW1UUlJPdjFyVjBscEpoOTN2eDBYclo4cHhoZTllSC12YjVzaERZbGcxV1lId2tfb1RmTHctT1NHRnM4bWN4bkpFbEt3bGo?oc=5",
       "source": "ET Datacenters",
-      "age_h": 27.8,
+      "age_h": 28.0,
       "score": 0.0,
       "red_flag": false
      },
@@ -662,7 +644,7 @@
       "title": "Black Box may hire 1,000 as data centre orders grow",
       "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOYmhIWXhtSXV1ZFBPRWRhN2h6RENEY0dORWlYWHRsem1DbkNPYmpXcXZLWlphTzNFRVNKdzlfelRxTk9RTVZ4WUJYZE9QMXZ2U1FVMTBYcmEyblk0TFVBOThKaWlLOEtaMkZWeEdDeTZUenpmLXhXaVpuVXZsNldXbFRQRnRkckRlRHViaXRISjZpdkVYeTVpZTl3Q09qOVFzVHpkaUJhOTZMQXk3?oc=5",
       "source": "TradingView",
-      "age_h": 46.4,
+      "age_h": 46.6,
       "score": 0.0,
       "red_flag": false
      },
@@ -670,7 +652,7 @@
       "title": "India’s Black Box May Hire 1,000 as Data Center Orders Grow",
       "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWlZLanY3RS02b1pDNmNnMDAwbXNjSE1sYTg4N2p1bmp4RUpKUXA1Y21jR2ZiVlExRVl2dkQ2a2xSSzY5eVlXNFEwTXliMUR5QVZITDdjaXZYcTdlNzRXcFREcmhVODBzLVAyRlNqOEhhZ2xFUDYyd3lkTXdIaURkeVM1VG5BXzZBM04xSEZMVEg1RVB1d3Mwc3BfU2pOekRhTTgteC1MUzExTnFEeU40?oc=5",
       "source": "Bloomberg.com",
-      "age_h": 48.2,
+      "age_h": 48.4,
       "score": 0.0,
       "red_flag": false
      }
@@ -680,14 +662,13 @@
     "symbol": "CHOICEIN",
     "name": "Choice International Ltd.",
     "industry": "Financial Services",
-    "last": 367.7,
-    "pchange": -3.1,
-    "value_cr": 28.7,
+    "last": 367.05,
+    "pchange": -3.35,
+    "value_cr": 29.1,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "Heavy volume: 2.1× a normal day's pace – strong conviction",
      "Broke below its 20-day low (₹375)",
-     "Stock-specific: Financial Services peers flat (+0.0%)"
+     "Stock-specific: Financial Services peers flat (+0.1%)"
     ],
     "headlines": []
    },
@@ -695,9 +676,9 @@
     "symbol": "DOMS",
     "name": "DOMS Industries Ltd.",
     "industry": "Fast Moving Consumer Goods",
-    "last": 2339.8,
+    "last": 2339.7,
     "pchange": -3.06,
-    "value_cr": 6.4,
+    "value_cr": 6.5,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
      "Stock-specific: Fast Moving Consumer Goods peers flat (-0.0%)",
@@ -709,44 +690,30 @@
       "title": "DOMS Industries Investor Analysis | StockIQ",
       "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOOFI0TG83ZWFBQWt6X3NBaUxvcl82cHh3WWZFS3YyYm9BS1BDYVg1VlJoTHRfNWdfRnBBNTNaTzV0di1Hb3dNMnAtRkxFNzZFdzRrU3VERFFRV0FMeERJT2dOU1kxWFVEN0NkZlloRnkwU3FCWmpGUlB4MkwySkdGZlFIVW0taXREY3V6Q3RNWV9rLW8?oc=5",
       "source": "The Economic Times",
-      "age_h": 28.6,
+      "age_h": 28.7,
       "score": 0.0,
       "red_flag": false
      }
     ]
    },
    {
-    "symbol": "M&MFIN",
-    "name": "Mahindra & Mahindra Financial Services Ltd.",
-    "industry": "Financial Services",
-    "last": 249.25,
-    "pchange": -2.69,
-    "value_cr": 92.1,
-    "verdict": "Technical / flow driven – no clear news found",
-    "reasons": [
-     "Heavy volume: 6.5× a normal day's pace – strong conviction",
-     "Broke below its 20-day low (₹252)",
-     "Stock-specific: Financial Services peers flat (+0.0%)"
-    ],
-    "headlines": []
-   },
-   {
     "symbol": "TECHM",
     "name": "Tech Mahindra Ltd.",
     "industry": "Information Technology",
-    "last": 925.25,
-    "pchange": -2.68,
-    "value_cr": 185.5,
+    "last": 923.1,
+    "pchange": -2.87,
+    "value_cr": 189.4,
     "verdict": "Likely news / event driven",
     "reasons": [
-     "News -0.19: “Tech Mahindra falls Tuesday, underperforms competitors”"
+     "News -0.19: “Tech Mahindra falls Tuesday, underperforms competitors”",
+     "Closing near the day's low"
     ],
     "headlines": [
      {
       "title": "Tech Mahindra falls Tuesday, underperforms competitors",
       "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNZUxpMmhCSmFQSlQyTGtaRHhocXhZT1dwVlo0UnIyaVVwWThpdzQ4aXpCX1NCTmFFYWtyUlFxRUZRa3VFazA2b2dwRWJSSnhoSFlzM3lHU0REUmZIRjJZVDdEUlZmR0R5emxMVU01NXNNZjJPRFl6bU1OYUNCQ3BuS2I5X1FMM1A2WXoxWlJ6WG9IQkplSnUwc202eHRjV0xOYlZEQ1YxQXJVR1h1ZlE?oc=5",
       "source": "MarketWatch",
-      "age_h": 19.6,
+      "age_h": 19.7,
       "score": -0.336,
       "red_flag": false
      },
@@ -754,7 +721,7 @@
       "title": "Tech Mahindra slips Monday, underperforms market",
       "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeHlDeEFKdUtOYzk2OWNMc3JxTzcyNXA1bzk0dmpxYVhPMGtvZ1p6N0VoLXd1a0VGWUJqdG5MRDlfdVQ0V2hfR2F3UGNDUndmd2ZZdFByWXJtRDFpTi1RNzNlckRvUW5jSHB5VWRIZHpWUjlfc1VXMmViVW9ncjdCczMwcXlkQlBRMVNkbWFRZ0ZGRzlWNXVmajQwY0tULVFRbGlyM0pyVnNGUlpM?oc=5",
       "source": "MarketWatch",
-      "age_h": 43.6,
+      "age_h": 43.7,
       "score": -0.336,
       "red_flag": false
      }
@@ -764,9 +731,9 @@
     "symbol": "HEXT",
     "name": "Hexaware Technologies Ltd.",
     "industry": "Information Technology",
-    "last": 468.8,
-    "pchange": -2.53,
-    "value_cr": 10.1,
+    "last": 468.45,
+    "pchange": -2.67,
+    "value_cr": 10.3,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
      "Broke below its 20-day low (₹472)",
@@ -777,19 +744,34 @@
       "title": "Hexaware Technologie Trader Analysis | StockIQ",
       "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQMEFFT0IyWW1mLVZMOXQzMmVaWGlnZHJzNDB5MnpPdEZHNm5QS1dQZDRXWlFYMGFNbmhjT2J4SGF5TThMTnAtLVNkbUZ4Zjd3RXJkb01qY3NMcnJQNVRFZWxyV2RzekZWSXlvMmpkZkhCV1hIVlZIaC12ZE5IOHdNZWhSVUdQaDNrWS1HZlQ0dF9hc0tUVG9ERw?oc=5",
       "source": "The Economic Times",
-      "age_h": 28.5,
+      "age_h": 28.7,
       "score": 0.0,
       "red_flag": false
      }
     ]
    },
    {
+    "symbol": "M&MFIN",
+    "name": "Mahindra & Mahindra Financial Services Ltd.",
+    "industry": "Financial Services",
+    "last": 249.9,
+    "pchange": -2.52,
+    "value_cr": 93.3,
+    "verdict": "Technical / flow driven – no clear news found",
+    "reasons": [
+     "Heavy volume: 6.2× a normal day's pace – strong conviction",
+     "Broke below its 20-day low (₹252)",
+     "Stock-specific: Financial Services peers flat (+0.1%)"
+    ],
+    "headlines": []
+   },
+   {
     "symbol": "MEESHO",
     "name": "Meesho Ltd.",
     "industry": "Consumer Services",
     "last": 262.0,
-    "pchange": -2.28,
-    "value_cr": 107.8,
+    "pchange": -2.31,
+    "value_cr": 112.2,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
      "Stock-specific: Consumer Services peers flat (+0.0%)",
@@ -801,60 +783,33 @@
       "title": "Meesho L Trader Analysis | StockIQ",
       "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNV3FZSnNFenNaakpyYkdMWW5LYTJnTXNXR0VFc3J3a2pfSGlOZzRBdTdobHhlQUVNWC1nZ2Z4YXdHb0NpQzFTY3J5S3FwZjM1aUVSUXFKRDlzLW5DbENlV05KUnR4WXN5a3hZdmhaMjRUYms4VS1oR0NYTlZCRTdSRGpXYmI?oc=5",
       "source": "The Economic Times",
-      "age_h": 30.3,
+      "age_h": 30.5,
       "score": 0.0,
       "red_flag": false
      }
     ]
    },
    {
-    "symbol": "INDIGO",
-    "name": "InterGlobe Aviation Ltd.",
-    "industry": "Services",
-    "last": 5350.0,
-    "pchange": -2.25,
-    "value_cr": 417.0,
-    "verdict": "Likely news / event driven",
+    "symbol": "SWANCORP",
+    "name": "Swan Corp Ltd.",
+    "industry": "Chemicals",
+    "last": 261.0,
+    "pchange": -2.12,
+    "value_cr": 5.1,
+    "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
-     "News -0.11: “Interglobe Aviation Share Price - Live NSE: INDIGO Stock Price & Chart”",
-     "Heavy volume: 2.5× a normal day's pace – strong conviction",
-     "Broke below its 20-day low (₹5,429)",
-     "Stock-specific: Services peers flat (-0.5%)"
+     "Stock-specific: Chemicals peers flat (-0.2%)",
+     "Light volume (0.2× normal pace) – move may not hold"
     ],
-    "headlines": [
-     {
-      "title": "Interglobe Aviation Share Price - Live NSE: INDIGO Stock Price & Chart",
-      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBjamxKNHRzV3pMT2NjN2IxVlE3SmI1Rk56SEczNl92RXJ2Z1JQSVZuVzMwdW93MjJUU1JSbHVsUG1oeVBOMFUzOEdRdVQyYU9YV2Q5UFVVYjhIUTlVWGJVUFR6MmNZR3dnLUNRb0JXNA?oc=5",
-      "source": "Upstox",
-      "age_h": 1.4,
-      "score": 0.0,
-      "red_flag": false
-     },
-     {
-      "title": "Stocks to buy, sell, or hold today, December 22: InterGlobe Aviation, NSE",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPTVdiaUJlSV9oWFZZU2RXRGpMQzZYQmtDSnRtcV83MU11eVphWE9qelFIVXB5dzFmMWlzTjM4SzUzWWdUeGozTGV0VWJMWlRxZ2FBWXNNelZ4TGo2RjV4dzNNQmIzRDNJYjU0OVN0T2xQOEM4dzVlZGhkeXUyRUlyVmdoUUNfLTg5bmlUTXZ1UmZTWGYzQTRlcXpsaEh2ZDJ1NUlnS3ZZU09ZSGtsNWs3NGF3Tm5tN05EbDZZV9IBwgFBVV95cUxNczI2TXpELXo4cERVWjZya25pbkxYVUF5WjNFZ00ySTB2N2ZWR2VGWE9MVzFMd0RrV2lJaDZ1T2tKZnNCMzhvcmJsRGVoaXJZVXpxZHpmcmJPLXFwT0Z1RFNJOW15aWg3Z3FlYTJkeHk3RDQ3Q1JwMjJ5OXhtajJPSk5makpDZDkwZW04dFF6aENiVHZqQ0dDUWJEQXM3emR5Q0U2QTQwT3RaVmFQejlRRUFXVk51VXdmcVhVVXFSbVBQQQ?oc=5",
-      "source": "ET Now",
-      "age_h": 27.3,
-      "score": 0.0,
-      "red_flag": false
-     },
-     {
-      "title": "IndiGo shares fall as proposed airport slot rules threaten dominance",
-      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOQ2FLSS00b25mcERqN0VNbFhvS3N3OUdhMnYyMExqNjYtLXhQVUR6LVFGLUZMMVROOU5OWmlHOXVHTkJvRnR2X3UzQkNuWnpqZkYyRUZWazRPQVdmOGpDakpnQllrNlo2X1JFQlVFa2hWNklSaU9xTDJBTzZMckg5bmlxTWhZVTkzS21lelVyTEs0dzVneTBUcnBpZ1BIT01idFNBTHU3SmZKX2FEbDdnYWZLSTNZaEEw?oc=5",
-      "source": "NewsBytes",
-      "age_h": 46.1,
-      "score": -0.336,
-      "red_flag": false
-     }
-    ]
+    "headlines": []
    },
    {
     "symbol": "VOLTAS",
     "name": "Voltas Ltd.",
     "industry": "Consumer Durables",
-    "last": 1168.6,
-    "pchange": -2.1,
-    "value_cr": 30.1,
+    "last": 1168.5,
+    "pchange": -2.01,
+    "value_cr": 31.6,
     "verdict": "Technical / flow driven – no clear news found",
     "reasons": [
      "Stock-specific: Consumer Durables peers flat (-0.2%)",
@@ -868,8 +823,8 @@
   "3 of the top 10 gainers are Automobile and Auto Components – a sector theme, not single-stock news.",
   "6 of 10 gainers have a news or event explanation; the rest look technical or flow-driven.",
   "3 of the top 10 losers are Information Technology – a sector theme, not single-stock news.",
-  "2 of 10 losers have a news or event explanation; the rest look technical or flow-driven.",
-  "Strongest industry: Realty (+1.2%). Weakest: Information Technology (-0.9%)."
+  "1 of 10 losers have a news or event explanation; the rest look technical or flow-driven.",
+  "Strongest industry: Realty (+1.0%). Weakest: Information Technology (-0.8%)."
  ],
  "watch": [
   {
@@ -881,16 +836,16 @@
    "qty": 1,
    "limit": 2888.6,
    "name": "Laurus Labs Ltd.",
-   "last": 2833.0,
-   "pchange": -0.96,
+   "last": 2834.8,
+   "pchange": -0.89,
    "open": 2860.0,
    "low": 2828.8,
    "high": 2898.0,
-   "from_entry_pct": -0.94,
-   "pnl": -27.0,
-   "to_stop_pct": 7.19,
-   "to_target_pct": 16.27,
-   "to_target": 460.96,
+   "from_entry_pct": -0.88,
+   "pnl": -25.0,
+   "to_stop_pct": 7.26,
+   "to_target_pct": 16.2,
+   "to_target": 459.16,
    "flags": []
   },
   {
@@ -902,16 +857,16 @@
    "qty": 1,
    "limit": 4487.94,
    "name": "Acutaas Chemicals Ltd.",
-   "last": 4520.1,
-   "pchange": 1.79,
+   "last": 4534.4,
+   "pchange": 1.91,
    "open": 4445.0,
    "low": 4445.0,
    "high": 4562.0,
-   "from_entry_pct": 1.72,
-   "pnl": 77.0,
-   "to_stop_pct": 9.58,
-   "to_target_pct": 12.4,
-   "to_target": 560.66,
+   "from_entry_pct": 2.05,
+   "pnl": 91.0,
+   "to_stop_pct": 9.93,
+   "to_target_pct": 12.05,
+   "to_target": 546.36,
    "flags": []
   },
   {
@@ -923,16 +878,16 @@
    "qty": 20,
    "limit": 307.95,
    "name": "Firstsource Solutions Ltd.",
-   "last": 302.1,
+   "last": 301.9,
    "pchange": -0.95,
    "open": 306.0,
-   "low": 301.65,
+   "low": 301.4,
    "high": 310.15,
-   "from_entry_pct": -0.92,
-   "pnl": -56.0,
-   "to_stop_pct": 5.06,
-   "to_target_pct": 12.41,
-   "to_target": 37.49,
+   "from_entry_pct": -0.98,
+   "pnl": -60.0,
+   "to_stop_pct": 4.99,
+   "to_target_pct": 12.48,
+   "to_target": 37.69,
    "flags": []
   },
   {
@@ -944,16 +899,16 @@
    "qty": 4,
    "limit": 1910.11,
    "name": "VA Tech Wabag Limited",
-   "last": 1877.7,
-   "pchange": -0.67,
+   "last": 1893.8,
+   "pchange": 0.24,
    "open": 1884.5,
    "low": 1866.4,
-   "high": 1889.0,
-   "from_entry_pct": -0.71,
-   "pnl": -54.0,
-   "to_stop_pct": 3.97,
-   "to_target_pct": 9.8,
-   "to_target": 184.05,
+   "high": 1899.3,
+   "from_entry_pct": 0.14,
+   "pnl": 10.0,
+   "to_stop_pct": 4.87,
+   "to_target_pct": 8.87,
+   "to_target": 167.95,
    "flags": []
   },
   {
@@ -964,14 +919,14 @@
    "qty": 4,
    "target": null,
    "name": "Astra Microwave Products Limited",
-   "last": 1767.3,
-   "pchange": -0.42,
+   "last": 1769.0,
+   "pchange": -0.38,
    "open": 1774.0,
    "low": 1758.0,
    "high": 1792.6,
-   "from_entry_pct": 0.24,
-   "pnl": 17.0,
-   "to_stop_pct": 4.41,
+   "from_entry_pct": 0.33,
+   "pnl": 24.0,
+   "to_stop_pct": 4.51,
    "flags": []
   }
  ],
@@ -1002,12 +957,12 @@
    "mcap_cr": 154529,
    "sector": "Healthcare",
    "industry": "Healthcare",
-   "adj_score": 82.8,
-   "news_N": 0.769,
-   "sector_chg": 0.01,
+   "adj_score": 83.0,
+   "news_N": 0.767,
+   "sector_chg": 0.05,
    "reasons": [
     "news positive (+0.77, 6 headlines)",
-    "sector +0.0% today"
+    "sector +0.1% today"
    ],
    "veto": null,
    "headlines": [
@@ -1015,7 +970,7 @@
      "title": "Laurus Labs Ltd Surges 5.03% to Day's High of Rs 2825.5 — Outperforms Sector by 5.14 Percentage Points",
      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPM3hPYjFyWUNEOFlOajFqNTlNRnRMRkZrcnV3d0VLWkhoeEFVTFFWckNOd0V4TW5va1E4ejBWZWtST3FjZ1JUSTBuY1NrMUJva2g2bEZmODQ5ZGdDV00tX3VEUmF5Sl92WHRLZTlXanZRSGF6Y0pmU0oyeUZUVXJ6djB6TDJwc294aXV6QmdraWNVNU5DNWVoNTFMTGtldXdFaHhldncwRnBlTzZ3ZG9Fc2Fqa3AtNS05WGRldU9ERQ?oc=5",
      "source": "MarketsMojo",
-     "age_h": 23.7,
+     "age_h": 23.8,
      "score": 0.635,
      "red_flag": false
     },
@@ -1023,7 +978,7 @@
      "title": "164% Return In One Year: Laurus Labs Shares Rally 5% As Jefferies Upgrades To 'Buy', Check Target Price",
      "link": "https://news.google.com/rss/articles/CBMinwJBVV95cUxOaUNLSUFpYWdBbWRiTmdTYzRGeHZfLXFBTGV5MmFiWkxOTzliOElPYTVFbHdKU1o3VnBKSlRiYVlGZmJJOW1EVS1BMVJLTE15bUd5M252ZWEzaHVwYnhlQThIMm5Sb2t6enpKQWlOVUhzS1Y5LTlCRHJMOTREX2NzZG51ZFBtYmtoRURQMTVQbmJVa2J1Q1pBUktrNGFaN3BiQWVGSkNBb2hvclZ6di1MaDZpRjFibzMycWp3VUZwejhJYkdoeF93VGpxRHpyQW9JeDk5WXJDVms4bXpHVGhnS01COVRleU5ORHlLc2RqV2xEdW5mMER0UmwydnJKN0dyU3Rrb3hNVjF0QzFfNlpVMjk2R1h1N2I5akhIWjFGSdIBpwJBVV95cUxNWkhZVjBLOGprZ2RFUGl1Z3dJeEdqdFZUVkhiTWpvUFhGQTNBMk11dDhudC1iWG9xcUpzTUswZ09WUWN1U0szdEhqQ2htLUp3LWdUWGZMSkhKY0dxNVJnTUFvcHdzaWJ4eHdwUzNQSVh5RE5PVXBkc29OYzE2cFNNSl90eFFhSGxfTC1NS09MeXhnSmxJdDNZZXYzZmFTT3dBd1V0VjhCZmxUaUV1bHlBbU1HQURuUF9yWTk1M1cybmYwU0VTeUpXcXNURElIemlkNTlZZXAwN0JvZHhpRWhMRHBnYmFKVjY3eVhHOHNiUERQckVOem5Qdk5VSThHQkIxVTY4TjhFWlJzZWdkeDY0cWRtcHYwSHQ1SFNEcUFkRG5ZcUhmUlJz?oc=5",
      "source": "NDTV Profit",
-     "age_h": 26.0,
+     "age_h": 26.2,
      "score": 0.922,
      "red_flag": false
     },
@@ -1031,14 +986,14 @@
      "title": "Laurus Labs shares jump 5%: Why Jefferies raises target price on multibagger stock by 60%",
      "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQVUlHUEljQWc0U1pPOS1kS3ZpSFM2WDZhNTlTbnV1b09nSzBPYlVyOHR4Q2cxYU1fU2tkWUowU093WmtvelhmNWlsdXRvNFZDTjNJS1BpRzBuakEtX2FFeFFrQlVESlVKTHdpWXFUTDh5QzZwSlRIQkx4c0FOSnNMR2pJVlZIdU1jd0lqOU5PNU9JTHU5Uk1ESzUwSjd4R1pzX3hqaVlxblMtVGlodzdRMXhqbDlhVDFwMjctRGRhZFZzQ0s3U2RrdzJ0ZWlQUHdtNnlNMFhZSWdQc2ctUVgydnZFQ0dUdUNYWUHSAe8BQVVfeXFMTmJ1Smk4ckpmWjI4VkM2bm44UHhxTWhMYnE1a2lEOEc4NmRLSHhEWVRwdHNjZ3ZSeHBab0lBWks2Q0tveUFLTVFYYmtURlVtc0tMSHFISVdfZHJBZ1JZblNHQTJUdUFfLU5OSzZnOG5ENGVYWFdQeTlqVEJDMHh1UjBQSHl6RnJXQzZIN2FHTlhhSUdfWDBvdkktRkF6YkFHQ3cySzBrRzlxLXBINGVObG1Gc3JNdnAxY3FZNEh2dDVWQjh3Z3ZQd2RBUjlYUjVlRDBGRzlmalBweDl1MW9BRks1TVViZGtzWUhnREZ6MG8?oc=5",
      "source": "Business Today",
-     "age_h": 26.0,
+     "age_h": 26.2,
      "score": 0.874,
      "red_flag": false
     }
    ],
    "status": "suggested",
-   "last": 2833.0,
-   "pchange": -0.96
+   "last": 2834.8,
+   "pchange": -0.89
   },
   {
    "symbol": "ACUTAAS",
@@ -1066,18 +1021,66 @@
    "mcap_cr": 35664,
    "sector": "Basic Materials",
    "industry": "Healthcare",
-   "adj_score": 60.0,
+   "adj_score": 60.2,
    "news_N": 0.0,
-   "sector_chg": 0.01,
+   "sector_chg": 0.05,
    "reasons": [
     "no recent news (neutral)",
-    "sector +0.0% today"
+    "sector +0.1% today"
    ],
    "veto": null,
    "headlines": [],
    "status": "suggested",
-   "last": 4520.1,
-   "pchange": 1.79
+   "last": 4534.4,
+   "pchange": 1.91
+  },
+  {
+   "symbol": "FSL",
+   "name": "Firstsource Solutions Limited",
+   "setup": "Breakout from base",
+   "low_priced": false,
+   "entry": 304.9,
+   "stop": 287.56,
+   "target": 339.59,
+   "qty": 20,
+   "capital": 6098.0,
+   "max_loss": 347.0,
+   "risk_pct": 5.69,
+   "vol_ratio": 1.74,
+   "ret63_pct": 11.5,
+   "sma50": 289.37,
+   "sma200": 259.87,
+   "turnover_cr": 28.6,
+   "score": 32.5,
+   "next_results": null,
+   "fund_status": "pass",
+   "fund_notes": [],
+   "roe_pct": 15.7,
+   "de": 0.6,
+   "mcap_cr": 21096,
+   "sector": "Technology",
+   "industry": "Services",
+   "adj_score": 32.9,
+   "news_N": 0.0,
+   "sector_chg": 0.07,
+   "reasons": [
+    "news neutral (+0.00, 1 headline)",
+    "sector +0.1% today"
+   ],
+   "veto": null,
+   "headlines": [
+    {
+     "title": "FSL Share Price Today - Firstsource Solutions on NSE/BSE",
+     "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1NZHFuSWhfaDRQUG5TWmhNMXZTTzA2ckVfU3M2VUhCS3h0VmF2dDhVOGlrSVMzOHBtVWJvUk5LbDBNQndBSU9rUDJZbENnQV9IR3J0Zno1b2NPb0FVdXFxU05ncw?oc=5",
+     "source": "scanx.trade",
+     "age_h": 67.0,
+     "score": 0.0,
+     "red_flag": false
+    }
+   ],
+   "status": "suggested",
+   "last": 301.9,
+   "pchange": -0.95
   },
   {
    "symbol": "WABAG",
@@ -1117,7 +1120,7 @@
      "title": "Va Tech Wabag wins Rs 34 crore work order from ONAS for Tunisia Wastewater Project",
      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOU2RfLUEycUs3WEs5VGtNdEFweWNDVk5sVnpfVmhPMEtYdXA4MTllNW1vVlpkNENqR3JMbHVnVUtCN1U0bWpXQ3RhRmNYb1UtQ2lSdnozQ3VfdzNwRzRoX0tKY1kzS3JVQU16clBUN2VnZHhMOWNHaU81OEJ3QUpRb00tdTJpNlVIbDRqSmYya2tlRkhJbDdlUUs3RTFxOTFiWkNQUVFRcFpFNmYyQ3NTQVU2UlRRcXlZZndzRkFLYw?oc=5",
      "source": "scanx.trade",
-     "age_h": 11.6,
+     "age_h": 11.8,
      "score": 0.0,
      "red_flag": false
     },
@@ -1125,7 +1128,7 @@
      "title": "Wabag fixes record date for ₹5 final dividend",
      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNUmhHWWVMZEs4bk1uYlZjMWh0SC1DVWhVSmlQS0dDVFJvSkdDVkVEVDZUbjc0N3dBaXNueGdIb3pvbEFwbFE1emhwY3dPNmlOSkVZRzVjVFQ5bHRpWV9zaTRtMHNZQWdIQUhYYnM3cWtVQVFBN2Q3dWlKN0Rnd1dSMDZBNE5fZE1qZi1fdkpkaGs0UmxvYjJ1WFp0M09zWmtzbGNlUFVNQndWcV8wRVZJ?oc=5",
      "source": "scanx.trade",
-     "age_h": 25.4,
+     "age_h": 25.6,
      "score": 0.245,
      "red_flag": false
     },
@@ -1133,84 +1136,26 @@
      "title": "Live VA Tech Wabag Limited (WABAG/INR) Technical Analysis",
      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5HU3BkQVl6S3d1ckx4eXdoRXQ3ZjM1TG9TNzRoSF9TRjNyb2JxZ3dWa3pkWmYxUXFyemoyeFI5QzUwdGdtbWF3QkxxRElKTTRqVGMxQU5Pbk1TM01kVWNGUHlIVVc1TGt5SnNiSnZWUFM?oc=5",
      "source": "Traders Union",
-     "age_h": 57.9,
-     "score": 0.0,
-     "red_flag": false
-    }
-   ],
-   "status": "suggested",
-   "last": 1877.7,
-   "pchange": -0.67
-  },
-  {
-   "symbol": "FSL",
-   "name": "Firstsource Solutions Limited",
-   "setup": "Breakout from base",
-   "low_priced": false,
-   "entry": 304.9,
-   "stop": 287.56,
-   "target": 339.59,
-   "qty": 20,
-   "capital": 6098.0,
-   "max_loss": 347.0,
-   "risk_pct": 5.69,
-   "vol_ratio": 1.74,
-   "ret63_pct": 11.5,
-   "sma50": 289.37,
-   "sma200": 259.87,
-   "turnover_cr": 28.6,
-   "score": 32.5,
-   "next_results": null,
-   "fund_status": "pass",
-   "fund_notes": [],
-   "roe_pct": 15.7,
-   "de": 0.6,
-   "mcap_cr": 21096,
-   "sector": "Technology",
-   "industry": "Services",
-   "adj_score": 30.1,
-   "news_N": 0.0,
-   "sector_chg": -0.47,
-   "reasons": [
-    "news neutral (+0.00, 1 headline)",
-    "sector -0.5% today"
-   ],
-   "veto": null,
-   "headlines": [
-    {
-     "title": "FSL Share Price Today - Firstsource Solutions on NSE/BSE",
-     "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1NZHFuSWhfaDRQUG5TWmhNMXZTTzA2ckVfU3M2VUhCS3h0VmF2dDhVOGlrSVMzOHBtVWJvUk5LbDBNQndBSU9rUDJZbENnQV9IR3J0Zno1b2NPb0FVdXFxU05ncw?oc=5",
-     "source": "scanx.trade",
-     "age_h": 66.8,
+     "age_h": 58.0,
      "score": 0.0,
      "red_flag": false
     }
    ],
    "status": "waitlist",
-   "last": 302.1,
-   "pchange": -0.95
+   "last": 1893.8,
+   "pchange": 0.24
   }
  ],
  "boards": {
   "bullish": [
    {
-    "symbol": "CGCL",
-    "name": "Capri Global Capital Ltd.",
-    "industry": "Financial Services",
-    "last": 220.35,
-    "pchange": 10.21,
-    "event": null,
-    "strength": 1.3,
-    "levels": null
-   },
-   {
     "symbol": "COHANCE",
     "name": "Cohance Lifesciences Ltd.",
     "industry": "Healthcare",
-    "last": 601.65,
-    "pchange": 4.61,
+    "last": 602.15,
+    "pchange": 4.64,
     "event": null,
-    "strength": 1.26,
+    "strength": 1.28,
     "levels": {
      "z": 526.5,
      "s1": 507.45,
@@ -1222,79 +1167,43 @@
     }
    },
    {
+    "symbol": "CGCL",
+    "name": "Capri Global Capital Ltd.",
+    "industry": "Financial Services",
+    "last": 219.0,
+    "pchange": 10.13,
+    "event": null,
+    "strength": 1.15,
+    "levels": null
+   },
+   {
     "symbol": "OFSS",
     "name": "Oracle Financial Services Software Ltd.",
     "industry": "Information Technology",
-    "last": 9749.5,
-    "pchange": 2.64,
+    "last": 9720.0,
+    "pchange": 2.54,
     "event": null,
-    "strength": 1.15,
+    "strength": 1.04,
     "levels": null
    },
    {
     "symbol": "MAHABANK",
     "name": "Bank of Maharashtra",
     "industry": "Financial Services",
-    "last": 87.93,
-    "pchange": 4.35,
+    "last": 87.99,
+    "pchange": 4.28,
     "event": null,
-    "strength": 0.96,
+    "strength": 0.97,
     "levels": null
-   },
-   {
-    "symbol": "URBANCO",
-    "name": "Urban Company Ltd.",
-    "industry": "Consumer Services",
-    "last": 206.32,
-    "pchange": 3.61,
-    "event": null,
-    "strength": 0.93,
-    "levels": {
-     "z": 193.9,
-     "s1": 190.0,
-     "r1": 208.9,
-     "rr": 3.8,
-     "where": "above zone",
-     "status": "retested",
-     "born": "2026-12-18"
-    }
-   },
-   {
-    "symbol": "KAYNES",
-    "name": "Kaynes Technology India Ltd.",
-    "industry": "Capital Goods",
-    "last": 2683.4,
-    "pchange": 3.73,
-    "event": null,
-    "strength": 0.91,
-    "levels": null
-   },
-   {
-    "symbol": "ETERNAL",
-    "name": "Eternal Ltd.",
-    "industry": "Consumer Services",
-    "last": 404.85,
-    "pchange": 1.75,
-    "event": null,
-    "strength": 0.9,
-    "levels": {
-     "z": 375.05,
-     "s1": 370.35,
-     "r1": 414.0,
-     "rr": 8.3,
-     "where": "above zone",
-     "status": "fresh",
-     "born": "2026-12-09"
-    }
    },
    {
     "symbol": "DRREDDY",
     "name": "Dr. Reddy's Laboratories Ltd.",
     "industry": "Healthcare",
-    "last": 1337.4,
-    "pchange": 1.25,
+    "last": 1339.4,
+    "pchange": 1.39,
     "event": null,
-    "strength": 0.87,
+    "strength": 0.94,
     "levels": {
      "z": 1250.6,
      "s1": 1215.6,
@@ -1306,33 +1215,79 @@
     }
    },
    {
+    "symbol": "KAYNES",
+    "name": "Kaynes Technology India Ltd.",
+    "industry": "Capital Goods",
+    "last": 2685.5,
+    "pchange": 3.84,
+    "event": null,
+    "strength": 0.93,
+    "levels": null
+   },
+   {
+    "symbol": "ETERNAL",
+    "name": "Eternal Ltd.",
+    "industry": "Consumer Services",
+    "last": 404.55,
+    "pchange": 1.77,
+    "event": null,
+    "strength": 0.87,
+    "levels": {
+     "z": 375.05,
+     "s1": 370.35,
+     "r1": 414.0,
+     "rr": 8.3,
+     "where": "above zone",
+     "status": "fresh",
+     "born": "2026-12-09"
+    }
+   },
+   {
+    "symbol": "URBANCO",
+    "name": "Urban Company Ltd.",
+    "industry": "Consumer Services",
+    "last": 205.77,
+    "pchange": 3.64,
+    "event": null,
+    "strength": 0.86,
+    "levels": {
+     "z": 193.9,
+     "s1": 190.0,
+     "r1": 208.9,
+     "rr": 3.8,
+     "where": "above zone",
+     "status": "retested",
+     "born": "2026-12-18"
+    }
+   },
+   {
     "symbol": "PHOENIXLTD",
     "name": "Phoenix Mills Ltd.",
     "industry": "Realty",
-    "last": 2287.0,
-    "pchange": 2.65,
+    "last": 2281.6,
+    "pchange": 2.4,
     "event": null,
-    "strength": 0.78,
+    "strength": 0.71,
     "levels": null
    },
    {
     "symbol": "KALYANKJIL",
     "name": "Kalyan Jewellers India Ltd.",
     "industry": "Consumer Durables",
-    "last": 712.75,
-    "pchange": 1.7,
+    "last": 711.75,
+    "pchange": 1.52,
     "event": null,
-    "strength": 0.62,
+    "strength": 0.58,
     "levels": null
    },
    {
     "symbol": "FORCEMOT",
     "name": "Force Motors Ltd.",
     "industry": "Automobile and Auto Components",
-    "last": 26600.0,
-    "pchange": 1.1,
+    "last": 26580.0,
+    "pchange": 1.06,
     "event": null,
-    "strength": 0.59,
+    "strength": 0.56,
     "levels": {
      "z": 24640.0,
      "s1": 23965.0,
@@ -1344,89 +1299,43 @@
     }
    },
    {
-    "symbol": "GODREJPROP",
-    "name": "Godrej Properties Ltd.",
-    "industry": "Realty",
-    "last": 1812.0,
-    "pchange": 1.31,
-    "event": null,
-    "strength": 0.55,
-    "levels": {
-     "z": 1611.9,
-     "s1": 1568.0,
-     "r1": 2045.0,
-     "rr": 9.9,
-     "where": "above zone",
-     "status": "fresh",
-     "born": "2026-11-03"
-    }
-   },
-   {
     "symbol": "TDPOWERSYS",
     "name": "TD Power Systems Ltd.",
     "industry": "Capital Goods",
-    "last": 626.0,
-    "pchange": 2.55,
+    "last": 626.25,
+    "pchange": 2.45,
     "event": null,
-    "strength": 0.55,
-    "levels": null
-   },
-   {
-    "symbol": "LGEINDIA",
-    "name": "LG Electronics India Ltd.",
-    "industry": "Consumer Durables",
-    "last": 1672.0,
-    "pchange": 0.69,
-    "event": null,
-    "strength": 0.48,
-    "levels": {
-     "z": 1681.6,
-     "s1": 1654.4,
-     "r1": 1836.0,
-     "rr": 5.7,
-     "where": "in zone",
-     "status": "retested",
-     "born": "2026-11-05"
-    }
-   },
-   {
-    "symbol": "GMRAIRPORT",
-    "name": "GMR Airports Ltd.",
-    "industry": "Services",
-    "last": 90.77,
-    "pchange": 0.23,
-    "event": null,
-    "strength": 0.48,
+    "strength": 0.56,
     "levels": null
    },
    {
     "symbol": "ONGC",
     "name": "Oil & Natural Gas Corporation Ltd.",
     "industry": "Oil Gas & Consumable Fuels",
-    "last": 216.84,
-    "pchange": -0.16,
+    "last": 217.05,
+    "pchange": 0.02,
     "event": null,
-    "strength": 0.48,
+    "strength": 0.54,
     "levels": null
    },
    {
-    "symbol": "PIIND",
-    "name": "PI Industries Ltd.",
-    "industry": "Chemicals",
-    "last": 1303.2,
-    "pchange": 2.69,
+    "symbol": "GMRAIRPORT",
+    "name": "GMR Airports Ltd.",
+    "industry": "Services",
+    "last": 90.8,
+    "pchange": 0.36,
     "event": null,
-    "strength": 0.47,
+    "strength": 0.49,
     "levels": null
    },
    {
     "symbol": "ITC",
     "name": "ITC Ltd.",
     "industry": "Fast Moving Consumer Goods",
-    "last": 303.9,
+    "last": 304.05,
     "pchange": 0.7,
     "event": null,
-    "strength": 0.46,
+    "strength": 0.49,
     "levels": {
      "z": 260.3,
      "s1": 254.8,
@@ -1438,53 +1347,109 @@
     }
    },
    {
+    "symbol": "GODREJPROP",
+    "name": "Godrej Properties Ltd.",
+    "industry": "Realty",
+    "last": 1807.4,
+    "pchange": 0.97,
+    "event": null,
+    "strength": 0.47,
+    "levels": {
+     "z": 1611.9,
+     "s1": 1568.0,
+     "r1": 2045.0,
+     "rr": 9.9,
+     "where": "above zone",
+     "status": "fresh",
+     "born": "2026-11-03"
+    }
+   },
+   {
     "symbol": "RADICO",
     "name": "Radico Khaitan Ltd",
     "industry": "Fast Moving Consumer Goods",
-    "last": 4272.5,
-    "pchange": 0.79,
+    "last": 4284.0,
+    "pchange": 1.04,
     "event": null,
-    "strength": 0.38,
+    "strength": 0.47,
     "levels": {
      "z": 4276.7,
      "s1": 4086.7,
      "r1": 4808.6,
      "rr": 2.8,
-     "where": "in zone",
+     "where": "above zone",
      "status": "fresh",
      "born": "2026-11-04"
+    }
+   },
+   {
+    "symbol": "LGEINDIA",
+    "name": "LG Electronics India Ltd.",
+    "industry": "Consumer Durables",
+    "last": 1665.9,
+    "pchange": 0.64,
+    "event": null,
+    "strength": 0.35,
+    "levels": {
+     "z": 1681.6,
+     "s1": 1654.4,
+     "r1": 1836.0,
+     "rr": 5.7,
+     "where": "in zone",
+     "status": "retested",
+     "born": "2026-11-05"
     }
    },
    {
     "symbol": "GAIL",
     "name": "GAIL (India) Ltd.",
     "industry": "Oil Gas & Consumable Fuels",
-    "last": 182.76,
-    "pchange": 0.15,
+    "last": 182.73,
+    "pchange": 0.13,
     "event": null,
     "strength": 0.33,
+    "levels": null
+   },
+   {
+    "symbol": "PIIND",
+    "name": "PI Industries Ltd.",
+    "industry": "Chemicals",
+    "last": 1294.5,
+    "pchange": 2.09,
+    "event": null,
+    "strength": 0.32,
     "levels": null
    }
   ],
   "bearish": [
    {
+    "symbol": "COFORGE",
+    "name": "Coforge Ltd.",
+    "industry": "Information Technology",
+    "last": 2265.0,
+    "pchange": -1.87,
+    "event": null,
+    "strength": -0.86,
+    "levels": null
+   },
+   {
     "symbol": "APOLLOHOSP",
     "name": "Apollo Hospitals Enterprise Ltd.",
     "industry": "Healthcare",
-    "last": 9455.0,
-    "pchange": -1.56,
+    "last": 9463.5,
+    "pchange": -1.57,
     "event": null,
-    "strength": -0.81,
+    "strength": -0.77,
     "levels": null
    },
    {
     "symbol": "SCI",
     "name": "Shipping Corporation of India Ltd.",
     "industry": "Services",
-    "last": 222.55,
-    "pchange": -4.37,
+    "last": 222.65,
+    "pchange": -4.33,
     "event": null,
-    "strength": -0.78,
+    "strength": -0.77,
     "levels": {
      "z": 266.58,
      "s1": 276.65,
@@ -1500,39 +1465,59 @@
     "name": "Bharat Electronics Ltd.",
     "industry": "Capital Goods",
     "last": 419.8,
-    "pchange": -1.44,
+    "pchange": -1.42,
     "event": null,
     "strength": -0.76,
-    "levels": null
-   },
-   {
-    "symbol": "BBOX",
-    "name": "Black Box Ltd.",
-    "industry": "Information Technology",
-    "last": 1074.3,
-    "pchange": -3.96,
-    "event": null,
-    "strength": -0.67,
     "levels": null
    },
    {
     "symbol": "PERSISTENT",
     "name": "Persistent Systems Ltd.",
     "industry": "Information Technology",
-    "last": 6225.0,
-    "pchange": -1.56,
+    "last": 6209.0,
+    "pchange": -1.87,
     "event": null,
-    "strength": -0.64,
+    "strength": -0.73,
+    "levels": null
+   },
+   {
+    "symbol": "CROMPTON",
+    "name": "Crompton Greaves Consumer Electricals Ltd.",
+    "industry": "Consumer Durables",
+    "last": 220.3,
+    "pchange": -1.83,
+    "event": null,
+    "strength": -0.58,
+    "levels": null
+   },
+   {
+    "symbol": "HAL",
+    "name": "Hindustan Aeronautics Ltd.",
+    "industry": "Capital Goods",
+    "last": 5671.5,
+    "pchange": -1.3,
+    "event": null,
+    "strength": -0.54,
+    "levels": null
+   },
+   {
+    "symbol": "MARUTI",
+    "name": "Maruti Suzuki India Ltd.",
+    "industry": "Automobile and Auto Components",
+    "last": 13370.0,
+    "pchange": -1.88,
+    "event": null,
+    "strength": -0.53,
     "levels": null
    },
    {
     "symbol": "DIXON",
     "name": "Dixon Technologies (India) Ltd.",
     "industry": "Consumer Durables",
-    "last": 12350.0,
-    "pchange": -1.86,
+    "last": 12390.0,
+    "pchange": -1.6,
     "event": null,
-    "strength": -0.61,
+    "strength": -0.52,
     "levels": {
      "z": 13453.0,
      "s1": 13812.0,
@@ -1544,73 +1529,53 @@
     }
    },
    {
-    "symbol": "CROMPTON",
-    "name": "Crompton Greaves Consumer Electricals Ltd.",
-    "industry": "Consumer Durables",
-    "last": 220.49,
-    "pchange": -1.59,
+    "symbol": "MEESHO",
+    "name": "Meesho Ltd.",
+    "industry": "Consumer Services",
+    "last": 262.0,
+    "pchange": -2.31,
     "event": null,
-    "strength": -0.55,
-    "levels": null
-   },
-   {
-    "symbol": "MARUTI",
-    "name": "Maruti Suzuki India Ltd.",
-    "industry": "Automobile and Auto Components",
-    "last": 13368.0,
-    "pchange": -1.9,
-    "event": null,
-    "strength": -0.54,
+    "strength": -0.51,
     "levels": null
    },
    {
     "symbol": "MAXHEALTH",
     "name": "Max Healthcare Institute Ltd.",
     "industry": "Healthcare",
-    "last": 1111.5,
-    "pchange": -1.62,
-    "event": null,
-    "strength": -0.52,
-    "levels": null
-   },
-   {
-    "symbol": "BLS",
-    "name": "BLS International Services Ltd.",
-    "industry": "Consumer Services",
-    "last": 272.0,
-    "pchange": -1.96,
-    "event": null,
-    "strength": -0.52,
-    "levels": null
-   },
-   {
-    "symbol": "MEESHO",
-    "name": "Meesho Ltd.",
-    "industry": "Consumer Services",
-    "last": 262.0,
-    "pchange": -2.28,
+    "last": 1111.8,
+    "pchange": -1.61,
     "event": null,
     "strength": -0.51,
     "levels": null
    },
    {
-    "symbol": "INDIGO",
-    "name": "InterGlobe Aviation Ltd.",
-    "industry": "Services",
-    "last": 5350.0,
-    "pchange": -2.25,
+    "symbol": "JSWSTEEL",
+    "name": "JSW Steel Ltd.",
+    "industry": "Metals & Mining",
+    "last": 1295.9,
+    "pchange": -1.44,
     "event": null,
-    "strength": -0.5,
+    "strength": -0.49,
+    "levels": null
+   },
+   {
+    "symbol": "KOTAKBANK",
+    "name": "Kotak Mahindra Bank Ltd.",
+    "industry": "Financial Services",
+    "last": 509.15,
+    "pchange": -1.0,
+    "event": null,
+    "strength": -0.48,
     "levels": null
    },
    {
     "symbol": "COALINDIA",
     "name": "Coal India Ltd.",
     "industry": "Oil Gas & Consumable Fuels",
-    "last": 384.3,
-    "pchange": -0.98,
+    "last": 384.45,
+    "pchange": -1.02,
     "event": null,
-    "strength": -0.5,
+    "strength": -0.48,
     "levels": {
      "z": 402.1,
      "s1": 408.2,
@@ -1622,23 +1587,23 @@
     }
    },
    {
-    "symbol": "HAL",
-    "name": "Hindustan Aeronautics Ltd.",
-    "industry": "Capital Goods",
-    "last": 5678.0,
-    "pchange": -1.21,
+    "symbol": "NYKAA",
+    "name": "FSN E-Commerce Ventures Ltd.",
+    "industry": "Consumer Services",
+    "last": 376.45,
+    "pchange": -1.36,
     "event": null,
-    "strength": -0.49,
+    "strength": -0.46,
     "levels": null
    },
    {
     "symbol": "TATAPOWER",
     "name": "Tata Power Co. Ltd.",
     "industry": "Power",
-    "last": 318.7,
-    "pchange": -1.22,
+    "last": 319.2,
+    "pchange": -1.02,
     "event": null,
-    "strength": -0.46,
+    "strength": -0.39,
     "levels": {
      "z": 351.05,
      "s1": 360.25,
@@ -1650,43 +1615,33 @@
     }
    },
    {
-    "symbol": "JSWSTEEL",
-    "name": "JSW Steel Ltd.",
-    "industry": "Metals & Mining",
-    "last": 1297.1,
-    "pchange": -1.35,
-    "event": null,
-    "strength": -0.45,
-    "levels": null
-   },
-   {
-    "symbol": "KOTAKBANK",
-    "name": "Kotak Mahindra Bank Ltd.",
-    "industry": "Financial Services",
-    "last": 510.15,
-    "pchange": -0.65,
-    "event": null,
-    "strength": -0.38,
-    "levels": null
-   },
-   {
     "symbol": "HDFCAMC",
     "name": "HDFC Asset Management Company Ltd.",
     "industry": "Financial Services",
-    "last": 2645.9,
-    "pchange": -0.91,
+    "last": 2643.6,
+    "pchange": -1.06,
     "event": null,
-    "strength": -0.36,
+    "strength": -0.39,
+    "levels": null
+   },
+   {
+    "symbol": "INDIGO",
+    "name": "InterGlobe Aviation Ltd.",
+    "industry": "Services",
+    "last": 5369.0,
+    "pchange": -1.85,
+    "event": null,
+    "strength": -0.34,
     "levels": null
    },
    {
     "symbol": "NESTLEIND",
     "name": "Nestle India Ltd.",
     "industry": "Fast Moving Consumer Goods",
-    "last": 1298.0,
-    "pchange": -0.87,
+    "last": 1298.4,
+    "pchange": -0.82,
     "event": null,
-    "strength": -0.35,
+    "strength": -0.34,
     "levels": {
      "z": 1336.0,
      "s1": 1383.2,
@@ -1701,10 +1656,10 @@
     "symbol": "SOLARINDS",
     "name": "Solar Industries India Ltd.",
     "industry": "Chemicals",
-    "last": 19540.0,
-    "pchange": -1.21,
+    "last": 19565.0,
+    "pchange": -1.11,
     "event": null,
-    "strength": -0.35,
+    "strength": -0.31,
     "levels": {
      "z": 19438.0,
      "s1": 20880.0,
@@ -1720,36 +1675,36 @@
  },
  "prices": {
   "LAURUSLABS": {
-   "last": 2833.0,
-   "pchange": -0.96,
+   "last": 2834.8,
+   "pchange": -0.89,
    "open": 2860.0,
    "high": 2898.0,
    "low": 2828.8
   },
   "ACUTAAS": {
-   "last": 4520.1,
-   "pchange": 1.79,
+   "last": 4534.4,
+   "pchange": 1.91,
    "open": 4445.0,
    "high": 4562.0,
    "low": 4445.0
   },
   "FSL": {
-   "last": 302.1,
+   "last": 301.9,
    "pchange": -0.95,
    "open": 306.0,
    "high": 310.15,
-   "low": 301.65
+   "low": 301.4
   },
   "WABAG": {
-   "last": 1877.7,
-   "pchange": -0.67,
+   "last": 1893.8,
+   "pchange": 0.24,
    "open": 1884.5,
-   "high": 1889.0,
+   "high": 1899.3,
    "low": 1866.4
   },
   "ASTRAMICRO": {
-   "last": 1767.3,
-   "pchange": -0.42,
+   "last": 1769.0,
+   "pchange": -0.38,
    "open": 1774.0,
    "high": 1792.6,
    "low": 1758.0
@@ -4142,8 +4097,14 @@
    ]
   },
   "HEXT": {
-   "fetched": "2026-12-23T05:31+00:00",
+   "fetched": "2026-12-23T06:17+00:00",
    "items": [
+    {
+     "title": "L&T Technology Services (LTTS) Share Price hits fresh 52-week high of Rs 4,799",
+     "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNV1FNVWtpeDByVWRfaUNLSF9Vb2xOeW9sc3pSOGlOWFpyMzlOWFFjSVQtX3BONDdlRnBiRVEtYk5ndjgtVE9YNEFRRzhJejkwUlV4bGE2ZlVmRFlwWmFVX3ZzR3JhZ0RYMWNYNEpaN1ExcjBUYUxZNUdYSkNkT2xIV2FLWUxDUm1sWEJlOWdicE1tRUpOZlh5MXFpUzM?oc=5",
+     "published": "2026-12-23T04:03:00+00:00",
+     "source": "Univest"
+    },
     {
      "title": "Hexaware Technologie Trader Analysis | StockIQ",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQMEFFT0IyWW1mLVZMOXQzMmVaWGlnZHJzNDB5MnpPdEZHNm5QS1dQZDRXWlFYMGFNbmhjT2J4SGF5TThMTnAtLVNkbUZ4Zjd3RXJkb01qY3NMcnJQNVRFZWxyV2RzekZWSXlvMmpkZkhCV1hIVlZIaC12ZE5IOHdNZWhSVUdQaDNrWS1HZlQ0dF9hc0tUVG9ERw?oc=5",
@@ -4511,7 +4472,7 @@
    ]
   },
   "CLEANMAX": {
-   "fetched": "2026-12-23T05:29+00:00",
+   "fetched": "2026-12-23T06:15+00:00",
    "items": [
     {
      "title": "Clean Max Enviro Investor Analysis | StockIQ",
@@ -4619,6 +4580,10 @@
      "source": "Samco"
     }
    ]
+  },
+  "SWANCORP": {
+   "fetched": "2026-12-23T06:09+00:00",
+   "items": []
   }
  }
 }
