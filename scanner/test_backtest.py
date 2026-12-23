@@ -1,5 +1,6 @@
 """Backtester tests: exit mechanics, accounting, no look-ahead, split adjustment, baseline parity.
 Run: python scanner/test_backtest.py"""
+import copy
 import json
 import sys
 from pathlib import Path
@@ -1576,6 +1577,86 @@ def test_pairs_strategy_is_in_the_library_report():
     assert h["kind"] == "pairs" and h["formed_on"] and all(p["a"] in NIFTY_BANK for p in h["pairs"])
     html = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text()
     assert 'x.kind === "pairs"' in html                                 # the Library tab knows how to show it
+
+
+def _pair_stocks(shock=None, start="2025-09-01", end="2027-07-30", seed=7):
+    """Scan-style closes (date × symbol): HDFCBANK follows ICICIBANK (cointegrated, beta 1.2 on logs), SBIN wanders.
+    `shock`: {(first, last): extra log gap on HDFCBANK for those closes}."""
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range(start, end)
+    n = len(idx)
+    lb = np.log(500) + np.cumsum(rng.normal(0, 0.01, n))
+    la = 0.3 + 1.2 * lb + 0.004 * np.sin(np.arange(n)) + rng.normal(0, 0.0003, n)
+    for (a, b), x in (shock or {}).items():
+        la[(idx >= a) & (idx <= b)] += x
+    ls = np.log(600) + np.cumsum(rng.normal(0, 0.012, n))
+    return pd.DataFrame({"HDFCBANK": np.exp(la), "ICICIBANK": np.exp(lb), "SBIN": np.exp(ls)}, index=idx)
+
+
+def _pairs_run(S, days, lib, led=None, A=None):
+    import selector_ledger as sl
+    A = _sel_assets(end="2027-07-30") if A is None else A
+    led, seen = led or {}, {}
+    for d in days:
+        led = sl.step(led, lib, A, _ts(f"{pd.Timestamp(d):%Y-%m-%d} 14:00"), 35000, stocks=S)
+        if led["slots"]:
+            seen[led["last_date"]] = copy.deepcopy(led["slots"][0])
+    return led, seen
+
+
+def test_selector_ledger_follows_the_bank_pairs_strategy():
+    import selector_ledger as sl
+    from library import PAIRS
+    S = _pair_stocks({("2026-12-15", "2026-12-28"): 0.08})             # HDFCBANK 8% rich for two weeks, then back
+    lib = _sel_lib("2026-11-30", ["pairs_banks", "bh_nifty"])
+    led, seen = _pairs_run(S, pd.bdate_range("2026-12-08", "2027-01-08"), lib)
+    s0 = seen["2026-12-09"]                                             # taken up at the 9 Dec close, pairs formed there
+    assert s0["id"] == "pairs_banks" and not s0.get("untracked") and list(s0["hold"]) == ["CASH"]
+    pr = s0["pairs"]
+    assert pr["formed"] == "2026-12-09" and [(p["a"], p["b"]) for p in pr["list"]] == [("HDFCBANK", "ICICIBANK")]
+    assert pr["slots"] == PAIRS["slots"] and pr["open"] == []
+    assert seen["2026-12-15"]["pairs"]["orders"]["open"]                # 15 Dec close: z > 2 → open at the next close
+    s = seen["2026-12-16"]
+    t = s["pairs"]["open"][0]
+    assert (t["long"], t["short"], t["since"]) == ("ICICIBANK", "HDFCBANK", "2026-12-16") and t["z_entry"] > 2
+    assert s["hold"]["STK:HDFCBANK"]["units"] < 0 < s["hold"]["STK:ICICIBANK"]["units"]
+    assert s["stocks"] == ["HDFCBANK", "ICICIBANK"]
+    v = seen["2026-12-15"]["value"]
+    assert abs(s["value"] - v * (1 - sl.ASSET_COST / PAIRS["slots"])) < v * 2e-4    # 0.2% on the two legs of a fifth
+    closed = [d for d, x in seen.items() if d > "2026-12-16" and not x["pairs"]["open"]]
+    assert closed and "2026-12-30" <= closed[0] <= "2027-01-05"         # out at the close after the spread is back
+    end = seen[closed[0]]
+    assert list(end["hold"]) == ["CASH"] and end["stocks"] == []
+    cash_only = v * A_cash_ratio(closed[0], "2026-12-15")
+    assert end["value"] > cash_only                                     # the 8% gap closing paid for both legs' costs
+    html = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text()
+    assert "s.pairs ? pairsSlotHtml(s, val)" in html                    # the Library tab shows the slot's pairs
+
+
+def A_cash_ratio(d1, d0):
+    A = _sel_assets(end="2027-07-30")
+    return float(A["CASH"][d1] / A["CASH"][d0])
+
+
+def test_selector_ledger_pairs_slot_re_forms_after_six_months_and_survives_a_re_pick():
+    from library import PAIRS
+    S = _pair_stocks({("2026-12-15", "2027-07-30"): 0.08})             # the gap never closes
+    nov = _sel_lib("2026-11-30", ["pairs_banks"])
+    led, seen = _pairs_run(S, pd.bdate_range("2026-12-08", "2026-12-31"), nov)
+    assert led["slots"][0]["pairs"]["open"]
+    kept, _ = _pairs_run(S, pd.bdate_range("2027-01-01", "2027-01-06"), None, led=copy.deepcopy(led), )
+    dec = _sel_lib("2026-12-31", ["pairs_banks"])
+    led, _ = _pairs_run(S, pd.bdate_range("2027-01-01", "2027-01-06"), dec, led=led)
+    assert led["month"] == "2026-12-31"
+    t0, t1 = kept["slots"][0]["pairs"]["open"], led["slots"][0]["pairs"]["open"]
+    assert t1 and t1[0]["since"] == t0[0]["since"]                      # same trade, not closed and re-opened
+    assert abs(led["equity"] - kept["equity"]) < .05                    # no sell-and-rebuy cost
+    led, seen = _pairs_run(S, pd.bdate_range("2027-01-07", "2027-06-30"), dec, led=led)
+    sessions = list(S.index[S.index >= "2026-12-09"])
+    reform = sessions[PAIRS["trading"]].date().isoformat()             # 126 sessions after the 9 Dec formation
+    assert seen[reform]["pairs"]["formed"] == reform and seen[reform]["pairs"]["orders"]["close"]
+    nxt = sessions[PAIRS["trading"] + 1].date().isoformat()
+    assert all(x["since"] > reform for x in seen[nxt]["pairs"]["open"])  # the old trade was closed at the next close
 
 
 if __name__ == "__main__":  # noqa

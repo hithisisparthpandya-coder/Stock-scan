@@ -917,11 +917,23 @@ function ruleSlotHtml(s, held){
   if(o && o.sell.length) t += `<div class="sub" style="margin:4px 0 0">Sell at the next close: ${o.sell.map(esc).join(", ")}</div>`;
   return t + `<div class="sub" style="margin:4px 0 0">${s.stocks.length}/${r.slots} places · follows the rule's own entry and exit signals</div>`;
 }
+// the bank pairs strategy inside the selector paper account: its own pairs, 2σ in, 0σ out, re-formed every 126 sessions
+function pairsSlotHtml(s, held){
+  const r = s.pairs, o = r.orders;
+  if(!held) return `<div class="sub" style="margin:4px 0 0">Starts in the liquid fund, forms its bank pairs from the last 252 sessions and opens a pair when its spread is beyond 2σ (${r.slots} places, a fifth of the slot each).</div>`;
+  const open = x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`;
+  let t = r.open.length ? r.open.map(x => `<div class="sub" style="margin:4px 0 0">${open(x.long)} long · ${open(x.short)} short · since ${fmtDate(x.since)} · z ${num(x.z_entry)} → ${num(x.z)}</div>`).join("")
+                        : `<div class="sub" style="margin:4px 0 0">No open pair – waiting in the liquid fund for a spread beyond 2σ.</div>`;
+  if(o && o.open.length) t += `<div class="sub" style="margin:4px 0 0">Open at the next close: ${o.open.map(x => `${esc(x.side > 0 ? x.a : x.b)} long / ${esc(x.side > 0 ? x.b : x.a)} short (z ${num(x.z)})`).join(" · ")}</div>`;
+  if(o && o.close.length) t += `<div class="sub" style="margin:4px 0 0">Close at the next close: ${o.close.map(x => `${esc(x[0])} / ${esc(x[1])}`).join(" · ")}</div>`;
+  t += `<div class="sub" style="margin:4px 0 0">Watched pairs: ${r.formed ? (r.list.length ? r.list.map(x => `${esc(x.a)} / ${esc(x.b)}${x.z == null ? "" : ` (z ${num(x.z)})`}`).join(" · ") : "none passed the cointegration test") : "not formed yet"}</div>`;
+  return t + `<div class="sub" style="margin:4px 0 0">${r.open.length}/${r.slots} places${r.formed ? ` · pairs formed ${fmtDate(r.formed)}, re-formed in ${Math.max(0, 126 - r.sessions)} sessions` : ""} · the short leg is paper only</div>`;
+}
 function selectorCard(L){
   if(!L) return "";
   const sg = v => v == null ? "–" : `${v >= 0 ? "+" : ""}${v}%`, p = L.pending;
   const slot = (s, val) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row1"><b style="min-width:0">${esc(s.label)}</b>${val ? `<span class="tag p">${inr(s.value, 0)}</span>` : ""}</div>
-    ${s.rule ? ruleSlotHtml(s, val) : s.stocks ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`).join("")}${(s.weights.CASH||0) > 0.001 ? `<span class="chip">${Math.round(s.weights.CASH*100)}% Liquid fund</span>` : ""}</div>
+    ${s.rule ? ruleSlotHtml(s, val) : s.pairs ? pairsSlotHtml(s, val) : s.stocks ? `<div class="chips">${s.stocks.map(x => `<span class="chip" data-open="${esc(x)}" style="cursor:pointer">${esc(x)}</span>`).join("")}${(s.weights.CASH||0) > 0.001 ? `<span class="chip">${Math.round(s.weights.CASH*100)}% Liquid fund</span>` : ""}</div>
       <div class="sub" style="margin:4px 0 0">${s.stocks.length ? `${s.stocks.length} stocks, 1/15 of the slot each, held for the month` : "In the liquid fund for the month (market filter)"}${s.missing ? ` · no price for ${s.missing.map(esc).join(", ")}, so their share waits in the liquid fund` : ""}</div>`
       : `<div class="chips">${Object.entries(s.weights).map(([a, x]) => `<span class="chip">${Math.round(x*100)}% ${esc(ASSET_BUY[a] || a)}</span>`).join("")}</div>${fundsHtml(Object.keys(s.weights))}`}
     ${s.daily ? `<div class="sub" style="margin:4px 0 0">Switches inside the month: Nifty on the last 4 and first 3 trading days, the liquid fund in between. Checked at every close.</div>` : ""}

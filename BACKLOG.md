@@ -38,7 +38,8 @@ Everything is research or paper trading: no broker integration, no order placeme
       from NSE's archived daily index files (point in time, 2012 on), as an asset strategy tracked by the selector ledger
 - [x] 2026-12-23 Pairs trading in Nifty banks (Engle–Granger cointegration at 5%, 2σ entry, 0σ exit; Gatev et al. 12-month
       formation / 6-month trading), paper only, with its holdings in the Library tab
-- [ ] Selector paper ledger: follow the bank pairs strategy (its slot waits in cash, untracked)
+- [x] 2026-12-24 Selector paper ledger: follows the bank pairs strategy (own pairs from the last 252 sessions,
+      2σ in / 0σ out at the next close, re-formed every 126 sessions, trades kept on a re-pick)
 - [ ] Gold / Nifty ratio switch · Crypto: BTC weekly trend, BTC dominance switch
 - [ ] Post-results drift – only once a results-date history is collected
 

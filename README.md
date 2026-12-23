@@ -125,7 +125,7 @@ before the test; shown in the Strategy lab; the live 3-position rule is unchange
   bought at the next open (β-weighted, one fifth of equity per pair); it closes when the spread crosses back through its
   mean, or at the end of the 6 months. The app's costs on every leg. Paper only: an overnight short in India needs stock
   futures or stock lending, whose fees and margin aren't charged; today's 14 banks are used for every year (hindsight).
-  The selector paper ledger doesn't follow it yet (its slot would wait in the liquid fund, marked untracked).
+  From 2026-12-24 the selector paper ledger follows it too (see below).
 - **Indian stocks – monthly:** vol-adjusted momentum (with and without a market filter), 12-1 momentum, low volatility,
   52-week high, 1-month reversal – top 15 of the 200 most-traded stocks.
 - **Global assets (INR, Yahoo data):** buy-and-hold Nifty / S&P 500 / Nasdaq 100 / gold, 60/40, all-weather
@@ -166,7 +166,12 @@ the rule itself like a fresh account (5 places of a fifth each, starting in the 
 textbook entry/exit signals; a close's signal trades at the next close (the backtest uses the next open), 0.2% per
 trade, and a re-pick of the same strategy keeps its positions. From 2026-12-19 the turn-of-month rule is followed day
 by day: at each close its slot moves to Nifty if the next session is in the window, else to the liquid fund, paying
-0.2% of turnover per switch (around an exchange holiday it can be a day late). Only the app's swing funnels still wait in cash.
+0.2% of turnover per switch (around an exchange holiday it can be a day late).
+From 2026-12-24 the bank pairs strategy is followed too: its slot forms its own pairs from the last 252 sessions of the
+scan's closes when it is taken up (the library's Engle–Granger test at 5%), opens a pair beyond 2σ (short the rich bank,
+long the cheap one, a fifth of the slot beta-weighted across the legs), closes it when the spread is back through 0σ,
+and closes everything and re-forms after 126 sessions. Orders trade at the next close, 0.2% on each leg; the short leg
+is paper only. A re-pick keeps its trades. Only the app's swing funnels still wait in cash.
 No orders are ever placed; real money stays behind the paper-trading gate.
 
 **Selector paper ledger** (`docs/data/ledger_selector.json`, from 2026-12-08): each scan marks the selector's finished

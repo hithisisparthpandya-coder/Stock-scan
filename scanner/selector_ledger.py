@@ -18,8 +18,13 @@ Follows the selector's month-end choices from library.json with ₹35,000, a thi
   • Turn of the month trades inside the month, so its slot is checked at every close: Nifty if the next session is in
     the window, else the liquid fund; each switch pays 0.2% of turnover, as in the backtest. Nothing trades on an
     exchange holiday (an unchanged Nifty close), so around one a switch can come a day late.
-  • The app's swing funnels and the bank pairs strategy are not tracked yet: their slot waits in the liquid fund and is
-    marked "untracked".
+  • The bank pairs strategy runs its own rules inside the slot, like a fresh account starting the system: pairs are
+    formed from the last 252 sessions of the scan's closes at the close the slot is taken up (Engle–Granger at 5%,
+    the library's own test), then every close: a pair beyond 2σ opens (short the rich bank, long the cheap one,
+    a fifth of the slot beta-weighted across the two legs), and closes when its spread is back through 0σ; after
+    126 sessions everything is closed and the pairs are formed again. Orders trade at the NEXT close (the backtest
+    trades at the next open), 0.2% on each leg. The short leg is paper only. If a re-pick keeps it, its trades stay.
+  • The app's swing funnels are not tracked yet: their slot waits in the liquid fund and is marked "untracked".
 """
 from __future__ import annotations
 
@@ -27,11 +32,13 @@ import copy
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import jsonsafe
 from global_assets import ASSETS, SECTORS
-from library import RULE_IDS, SEL, SIGNAL_SLOTS, _monthly, allocation_rules, turn_of_month_next
+from library import (NIFTY_BANK, PAIRS, RULE_IDS, SEL, SIGNAL_SLOTS, _monthly, allocation_rules, form_pairs,
+                     turn_of_month_next)
 
 ASSET_COST = 0.002                    # run_allocation's cost per unit of turnover
 # Their price history is re-scaled (dividends / a moving start date), so units are adjusted to match.
@@ -39,6 +46,7 @@ RESCALED = {"USBOND", "CASH"}
 STK = "STK:"                          # stock prices in the combined frame (split-adjusted, so also re-scaled)
 DAILY = {"turn_of_month": turn_of_month_next}     # rules that switch inside the month: Nifty closes → next session's weights
 N_HOLD = 15                           # places in a monthly stock strategy (library.build uses n_hold=15)
+PAIRS_ID = "pairs_banks"
 
 
 def official_choice(lib: dict) -> tuple[str, list] | None:
@@ -128,6 +136,9 @@ def _plan(month: str, chosen: list, A: pd.DataFrame, lib: dict | None = None) ->
                 s["missing"] = st["missing"]
         elif sid in RULE_IDS:
             s.update(stocks=[], rule={"slots": SIGNAL_SLOTS, "since": {}, "orders": None})
+        elif sid == PAIRS_ID:
+            s.update(stocks=[], pairs={"slots": PAIRS["slots"], "formed": None, "sessions": 0, "list": [], "open": [],
+                                       "orders": None})
         elif sid in DAILY:
             s.update(daily=True, weights=_daily_weights(sid, A, A.index[-1], {"CASH": 1.0}))
         elif sid is not None and sid not in rules:
@@ -161,10 +172,14 @@ def _trade(led: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
         if s.get("daily"):                                           # today's target, not the one when it was chosen
             s["weights"] = _daily_weights(s["id"], A, d, was or {"CASH": 1.0})
         turnover = sum(abs(s["weights"].get(a, 0) - was.get(a, 0)) for a in set(was) | set(s["weights"]))
-        if s.get("rule") is not None and prev and prev.get("rule") is not None and prev["value"] > 0:
+        kind = "rule" if s.get("rule") is not None else "pairs" if s.get("pairs") is not None else None
+        if kind and prev and prev.get(kind) is not None and prev["value"] > 0:
             k = total / SEL["top"] / prev["value"]                   # same rule strategy kept: positions stay, resized
             k *= 1 - ASSET_COST * abs(k - 1)
-            s.update(rule=copy.deepcopy(prev["rule"]), stocks=list(prev["stocks"]), weights=dict(prev["weights"]),
+            st = copy.deepcopy(prev[kind])
+            for t in st.get("open", []) if kind == "pairs" else []:
+                t.update(qa=t["qa"] * k, qb=t["qb"] * k, slot=t["slot"] * k)
+            s.update({kind: st}, stocks=list(prev["stocks"]), weights=dict(prev["weights"]),
                      hold={a: dict(h, units=h["units"] * k) for a, h in prev["hold"].items()},
                      value=round(prev["value"] * k, 4))
             continue
@@ -233,6 +248,121 @@ def _rule_orders(slot: dict, sig: dict | None, d: pd.Timestamp) -> None:
     r["orders"] = {"date": d.date().isoformat(), "buy": buy, "sell": sell} if buy or sell else None
 
 
+def _pairs_mark(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
+    """Mark a pairs slot; a re-scaled (split-adjusted) history re-scales each trade's share counts with the holding."""
+    k = {}
+    for a, h in slot["hold"].items():
+        if a.startswith(STK) and pd.notna(A[a].get(d) if a in A else None):
+            base = A[a].asof(pd.Timestamp(h["date"]))
+            k[a[len(STK):]] = h["px"] / base if base > 0 else 1.0
+    _mark(slot, A, d)
+    for t in slot["pairs"]["open"]:
+        t["qa"] *= k.get(t["a"], 1.0)
+        t["qb"] *= k.get(t["b"], 1.0)
+
+
+def _pairs_px(A: pd.DataFrame, sym: str, d: pd.Timestamp):
+    p = A[STK + sym].get(d) if STK + sym in A else None
+    return float(p) if p is not None and pd.notna(p) and p > 0 else None
+
+
+def _pairs_hold(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
+    """Net share counts per bank from the open trades (two pairs can share a bank), cash kept as is."""
+    hold = {"CASH": slot["hold"]["CASH"]}
+    for t in slot["pairs"]["open"]:
+        for sym, q in ((t["a"], t["qa"]), (t["b"], t["qb"])):
+            h = hold.setdefault(STK + sym, dict(slot["hold"].get(STK + sym) or
+                                                {"px": _pairs_px(A, sym, d), "date": d.date().isoformat()}, units=0.0))
+            h["units"] += q
+    slot["hold"] = hold
+    slot["value"] = round(sum(h["units"] * h["px"] for h in hold.values()), 4)
+    slot["stocks"] = sorted({x for t in slot["pairs"]["open"] for x in (t["a"], t["b"])})
+    slot["weights"] = {a: round(h["units"] * h["px"] / slot["value"], 6) for a, h in hold.items()} if slot["value"] else {"CASH": 1.0}
+
+
+def _pairs_execute(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
+    """Carry out a pairs slot's orders from an earlier close at this close: closes first, then opens."""
+    pr = slot["pairs"]
+    o = pr.get("orders")
+    if not o or pd.Timestamp(o["date"]) >= d:
+        return
+    cash = slot["hold"].setdefault("CASH", {"units": 0.0, "px": float(A["CASH"][d]), "date": d.date().isoformat()})
+    keep = []
+    for a, b in o["close"]:
+        t = next((x for x in pr["open"] if (x["a"], x["b"]) == (a, b)), None)
+        if t is None:
+            continue
+        pa, pb = _pairs_px(A, a, d), _pairs_px(A, b, d)
+        if pa is None or pb is None:
+            keep.append([a, b])                                      # no price today: close at the next close that has one
+            continue
+        got = t["qa"] * pa + t["qb"] * pb - ASSET_COST * (abs(t["qa"]) * pa + abs(t["qb"]) * pb)
+        cash["units"] += got / cash["px"]
+        pr["open"].remove(t)
+    _pairs_hold(slot, A, d)
+    base = slot["value"]                                             # each pair gets a fifth of the slot before opens
+    for x in o["open"]:
+        pa, pb = _pairs_px(A, x["a"], d), _pairs_px(A, x["b"], d)
+        if len(pr["open"]) >= pr["slots"] or any((t["a"], t["b"]) == (x["a"], x["b"]) for t in pr["open"]) \
+                or pa is None or pb is None:
+            continue
+        sz, side, beta = base / pr["slots"], x["side"], x["beta"]
+        qa, qb = side * sz / (1 + beta) / pa, -side * sz * beta / (1 + beta) / pb
+        cash["units"] -= (qa * pa + qb * pb + ASSET_COST * (abs(qa) * pa + abs(qb) * pb)) / cash["px"]
+        pr["open"].append({"a": x["a"], "b": x["b"], "alpha": x["alpha"], "beta": beta, "sd": x["sd"], "side": side,
+                           "qa": qa, "qb": qb, "slot": sz, "since": d.date().isoformat(), "z_entry": x["z"], "missing": 0,
+                           "long": x["a"] if side > 0 else x["b"], "short": x["b"] if side > 0 else x["a"]})
+    pr["orders"] = {"date": o["date"], "open": [], "close": keep} if keep else None
+    _pairs_hold(slot, A, d)
+
+
+def _pairs_z(p: dict, A: pd.DataFrame, d: pd.Timestamp):
+    pa, pb = _pairs_px(A, p["a"], d), _pairs_px(A, p["b"], d)
+    if pa is None or pb is None:
+        return None
+    return (np.log(pa) - p["alpha"] - p["beta"] * np.log(pb)) / p["sd"]
+
+
+def _pairs_orders(slot: dict, A: pd.DataFrame, d: pd.Timestamp) -> None:
+    """This close's spreads → orders for the next close (as library.run_pairs, which trades at the next open)."""
+    banks = [b for b in NIFTY_BANK if STK + b in A]
+    if not banks or A.loc[d, [STK + b for b in banks]].isna().all():
+        return                                                       # not an NSE session (or no stock prices today)
+    pr = slot["pairs"]
+    pend = [list(x) for x in (pr.get("orders") or {}).get("close", [])]
+    if pr["formed"] is not None:
+        pr["sessions"] += 1
+    if pr["formed"] is None or pr["sessions"] >= PAIRS["trading"]:
+        L = A.loc[:d, [STK + b for b in banks]].dropna(how="all").iloc[-PAIRS["formation"]:]
+        if len(L) < PAIRS["formation"]:
+            return                                                   # not enough history yet: try again next close
+        L = np.log(L.where(L > 0)).rename(columns=lambda c: c[len(STK):])
+        close = pend + [[t["a"], t["b"]] for t in pr["open"] if [t["a"], t["b"]] not in pend]
+        pr.update(list=[{k: (round(v, 10) if isinstance(v, float) else v) for k, v in p.items()} for p in form_pairs(L)],
+                  formed=d.date().isoformat(), sessions=0,
+                  orders={"date": d.date().isoformat(), "open": [], "close": close} if close else None)
+        return
+    close = list(pend)
+    for t in pr["open"]:
+        z = _pairs_z(t, A, d)
+        t["missing"] = 0 if z is not None else t["missing"] + 1
+        t["z"] = round(float(z), 2) if z is not None else t.get("z")
+        if [t["a"], t["b"]] not in close and (t["missing"] > 5 or (z is not None and (
+                (t["side"] < 0 and z <= PAIRS["exit_z"]) or (t["side"] > 0 and z >= PAIRS["exit_z"])))):
+            close.append([t["a"], t["b"]])
+    free = pr["slots"] - len(pr["open"]) + len(close)
+    held = {(t["a"], t["b"]) for t in pr["open"]}
+    cand = []
+    for p in pr["list"]:
+        z = _pairs_z(p, A, d)
+        p["z"] = round(float(z), 2) if z is not None else None
+        if (p["a"], p["b"]) not in held and z is not None and abs(z) > PAIRS["entry_z"]:
+            cand.append({"a": p["a"], "b": p["b"], "alpha": p["alpha"], "beta": p["beta"], "sd": p["sd"],
+                         "side": -1 if z > 0 else 1, "z": round(float(z), 2)})
+    opn = sorted(cand, key=lambda x: -abs(x["z"]))[:max(0, free)]
+    pr["orders"] = {"date": d.date().isoformat(), "open": opn, "close": close} if opn or close else None
+
+
 def wanted_rules(led: dict, lib: dict | None) -> set:
     """Rule strategies the ledger holds, is about to hold, or the latest finished month chose."""
     ids = {s["id"] for s in (led.get("slots") or []) + ((led.get("pending") or {}).get("slots") or [])}
@@ -271,6 +401,10 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
     last = pd.Timestamp(led["last_date"]) if led["last_date"] else A.index[-1]
     for d in A.index[A.index > last]:
         for s in led["slots"]:
+            if s.get("pairs") is not None:
+                _pairs_mark(s, A, d)
+                _pairs_execute(s, A, d)
+                continue
             _mark(s, A, d)
             if s.get("rule") is not None:
                 _rule_execute(s, A, d)
@@ -292,6 +426,8 @@ def step(led: dict, lib: dict | None, assets: pd.DataFrame | None, now: pd.Times
         for s in led["slots"]:
             if s.get("rule") is not None:
                 _rule_orders(s, (rules or {}).get(s["id"]), d)
+            elif s.get("pairs") is not None:
+                _pairs_orders(s, A, d)
         led["equity"] = round(led["equity"], 2)
         if led["started"]:
             led["equity_curve"][d.date().isoformat()] = led["equity"]
