@@ -308,6 +308,25 @@ def test_missing_nifty_close_is_refetched_on_the_next_run():
             run.CACHE, run.HIST, run.NIFTY = old
 
 
+def test_results_history_keeps_every_board_meeting_date_seen_point_in_time():
+    """Post-results drift needs a results-date history that was known at the time: each date the event calendar
+    showed, with the first and last day it was seen. Nothing is ever dropped; a moved meeting keeps both dates."""
+    import tempfile
+    from results_history import record
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "results_history.json"
+        record(p, {"AAA": dt.date(2027, 1, 15), "BBB": dt.date(2027, 1, 20)}, dt.date(2027, 1, 5))
+        record(p, {"AAA": dt.date(2027, 1, 15), "BBB": dt.date(2027, 1, 22)}, dt.date(2027, 1, 6))
+        doc = record(p, {}, dt.date(2027, 1, 7))                 # calendar unavailable: nothing changes
+        assert doc == json.loads(p.read_text())
+        assert doc["events"]["AAA"] == {"2027-01-15": ["2027-01-05", "2027-01-06"]}
+        assert doc["events"]["BBB"] == {"2027-01-20": ["2027-01-05", "2027-01-05"],
+                                        "2027-01-22": ["2027-01-06", "2027-01-06"]}
+        assert doc["days_recorded"] == ["2027-01-05", "2027-01-06"]
+        record(p, {"AAA": dt.date(2027, 1, 15)}, dt.date(2027, 1, 6))   # backup run, same day: no duplicate day
+        assert json.loads(p.read_text())["days_recorded"] == ["2027-01-05", "2027-01-06"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

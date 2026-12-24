@@ -41,7 +41,12 @@ Everything is research or paper trading: no broker integration, no order placeme
 - [x] 2026-12-24 Selector paper ledger: follows the bank pairs strategy (own pairs from the last 252 sessions,
       2σ in / 0σ out at the next close, re-formed every 126 sessions, trades kept on a re-pick)
 - [ ] Gold / Nifty ratio switch · Crypto: BTC weekly trend, BTC dominance switch
-- [ ] Post-results drift – only once a results-date history is collected
+      Note 2026-12-25: no published rule with fixed settings found yet for a BTC *weekly* trend (Liu & Tsyvinski report
+      weekly momentum as regressions and quintile sorts, not a trading rule; the 10-month BTC trend already exists), and
+      BTC dominance needs total crypto market-cap history the data sources don't give. Needs a cited source first.
+- [x] 2026-12-25 Post-results drift, slice 1: each evening's NSE event calendar is kept in `docs/data/results_history.json`
+      (symbol → board-meeting date → first/last day seen, plus the days the calendar was read), point in time, never pruned
+- [ ] Post-results drift – the strategy itself, once that history covers enough quarters (at least 4)
 
 ## Checks to add to the selector (shown as sensitivity, never used to choose settings)
 - [x] 2026-12-10 Switching cost 1% · top 2 and top 5 slots · Indian capital-gains tax drag (20.8% STCG on each year's gain)

@@ -215,6 +215,7 @@ Edit `scanner/config.json`: `capital` (update as your account grows), `risk_pct`
 - `scanner/orderblock.py` — order-block zones, strength boards and zone-chart data (research d; tests in `test_backtest.py`)
 - `scanner/library.py`, `global_assets.py` — strategy library, walk-forward selector, global asset prices in INR
 - `scanner/selector_ledger.py` — the selector's forward paper test (tests in `test_backtest.py`)
+- `scanner/results_history.py` — keeps every results date NSE's event calendar shows (first/last day seen) in `docs/data/results_history.json`, for a future post-results drift test
 - `scanner/mf.py`, `mf_classify.py` — mutual fund screening, model portfolios, SIP/lump-sum ranges
 - `docs/` — the iPhone web app (reads `docs/data/picks.json`), ATM logo and fonts
 - `desktop/` — the Windows app (Electron): tray, notifications, installer script

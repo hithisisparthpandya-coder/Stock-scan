@@ -258,6 +258,11 @@ def main():
         circulars = nse.circulars()
         bands = nse.price_bands()
         results = nse.upcoming_results()
+        try:                                    # research data for post-results drift; never blocks the scan
+            from results_history import record
+            record(OUT.parent / "results_history.json", results, now.date())
+        except Exception as e:                  # noqa: BLE001
+            print("Results history not updated:", type(e).__name__, e)
         from nse import is_fund
         funds_listed = nse.etf_symbols()
         excluded = set(excluded) | funds_listed | {s for s in hist["symbol"].unique() if is_fund(s)}
