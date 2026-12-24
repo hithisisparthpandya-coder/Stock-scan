@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-23",
+ "last_date": "2026-12-24",
  "capital": 35000,
- "equity": 33909.47,
- "return_pct": -3.12,
+ "equity": 33721.26,
+ "return_pct": -3.65,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-23",
-  "total_return_pct": -3.1,
-  "cagr_pct": -53.7,
-  "max_drawdown_pct": -3.5,
-  "sharpe": -8.13,
+  "end": "2026-12-24",
+  "total_return_pct": -3.7,
+  "cagr_pct": -57.2,
+  "max_drawdown_pct": -3.9,
+  "sharpe": -9.1,
   "trades": 4,
-  "trades_per_year": 97.4,
+  "trades_per_year": 91.3,
   "win_rate_pct": 0.0,
   "avg_r": -0.857,
   "avg_win_r": 0.0,
@@ -29,36 +29,41 @@
    "qty": 71,
    "entry": 79.52,
    "stop": 74.62,
-   "last": 77.18,
+   "last": 75.65,
    "entry_date": "2026-12-09",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -177.0,
-   "r": -0.51
+   "unrealized": -286.0,
+   "r": -0.82
   },
   {
    "symbol": "TRIDENT",
    "qty": 346,
    "entry": 24.44,
    "stop": 23.75,
-   "last": 24.69,
+   "last": 24.46,
    "entry_date": "2026-12-23",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": 70.0,
-   "r": 0.29
+   "unrealized": -10.0,
+   "r": -0.04
   }
  ],
  "queued": [
   {
-   "symbol": "GRAPHITE",
-   "limit": 801.89,
-   "stop": 766.85
+   "symbol": "BHARATFORG",
+   "limit": 1859.31,
+   "stop": 1789.01
   },
   {
-   "symbol": "ARVIND",
-   "limit": 557.87,
-   "stop": 538.59
+   "symbol": "ROLEXRINGS",
+   "limit": 191.14,
+   "stop": 182.54
+  },
+  {
+   "symbol": "URBANCO",
+   "limit": 202.68,
+   "stop": 192.73
   }
  ],
  "recent_trades": [
@@ -119,9 +124,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-12-23: BOUGHT TRIDENT 346 @ ₹24.44, stop ₹23.75"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
   "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
@@ -146,14 +149,15 @@
   "2026-12-18": 34353.62,
   "2026-12-21": 34062.82,
   "2026-12-22": 33890.29,
-  "2026-12-23": 33909.47
+  "2026-12-23": 33909.47,
+  "2026-12-24": 33721.26
  },
  "sim": {
   "cash": 19886.95,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 10,
-  "equity": 33909.47,
+  "n": 11,
+  "equity": 33721.26,
   "positions": {
    "HITECH": {
     "sym": "HITECH",
@@ -172,7 +176,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.5693877551020431,
-    "last_close": 77.18,
+    "last_close": 75.65,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -195,7 +199,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.49275362318840465,
-    "last_close": 24.69,
+    "last_close": 24.46,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -204,19 +208,28 @@
   },
   "pending": [
    {
-    "symbol": "GRAPHITE",
-    "stop": 766.85,
+    "symbol": "BHARATFORG",
+    "stop": 1789.01,
     "setup": "Order block retest",
-    "limit": 801.8895,
+    "limit": 1859.3090000000002,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "ARVIND",
-    "stop": 538.59,
+    "symbol": "ROLEXRINGS",
+    "stop": 182.54,
     "setup": "Order block retest",
-    "limit": 557.8735,
+    "limit": 191.1425,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "URBANCO",
+    "stop": 192.73,
+    "setup": "Order block retest",
+    "limit": 202.67669999999998,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
