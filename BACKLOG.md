@@ -4,6 +4,16 @@ Work top to bottom, one item (or one slice) per daily session. Tick it off here 
 Everything is research or paper trading: no broker integration, no order placement, no change to live settings.
 
 ## Now
+- [ ] **Data audit** (accuracy goal agreed 2026-12-26: data aimed at 100% correct), in slices, each with tests:
+      1. Nifty 50 closes: NSE's archived index file vs Yahoo ^NSEI for the last 60 sessions; holidays vs NSE's holiday list
+      2. Stock closes and corporate actions: the scan's split/bonus adjustments vs NSE's corporate-action list
+      3. Global assets in INR and AMFI NAVs: spot checks against a second source
+      Output `docs/data/data_audit.json` (each check, mismatches with both values) and a line in the scan log; never auto-"fix"
+      a value by picking the source that looks better – a mismatch is a bug to trace to its root.
+- [ ] **Decision journal**: log every pick, veto, selector choice and paper trade with what it predicted (entry, stop, target,
+      regime, chosen strategies), score each after 1 week and 1 month, and set each strategy's live hit rate / average R /
+      drawdown beside its backtest in `docs/data/journal.json`. Shown as measurement only; rules change only after a gap
+      persists ≥ 3 months and the fix holds on unseen years.
 - [x] 2026-12-08 **Selector paper ledger**, asset strategies: `scanner/selector_ledger.py` → `ledger_selector.json`
       (₹35,000, ⅓ per strategy), Library tab, Paper record, one Telegram line when the selection changes
 - [x] 2026-12-10 **Selector paper ledger, monthly stock strategies**: tracked from library.json's month-end list
