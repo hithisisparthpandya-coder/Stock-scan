@@ -13,7 +13,7 @@ Each one is reduced to a month-end equity curve in rupees, net of costs, so they
                              1-month reversal: top 15 of the 200 most-traded stocks, rebalanced monthly
   Global assets (in INR)     buy-and-hold, 60/40, inverse-volatility all-weather, Faber trend (10-month
                              average), dual momentum, top-2 rotation, Nov–Apr only and turn-of-month Nifty,
-                             an Indian mutual-fund rotation
+                             Kaeppel's Nifty/gold ratio switch (21-month EMA), an Indian mutual-fund rotation
   Indian sectors (ETFs)      top 3 of ten NSE sector indices by 6-month return, monthly
   Crypto                     buy-and-hold BTC, BTC trend, BTC/ETH momentum
 
@@ -561,6 +561,16 @@ def allocation_rules() -> dict:
         eq = next(w for hi, w in PE_BANDS if pe.iloc[-1] <= hi)
         return {"NIFTY": eq, "CASH": round(1 - eq, 2)}
 
+    def gold_nifty_switch(M, t):
+        # Kaeppel's SPX/gold rule on Nifty: ratio above its 21-month EMA → equity, below → gold, acted on a month
+        # late ("wait one month"). Settings exactly as published; the ratio is of rupee prices.
+        P = M.iloc[:-1]                                    # the wait: last month's reading decides
+        if not (_ok(P, "NIFTY", 20) and _ok(P, "GOLD", 20)):
+            return None
+        ratio = (P["NIFTY"] / P["GOLD"]).dropna()
+        ema = ratio.ewm(span=21, adjust=False).mean()
+        return {"NIFTY": 1.0} if ratio.iloc[-1] > ema.iloc[-1] else {"GOLD": 1.0}
+
     def btc_trend(M, t):
         if not _ok(M, "BTC", 10):
             return None
@@ -588,6 +598,9 @@ def allocation_rules() -> dict:
         "pe_bands": ("Valuation: Nifty / liquid fund by the Nifty 50 P/E band each month end (P/E ≤ 12 → 95% Nifty … above 28 → 5%)",
                      "Franklin India Dynamic PE Ratio Fund of Funds allocation table (scheme document until Oct 2019); Nifty P/E as NSE published it",
                      G, pe_bands),
+        "gold_nifty_switch": ("Nifty / gold switch: Nifty while the Nifty-to-gold ratio is above its 21-month EMA, else gold (a month's wait)",
+                              "Jay Kaeppel, The SPX/Gold Ratio (Investing.com, Oct 2018): 21-month EMA, one-month wait; applied to Nifty in rupees",
+                              G, gold_nifty_switch),
         "mf_rotation": ("Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund", "Relative-strength rotation with funds you can buy in India", "Mutual funds", mf_rotation),
         "sector_rotation": ("Sector rotation: the 3 strongest of 10 Nifty sectors by 6-month return, monthly", "Mebane Faber, Relative Strength Strategies for Investing (top 3 of 10 sectors, no trend filter)", "Indian sectors (ETFs)", sector_rotation),
         "bh_btc": ("Buy & hold Bitcoin (in rupees)", "Benchmark", "Crypto", bh("BTC")),

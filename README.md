@@ -138,6 +138,10 @@ before the test; shown in the Strategy lab; the live 3-position rule is unchange
   middle of each published range), the rest in a liquid fund. The P/E is the one NSE printed that day in its archived
   daily index file (`scanner/valuation.py`), so it is point in time; the archive starts in 2012, so this curve does too.
   NSE switched the P/E to consolidated earnings in 2021 and the series is used as published, break included.
+  Nifty / gold switch (from 2026-12-26): Jay Kaeppel's SPX/gold ratio rule (Investing.com, Oct 2018) applied to Nifty
+  in rupees – all in Nifty while the Nifty-to-gold ratio of month-end closes is above its 21-month exponential average,
+  otherwise all in gold, acted on one month late ("wait one month"), exactly as published. No published Nifty-specific
+  rule with fixed settings was found; Kaeppel's settings were fitted in-sample on US data, so Indian years are unseen by it.
 - **Indian sectors (ETFs):** sector rotation – each month end, hold the 3 strongest of 10 Nifty sector indices (Auto, Bank,
   Energy, FMCG, Infrastructure, IT, Metal, Pharma, PSU Bank, Realty) by 6-month return, a third each (Faber, *Relative
   Strength Strategies for Investing*; no trend filter, so it stays invested in a falling market). The ten are every

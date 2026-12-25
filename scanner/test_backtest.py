@@ -1480,6 +1480,69 @@ def test_pe_bands_is_in_the_library_report_and_the_selector_ledger():
     assert abs(led["slots"][0]["value"] - 35000 / 3) < 50
 
 
+# ---------------------------------------------------------------- Nifty / gold ratio switch (Kaeppel)
+def _ratio_assets(nifty_m, gold_m, start="2020-01"):
+    """Daily NIFTY / GOLD / CASH whose month-end closes are exactly the given monthly levels."""
+    from global_assets import cash_series
+    months = pd.period_range(start, periods=len(nifty_m), freq="M")
+    idx = pd.bdate_range(months[0].start_time, months[-1].end_time.normalize())
+    A = pd.DataFrame(index=idx, dtype=float)
+    per = idx.to_period("M")
+    A["NIFTY"] = [nifty_m[months.get_loc(p)] for p in per]
+    A["GOLD"] = [gold_m[months.get_loc(p)] for p in per]
+    A["CASH"] = cash_series(idx)
+    return A
+
+
+def test_gold_nifty_switch_follows_kaeppels_21_month_ema_one_month_late():
+    import library
+    label, source, market, fn = library.allocation_rules()["gold_nifty_switch"]
+    assert "Kaeppel" in source and market == "Global assets (INR)"
+    rng = np.random.default_rng(3)
+    n = 60
+    nifty = 100 * np.cumprod(1 + rng.normal(0.01, 0.06, n))
+    gold = 100 * np.cumprod(1 + rng.normal(0.008, 0.05, n))
+    M = library._monthly(_ratio_assets(nifty, gold))
+    ratio = pd.Series(nifty / gold, index=M.index)
+    ema = ratio.ewm(span=21, adjust=False).mean()                  # 21-month EMA of the Nifty / gold ratio
+    seen = set()
+    for t in range(len(M)):
+        w = fn(M.iloc[: t + 1], t)
+        if t < 21:                                                  # 21 months of ratio before the signal month, then the wait
+            assert w is None, t
+            continue
+        want = {"NIFTY": 1.0} if ratio.iloc[t - 1] > ema.iloc[t - 1] else {"GOLD": 1.0}   # last month's reading: the wait
+        assert w == want, (M.index[t], w)
+        seen.add(next(iter(w)))
+    assert seen == {"NIFTY", "GOLD"}                                # the random paths cross both ways
+
+
+def test_gold_nifty_switch_never_reads_this_months_cross():
+    import library
+    fn = library.allocation_rules()["gold_nifty_switch"][3]
+    nifty = np.r_[np.full(30, 100.0), 300.0]                        # the ratio jumps above its EMA only in the last month
+    gold = np.full(31, 100.0)
+    M = library._monthly(_ratio_assets(nifty, gold))
+    assert fn(M, len(M) - 1) == {"GOLD": 1.0}                       # flat ratio = its EMA: not above, so gold
+    M2 = library._monthly(_ratio_assets(np.r_[nifty, 300.0], np.r_[gold, 100.0]))
+    assert fn(M2, len(M2) - 1) == {"NIFTY": 1.0}                    # a month later the cross counts
+
+
+def test_gold_nifty_switch_is_in_the_library_report_and_the_selector_ledger():
+    hist, nifty = make_long_history(years=3, n_stocks=40)
+    import bt_report
+    import selector_ledger as sl
+    lib = bt_report.run(hist, nifty, CFG, demo=True).pop("_library")
+    row = next(r for r in lib["strategies"] if r["id"] == "gold_nifty_switch")
+    assert row["all"]["months"] > 12 and "Kaeppel" in row["source"]
+    assert set(lib["current_allocations"]["gold_nifty_switch"]) <= {"NIFTY", "GOLD"}
+    A = _sel_assets("2024-01-01", "2026-12-10")                    # Nifty grows faster than gold: ratio above its EMA
+    led = {}
+    for d in ("2026-12-08", "2026-12-10"):
+        led = sl.step(led, _sel_lib("2026-11-30", ["gold_nifty_switch"]), A, _ts(d + " 14:00"), 35000)
+    assert led["slots"][0]["weights"] == {"NIFTY": 1.0} and not led["slots"][0].get("untracked")
+
+
 # ---------------------------------------------------------------- pairs trading in Nifty banks
 def _pair_panel(n=420, shock=None, seed=7):
     """HDFCBANK follows ICICIBANK (cointegrated, beta 1.2 on logs) with a small stationary gap; SBIN is an

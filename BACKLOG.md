@@ -40,7 +40,9 @@ Everything is research or paper trading: no broker integration, no order placeme
       formation / 6-month trading), paper only, with its holdings in the Library tab
 - [x] 2026-12-24 Selector paper ledger: follows the bank pairs strategy (own pairs from the last 252 sessions,
       2σ in / 0σ out at the next close, re-formed every 126 sessions, trades kept on a re-pick)
-- [ ] Gold / Nifty ratio switch · Crypto: BTC weekly trend, BTC dominance switch
+- [x] 2026-12-26 Gold / Nifty ratio switch: Kaeppel's SPX/gold rule (21-month EMA of the ratio, one-month wait) on Nifty
+      in rupees, as an asset strategy tracked by the selector ledger
+- [ ] Crypto: BTC weekly trend, BTC dominance switch
       Note 2026-12-25: no published rule with fixed settings found yet for a BTC *weekly* trend (Liu & Tsyvinski report
       weekly momentum as regressions and quintile sorts, not a trading rule; the 10-month BTC trend already exists), and
       BTC dominance needs total crypto market-cap history the data sources don't give. Needs a cited source first.
