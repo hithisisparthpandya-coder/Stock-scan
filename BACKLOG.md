@@ -5,7 +5,8 @@ Everything is research or paper trading: no broker integration, no order placeme
 
 ## Now
 - [ ] **Data audit** (accuracy goal agreed 2026-12-26: data aimed at 100% correct), in slices, each with tests:
-      1. Nifty 50 closes: NSE's archived index file vs Yahoo ^NSEI for the last 60 sessions; holidays vs NSE's holiday list
+      1. [x] 2026-12-26 Nifty 50 closes: NSE's archived index file vs Yahoo ^NSEI for the last 60 sessions; holidays vs NSE's
+         holiday list (`scanner/data_audit.py`, first real run with Monday's scan; Muhurat sessions noted, not flagged)
       2. Stock closes and corporate actions: the scan's split/bonus adjustments vs NSE's corporate-action list
       3. Global assets in INR and AMFI NAVs: spot checks against a second source
       Output `docs/data/data_audit.json` (each check, mismatches with both values) and a line in the scan log; never auto-"fix"

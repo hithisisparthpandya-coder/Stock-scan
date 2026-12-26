@@ -283,6 +283,15 @@ def main():
             print(f"Already scanned {latest}; nothing to do (backup run).")
             return
 
+    audit = None
+    if not args.demo:
+        try:                                    # data audit: cross-check vs a second source; never blocks the scan
+            import data_audit
+            audit = data_audit.run(OUT.parent / "data_audit.json", nifty, hist["date"].unique(),
+                                   nse.holiday_names(), now.date())
+        except Exception as e:                  # noqa: BLE001
+            print("Data audit failed:", type(e).__name__, e)
+
     P = build_panel(hist)
     feat = features(P, nifty, cfg)
     strategy = cfg.get("live_strategy", "baseline")
@@ -310,6 +319,8 @@ def main():
     result["regime"] = regime_info(feat)
     result["strategy"] = strategy
     result["surveillance_checked"] = bool(surv_ok)
+    if audit:
+        result["data_audit"] = {"status": audit["status"], "mismatches": audit["mismatch_count"]}
     result["circulars"] = circulars
     from ledger import summary_line, update as update_ledger
     led = update_ledger(OUT.parent / "ledger.json", hist, feat, picks, cfg, strategy, demo=args.demo)

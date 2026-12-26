@@ -327,6 +327,76 @@ def test_results_history_keeps_every_board_meeting_date_seen_point_in_time():
         assert json.loads(p.read_text())["days_recorded"] == ["2027-01-05", "2027-01-06"]
 
 
+def test_holiday_names_parse():
+    from nse import parse_holiday_names
+    data = {"CM": [{"tradingDate": "21-Oct-2025", "description": "Diwali Laxmi Pujan*"},
+                   {"tradingDate": "25-Dec-2026", "description": "Christmas"}, {"tradingDate": "bad"}]}
+    assert parse_holiday_names(data) == {dt.date(2025, 10, 21): "Diwali Laxmi Pujan*",
+                                         dt.date(2026, 12, 25): "Christmas"}
+    assert parse_holiday_names(None) == {}
+
+
+def test_data_audit_nifty_closes_against_yahoo():
+    """Every NSE Nifty close in the last 60 sessions is compared with Yahoo's ^NSEI. A difference is reported with both
+    values and never 'fixed'; a session one source has and the other lacks is reported too."""
+    from data_audit import audit_nifty
+    days = pd.bdate_range("2026-09-01", periods=70)
+    nse = pd.Series([25000.0 + i for i in range(70)], index=days)
+    yahoo = nse.copy()
+    yahoo.iloc[-5] += 40.0                        # a real mismatch
+    yahoo.iloc[-3] += 0.5                         # within tolerance (0.01%)
+    yahoo = yahoo.drop(days[-10])                 # Yahoo lacks a session
+    nse = nse.drop(days[-20])                     # NSE lacks one Yahoo has
+    c = audit_nifty(nse, yahoo)
+    assert c["name"] == "nifty_close" and c["compared"] == 59 and c["status"] == "mismatch"
+    kinds = {(m["date"], m["kind"]) for m in c["mismatches"]}
+    assert kinds == {(days[-5].date().isoformat(), "value"), (days[-10].date().isoformat(), "missing_in_yahoo"),
+                     (days[-20].date().isoformat(), "missing_in_nse")}
+    v = next(m for m in c["mismatches"] if m["kind"] == "value")
+    assert v["nse"] == nse.iloc[-5] and v["yahoo"] == nse.iloc[-5] + 40.0
+    assert audit_nifty(nse, nse)["status"] == "ok"
+    assert audit_nifty(nse, pd.Series(dtype=float))["status"] == "unavailable"
+
+
+def test_data_audit_sessions_against_nse_holiday_list():
+    """A stored session on an NSE holiday (other than the Diwali Muhurat session) or a missing weekday that is not a
+    holiday is a data bug."""
+    from data_audit import audit_sessions
+    days = list(pd.bdate_range("2026-12-01", "2026-12-24"))
+    stored = [d for d in days if d != pd.Timestamp("2026-12-10")]          # a weekday missing, not a holiday
+    stored.append(pd.Timestamp("2026-12-25"))                             # a session stored on Christmas
+    holidays = {dt.date(2026, 12, 25): "Christmas"}
+    c = audit_sessions(stored, holidays, today=dt.date(2026, 12, 26))
+    got = {(m["date"], m["kind"]) for m in c["mismatches"]}
+    assert got == {("2026-12-10", "missing_session"), ("2026-12-25", "session_on_holiday")}
+    assert c["status"] == "mismatch"
+    ok = audit_sessions([d for d in days], holidays, today=dt.date(2026, 12, 26))
+    assert ok["status"] == "ok" and ok["mismatches"] == []
+    muhurat = audit_sessions(days, {**holidays, dt.date(2026, 12, 9): "Diwali Laxmi Pujan"}, today=dt.date(2026, 12, 26))
+    assert muhurat["status"] == "ok" and muhurat["notes"]                 # Muhurat trading is a real session
+    assert audit_sessions(days, {}, today=dt.date(2026, 12, 26))["status"] == "unavailable"
+    # today's file not yet published is not a gap
+    assert audit_sessions(days[:-1], holidays, today=dt.date(2026, 12, 24))["status"] == "ok"
+
+
+def test_data_audit_writes_one_file_and_a_log_line():
+    import tempfile
+    from data_audit import write_audit
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "data_audit.json"
+        checks = [{"name": "nifty_close", "status": "ok", "compared": 60, "mismatches": []},
+                  {"name": "sessions", "status": "mismatch", "compared": 60,
+                   "mismatches": [{"date": "2026-12-10", "kind": "missing_session"}]}]
+        doc, line = write_audit(p, checks, as_of="2026-12-24")
+        assert json.loads(p.read_text()) == doc
+        assert doc["status"] == "mismatch" and doc["as_of"] == "2026-12-24"
+        assert "1 mismatch" in line and "sessions" in line
+        doc, line = write_audit(p, checks[:1], as_of="2026-12-24")
+        assert doc["status"] == "ok" and "all match" in line
+        doc, _ = write_audit(p, [{"name": "nifty_close", "status": "unavailable", "mismatches": []}], "2026-12-24")
+        assert doc["status"] == "incomplete"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -64,12 +64,16 @@ class NSE:
 
     def trading_holidays(self) -> set[dt.date]:
         """NSE's equity trading holidays for this year (best effort: empty if NSE refuses)."""
+        return set(self.holiday_names())
+
+    def holiday_names(self) -> dict[dt.date, str]:
+        """NSE's equity trading holidays for this year with their names (best effort: empty if NSE refuses)."""
         self._warm_www()
         try:
             r = self.s.get(WWW + "/api/holiday-master?type=trading", timeout=20)
-            return parse_holidays(r.json()) if r.status_code == 200 else set()
+            return parse_holiday_names(r.json()) if r.status_code == 200 else {}
         except Exception:
-            return set()
+            return {}
 
     # ---------- daily equity prices ----------
     def bhavcopy(self, d: dt.date) -> pd.DataFrame | None:
@@ -299,10 +303,15 @@ ETF_PATTERN = re.compile(
 
 
 def parse_holidays(data) -> set[dt.date]:
-    out = set()
+    return set(parse_holiday_names(data))
+
+
+def parse_holiday_names(data) -> dict[dt.date, str]:
+    """NSE's holiday-master JSON → {date: description} for the cash market (CM)."""
+    out = {}
     for row in (data or {}).get("CM", []) if isinstance(data, dict) else []:
         try:
-            out.add(dt.datetime.strptime(row.get("tradingDate", ""), "%d-%b-%Y").date())
+            out[dt.datetime.strptime(row.get("tradingDate", ""), "%d-%b-%Y").date()] = str(row.get("description", ""))
         except ValueError:
             pass
     return out

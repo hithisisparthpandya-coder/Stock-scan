@@ -220,6 +220,7 @@ Edit `scanner/config.json`: `capital` (update as your account grows), `risk_pct`
 - `scanner/library.py`, `global_assets.py` — strategy library, walk-forward selector, global asset prices in INR
 - `scanner/selector_ledger.py` — the selector's forward paper test (tests in `test_backtest.py`)
 - `scanner/results_history.py` — keeps every results date NSE's event calendar shows (first/last day seen) in `docs/data/results_history.json`, for a future post-results drift test
+- `scanner/data_audit.py` — data audit: each scan cross-checks the last 60 sessions' Nifty 50 closes (NSE's index file vs Yahoo ^NSEI, 0.01% tolerance) and the stored sessions vs NSE's holiday list, writes every mismatch with both values to `docs/data/data_audit.json` and one line in the scan log; it never corrects a value itself
 - `scanner/mf.py`, `mf_classify.py` — mutual fund screening, model portfolios, SIP/lump-sum ranges
 - `docs/` — the iPhone web app (reads `docs/data/picks.json`), ATM logo and fonts
 - `desktop/` — the Windows app (Electron): tray, notifications, installer script
