@@ -1,0 +1,37 @@
+{
+ "as_of": "2026-12-28",
+ "checked_at": "2026-12-28T14:06:09+00:00",
+ "status": "ok",
+ "mismatch_count": 0,
+ "checks": [
+  {
+   "name": "nifty_close",
+   "what": "Nifty 50 close, last 60 NSE sessions",
+   "source_a": "NSE archived index file (ind_close_all)",
+   "source_b": "Yahoo Finance ^NSEI",
+   "tolerance_pct": 0.01,
+   "compared": 60,
+   "mismatches": [],
+   "window": [
+    "2026-09-29",
+    "2026-12-28"
+   ],
+   "status": "ok"
+  },
+  {
+   "name": "sessions",
+   "what": "Trading sessions stored, last 60",
+   "source_a": "sessions in the scan's price history",
+   "source_b": "NSE holiday list (holiday-master)",
+   "compared": 60,
+   "mismatches": [],
+   "notes": [],
+   "window": [
+    "2026-09-29",
+    "2026-12-28"
+   ],
+   "status": "ok"
+  }
+ ],
+ "note": "Cross-checks against a second source. A mismatch is a data bug to trace; values are never auto-corrected by picking the source that looks better."
+}

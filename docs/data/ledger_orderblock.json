@@ -2,71 +2,98 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-24",
+ "last_date": "2026-12-28",
  "capital": 35000,
- "equity": 33721.26,
- "return_pct": -3.65,
+ "equity": 33576.55,
+ "return_pct": -4.07,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-24",
-  "total_return_pct": -3.7,
-  "cagr_pct": -57.2,
-  "max_drawdown_pct": -3.9,
-  "sharpe": -9.1,
-  "trades": 4,
+  "end": "2026-12-28",
+  "total_return_pct": -4.1,
+  "cagr_pct": -53.2,
+  "max_drawdown_pct": -4.4,
+  "sharpe": -9.77,
+  "trades": 5,
   "trades_per_year": 91.3,
   "win_rate_pct": 0.0,
-  "avg_r": -0.857,
+  "avg_r": -0.907,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.86,
+  "avg_loss_r": -0.91,
   "profit_factor": 0.0,
-  "max_losing_streak": 4,
-  "avg_days_held": 2.0
+  "max_losing_streak": 5,
+  "avg_days_held": 4.0
  },
  "open_positions": [
-  {
-   "symbol": "HITECH",
-   "qty": 71,
-   "entry": 79.52,
-   "stop": 74.62,
-   "last": 75.65,
-   "entry_date": "2026-12-09",
-   "setup": "Order block retest",
-   "partial_done": false,
-   "unrealized": -286.0,
-   "r": -0.82
-  },
   {
    "symbol": "TRIDENT",
    "qty": 346,
    "entry": 24.44,
    "stop": 23.75,
-   "last": 24.46,
+   "last": 24.33,
    "entry_date": "2026-12-23",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -10.0,
-   "r": -0.04
+   "unrealized": -55.0,
+   "r": -0.23
   }
  ],
  "queued": [
   {
-   "symbol": "BHARATFORG",
-   "limit": 1859.31,
-   "stop": 1789.01
+   "symbol": "KRISHNADEF",
+   "limit": 1454.6,
+   "stop": 1412.9
   },
   {
-   "symbol": "ROLEXRINGS",
-   "limit": 191.14,
-   "stop": 182.54
+   "symbol": "ZENSARTECH",
+   "limit": 548.03,
+   "stop": 528.0
   },
   {
-   "symbol": "URBANCO",
-   "limit": 202.68,
-   "stop": 192.73
+   "symbol": "PARAS",
+   "limit": 1528.43,
+   "stop": 1450.61
+  },
+  {
+   "symbol": "GRANULES",
+   "limit": 852.19,
+   "stop": 817.24
+  },
+  {
+   "symbol": "LTTS",
+   "limit": 4542.48,
+   "stop": 4348.15
+  },
+  {
+   "symbol": "KSHINTL",
+   "limit": 1133.12,
+   "stop": 1072.01
+  },
+  {
+   "symbol": "MANGLMCEM",
+   "limit": 966.77,
+   "stop": 905.05
+  },
+  {
+   "symbol": "SYNGENE",
+   "limit": 450.11,
+   "stop": 424.47
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "HITECH",
+   "entry_date": "2026-12-09",
+   "exit_date": "2026-12-28",
+   "entry": 79.52,
+   "exit": 74.62,
+   "qty": 71,
+   "pnl": -385.79,
+   "r": -1.109,
+   "reason": "stop",
+   "setup": "Order block retest",
+   "regime": "green",
+   "days": 12
+  },
   {
    "symbol": "J&KBANK",
    "entry_date": "2026-12-21",
@@ -124,7 +151,9 @@
    "days": 1
   }
  ],
- "events_latest": [],
+ "events_latest": [
+  "2026-12-28: SOLD HITECH 71 @ ₹74.62 (stop) → −₹386 (-1.11R)"
+ ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
   "2026-12-09: BOUGHT WOCKPHARMA 3 @ ₹2,400.00, stop ₹2,333.87",
@@ -135,7 +164,8 @@
   "2026-12-18: SOLD IREDA 71 @ ₹114.06 (stop) → −₹393 (-1.14R)",
   "2026-12-21: BOUGHT J&KBANK 60 @ ₹140.95, stop ₹135.74",
   "2026-12-22: SOLD J&KBANK 60 @ ₹135.74 (stop) → −₹362 (-1.16R)",
-  "2026-12-23: BOUGHT TRIDENT 346 @ ₹24.44, stop ₹23.75"
+  "2026-12-23: BOUGHT TRIDENT 346 @ ₹24.44, stop ₹23.75",
+  "2026-12-28: SOLD HITECH 71 @ ₹74.62 (stop) → −₹386 (-1.11R)"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -150,38 +180,16 @@
   "2026-12-21": 34062.82,
   "2026-12-22": 33890.29,
   "2026-12-23": 33909.47,
-  "2026-12-24": 33721.26
+  "2026-12-24": 33721.26,
+  "2026-12-28": 33576.55
  },
  "sim": {
-  "cash": 19886.95,
+  "cash": 25158.37,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 11,
-  "equity": 33721.26,
+  "n": 12,
+  "equity": 33576.55,
   "positions": {
-   "HITECH": {
-    "sym": "HITECH",
-    "qty": 71,
-    "entry": 79.52,
-    "stop": 74.62,
-    "R": 4.8999999999999915,
-    "risk_amt": 347.8999999999994,
-    "entry_n": 0,
-    "entry_date": "2026-12-09",
-    "setup": "Order block retest",
-    "regime": "green",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
-    "exit_next": null,
-    "mfe": 0.5693877551020431,
-    "last_close": 75.65,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 11.29184
-   },
    "TRIDENT": {
     "sym": "TRIDENT",
     "qty": 346,
@@ -198,8 +206,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.49275362318840465,
-    "last_close": 24.46,
+    "mfe": 0.8695652173912997,
+    "last_close": 24.33,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -208,28 +216,73 @@
   },
   "pending": [
    {
-    "symbol": "BHARATFORG",
-    "stop": 1789.01,
+    "symbol": "KRISHNADEF",
+    "stop": 1412.9,
     "setup": "Order block retest",
-    "limit": 1859.3090000000002,
+    "limit": 1454.602,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "ROLEXRINGS",
-    "stop": 182.54,
+    "symbol": "ZENSARTECH",
+    "stop": 528.0,
     "setup": "Order block retest",
-    "limit": 191.1425,
+    "limit": 548.0260000000001,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "URBANCO",
-    "stop": 192.73,
+    "symbol": "PARAS",
+    "stop": 1450.61,
     "setup": "Order block retest",
-    "limit": 202.67669999999998,
+    "limit": 1528.433,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "GRANULES",
+    "stop": 817.24,
+    "setup": "Order block retest",
+    "limit": 852.1875,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "LTTS",
+    "stop": 4348.15,
+    "setup": "Order block retest",
+    "limit": 4542.475,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "KSHINTL",
+    "stop": 1072.01,
+    "setup": "Order block retest",
+    "limit": 1133.1190000000001,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "MANGLMCEM",
+    "stop": 905.05,
+    "setup": "Order block retest",
+    "limit": 966.772,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "SYNGENE",
+    "stop": 424.47,
+    "setup": "Order block retest",
+    "limit": 450.1065,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
@@ -291,6 +344,20 @@
     "setup": "Order block retest",
     "regime": "green",
     "days": 1
+   },
+   {
+    "symbol": "HITECH",
+    "entry_date": "2026-12-09",
+    "exit_date": "2026-12-28",
+    "entry": 79.52,
+    "exit": 74.62,
+    "qty": 71,
+    "pnl": -385.79,
+    "r": -1.109,
+    "reason": "stop",
+    "setup": "Order block retest",
+    "regime": "green",
+    "days": 12
    }
   ]
  }
