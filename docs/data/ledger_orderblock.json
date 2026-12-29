@@ -2,26 +2,26 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-28",
+ "last_date": "2026-12-29",
  "capital": 35000,
- "equity": 33576.55,
- "return_pct": -4.07,
+ "equity": 33633.24,
+ "return_pct": -3.91,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-28",
-  "total_return_pct": -4.1,
-  "cagr_pct": -53.2,
+  "end": "2026-12-29",
+  "total_return_pct": -3.9,
+  "cagr_pct": -50.0,
   "max_drawdown_pct": -4.4,
-  "sharpe": -9.77,
-  "trades": 5,
-  "trades_per_year": 91.3,
+  "sharpe": -8.76,
+  "trades": 6,
+  "trades_per_year": 104.4,
   "win_rate_pct": 0.0,
-  "avg_r": -0.907,
+  "avg_r": -0.977,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.91,
+  "avg_loss_r": -0.98,
   "profit_factor": 0.0,
-  "max_losing_streak": 5,
-  "avg_days_held": 4.0
+  "max_losing_streak": 6,
+  "avg_days_held": 3.3
  },
  "open_positions": [
   {
@@ -35,51 +35,52 @@
    "partial_done": false,
    "unrealized": -55.0,
    "r": -0.23
+  },
+  {
+   "symbol": "ZENSARTECH",
+   "qty": 15,
+   "entry": 542.6,
+   "stop": 528.0,
+   "last": 559.5,
+   "entry_date": "2026-12-29",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": 237.0,
+   "r": 1.08
   }
  ],
  "queued": [
   {
-   "symbol": "KRISHNADEF",
-   "limit": 1454.6,
-   "stop": 1412.9
+   "symbol": "RAYMONDLSL",
+   "limit": 563.48,
+   "stop": 527.35
   },
   {
-   "symbol": "ZENSARTECH",
-   "limit": 548.03,
-   "stop": 528.0
+   "symbol": "REGAAL",
+   "limit": 99.37,
+   "stop": 92.53
   },
   {
-   "symbol": "PARAS",
-   "limit": 1528.43,
-   "stop": 1450.61
-  },
-  {
-   "symbol": "GRANULES",
-   "limit": 852.19,
-   "stop": 817.24
-  },
-  {
-   "symbol": "LTTS",
-   "limit": 4542.48,
-   "stop": 4348.15
-  },
-  {
-   "symbol": "KSHINTL",
-   "limit": 1133.12,
-   "stop": 1072.01
-  },
-  {
-   "symbol": "MANGLMCEM",
-   "limit": 966.77,
-   "stop": 905.05
-  },
-  {
-   "symbol": "SYNGENE",
-   "limit": 450.11,
-   "stop": 424.47
+   "symbol": "TALBROAUTO",
+   "limit": 451.37,
+   "stop": 419.64
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "KRISHNADEF",
+   "entry_date": "2026-12-29",
+   "exit_date": "2026-12-29",
+   "entry": 1440.1,
+   "exit": 1412.9,
+   "qty": 5,
+   "pnl": -180.53,
+   "r": -1.327,
+   "reason": "stop",
+   "setup": "Order block retest",
+   "regime": "amber",
+   "days": 0
+  },
   {
    "symbol": "HITECH",
    "entry_date": "2026-12-09",
@@ -152,7 +153,9 @@
   }
  ],
  "events_latest": [
-  "2026-12-28: SOLD HITECH 71 @ ₹74.62 (stop) → −₹386 (-1.11R)"
+  "2026-12-29: BOUGHT KRISHNADEF 5 @ ₹1,440.10, stop ₹1,412.90",
+  "2026-12-29: BOUGHT ZENSARTECH 15 @ ₹542.60, stop ₹528.00",
+  "2026-12-29: SOLD KRISHNADEF 5 @ ₹1,412.90 (stop) → −₹181 (-1.33R)"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
@@ -165,7 +168,10 @@
   "2026-12-21: BOUGHT J&KBANK 60 @ ₹140.95, stop ₹135.74",
   "2026-12-22: SOLD J&KBANK 60 @ ₹135.74 (stop) → −₹362 (-1.16R)",
   "2026-12-23: BOUGHT TRIDENT 346 @ ₹24.44, stop ₹23.75",
-  "2026-12-28: SOLD HITECH 71 @ ₹74.62 (stop) → −₹386 (-1.11R)"
+  "2026-12-28: SOLD HITECH 71 @ ₹74.62 (stop) → −₹386 (-1.11R)",
+  "2026-12-29: BOUGHT KRISHNADEF 5 @ ₹1,440.10, stop ₹1,412.90",
+  "2026-12-29: BOUGHT ZENSARTECH 15 @ ₹542.60, stop ₹528.00",
+  "2026-12-29: SOLD KRISHNADEF 5 @ ₹1,412.90 (stop) → −₹181 (-1.33R)"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -181,14 +187,15 @@
   "2026-12-22": 33890.29,
   "2026-12-23": 33909.47,
   "2026-12-24": 33721.26,
-  "2026-12-28": 33576.55
+  "2026-12-28": 33576.55,
+  "2026-12-29": 33633.24
  },
  "sim": {
-  "cash": 25158.37,
+  "cash": 16822.56,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 12,
-  "equity": 33576.55,
+  "n": 13,
+  "equity": 33633.24,
   "positions": {
    "TRIDENT": {
     "sym": "TRIDENT",
@@ -212,77 +219,55 @@
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 16.91248
+   },
+   "ZENSARTECH": {
+    "sym": "ZENSARTECH",
+    "qty": 15,
+    "entry": 542.6,
+    "stop": 528.0,
+    "R": 14.600000000000023,
+    "risk_amt": 219.00000000000034,
+    "entry_n": 13,
+    "entry_date": "2026-12-29",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": true,
+    "be_next": true,
+    "exit_next": null,
+    "mfe": 1.5102739726027343,
+    "last_close": 559.5,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 16.278
    }
   },
   "pending": [
    {
-    "symbol": "KRISHNADEF",
-    "stop": 1412.9,
+    "symbol": "RAYMONDLSL",
+    "stop": 527.35,
     "setup": "Order block retest",
-    "limit": 1454.602,
+    "limit": 563.4789999999999,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "ZENSARTECH",
-    "stop": 528.0,
+    "symbol": "REGAAL",
+    "stop": 92.53,
     "setup": "Order block retest",
-    "limit": 548.0260000000001,
+    "limit": 99.3739,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "PARAS",
-    "stop": 1450.61,
+    "symbol": "TALBROAUTO",
+    "stop": 419.64,
     "setup": "Order block retest",
-    "limit": 1528.433,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "GRANULES",
-    "stop": 817.24,
-    "setup": "Order block retest",
-    "limit": 852.1875,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "LTTS",
-    "stop": 4348.15,
-    "setup": "Order block retest",
-    "limit": 4542.475,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "KSHINTL",
-    "stop": 1072.01,
-    "setup": "Order block retest",
-    "limit": 1133.1190000000001,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "MANGLMCEM",
-    "stop": 905.05,
-    "setup": "Order block retest",
-    "limit": 966.772,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "SYNGENE",
-    "stop": 424.47,
-    "setup": "Order block retest",
-    "limit": 450.1065,
+    "limit": 451.36899999999997,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
@@ -358,6 +343,20 @@
     "setup": "Order block retest",
     "regime": "green",
     "days": 12
+   },
+   {
+    "symbol": "KRISHNADEF",
+    "entry_date": "2026-12-29",
+    "exit_date": "2026-12-29",
+    "entry": 1440.1,
+    "exit": 1412.9,
+    "qty": 5,
+    "pnl": -180.53,
+    "r": -1.327,
+    "reason": "stop",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "days": 0
    }
   ]
  }

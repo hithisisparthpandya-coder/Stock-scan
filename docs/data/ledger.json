@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-28",
+ "last_date": "2026-12-29",
  "capital": 35000,
- "equity": 33943.71,
- "return_pct": -3.02,
+ "equity": 33818.31,
+ "return_pct": -3.38,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-28",
-  "total_return_pct": -3.0,
-  "cagr_pct": -21.6,
+  "end": "2026-12-29",
+  "total_return_pct": -3.4,
+  "cagr_pct": -23.4,
   "max_drawdown_pct": -4.5,
-  "sharpe": -2.54,
+  "sharpe": -2.8,
   "trades": 7,
-  "trades_per_year": 55.6,
+  "trades_per_year": 54.4,
   "win_rate_pct": 0.0,
   "avg_r": -0.903,
   "avg_win_r": 0.0,
@@ -29,36 +29,36 @@
    "qty": 2,
    "entry": 1763.1,
    "stop": 1763.1,
-   "last": 1889.6,
+   "last": 1822.0,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": true,
-   "unrealized": 497.0,
-   "r": 1.76
+   "unrealized": 362.0,
+   "r": 1.28
   },
   {
    "symbol": "LAURUSLABS",
    "qty": 1,
    "entry": 2860.0,
    "stop": 2643.02,
-   "last": 2840.0,
+   "last": 2871.7,
    "entry_date": "2026-12-23",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -26.0,
-   "r": -0.12
+   "unrealized": 6.0,
+   "r": 0.03
   },
   {
    "symbol": "ACUTAAS",
    "qty": 1,
    "entry": 4445.0,
    "stop": 4124.87,
-   "last": 4490.2,
+   "last": 4468.3,
    "entry_date": "2026-12-23",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": 36.0,
-   "r": 0.11
+   "unrealized": 14.0,
+   "r": 0.05
   }
  ],
  "queued": [],
@@ -162,9 +162,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-12-28: PARTIAL ASTRAMICRO: sold 2 @ ₹1,903.92 (+2R)"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -217,14 +215,15 @@
   "2026-12-22": 33471.7,
   "2026-12-23": 33666.79,
   "2026-12-24": 34076.09,
-  "2026-12-28": 33943.71
+  "2026-12-28": 33943.71,
+  "2026-12-29": 33818.31
  },
  "sim": {
   "cash": 22834.31,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 30,
-  "equity": 33943.71,
+  "n": 31,
+  "equity": 33818.31,
   "positions": {
    "ASTRAMICRO": {
     "sym": "ASTRAMICRO",
@@ -242,8 +241,8 @@
     "trail_on": true,
     "be_next": true,
     "exit_next": null,
-    "mfe": 2.1829285612839135,
-    "last_close": 1889.6,
+    "mfe": 2.675756284618669,
+    "last_close": 1822.0,
     "missing": 0,
     "sold_value": 3807.8399999999992,
     "sold_qty": 2,
@@ -266,7 +265,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.3286017144437283,
-    "last_close": 2840.0,
+    "last_close": 2871.7,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -289,7 +288,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.38421891106737877,
-    "last_close": 4490.2,
+    "last_close": 4468.3,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
