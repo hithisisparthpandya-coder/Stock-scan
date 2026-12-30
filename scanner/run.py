@@ -287,8 +287,11 @@ def main():
     if not args.demo:
         try:                                    # data audit: cross-check vs a second source; never blocks the scan
             import data_audit
+            days = sorted(pd.to_datetime(hist["date"].unique()))
+            ca_from = days[-data_audit.SESSIONS - 1].date() if len(days) > data_audit.SESSIONS else days[0].date()
             audit = data_audit.run(OUT.parent / "data_audit.json", nifty, hist["date"].unique(),
-                                   nse.holiday_names(), now.date())
+                                   nse.holiday_names(), now.date(), hist=hist,
+                                   actions=nse.corporate_actions(ca_from, days[-1].date()))
         except Exception as e:                  # noqa: BLE001
             print("Data audit failed:", type(e).__name__, e)
 

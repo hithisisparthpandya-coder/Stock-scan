@@ -7,6 +7,11 @@ Slice 1 (2026-12-26):
   * nifty_close – NSE's archived index file (what the scan stores in nifty.csv) vs Yahoo's ^NSEI, last 60 sessions
   * sessions    – the stored trading sessions vs NSE's holiday list: a session on a holiday, or a weekday that is
                   neither stored nor a holiday, is a data bug (Diwali Muhurat trading is a real session, noted only)
+Slice 2 (2026-12-30):
+  * corporate_actions – every split/bonus adjustment the scan applies (NSE's adjusted previous close vs the stored
+                  close, `strategy.adjustment_factors`) vs NSE's corporate-action list, last 60 sessions: an adjustment
+                  NSE doesn't list, a listed split/bonus the scan missed, or a different ratio is a data bug. A jump on
+                  a listed rights issue, demerger or dividend is a real adjustment and is noted only.
 Output: docs/data/data_audit.json and one line in the scan log.
 """
 from __future__ import annotations
@@ -97,6 +102,64 @@ def audit_sessions(stored, holidays: dict[dt.date, str], today: dt.date, session
     return check
 
 
+RATIO_TOL = 0.02            # NSE rounds the adjusted previous close to the tick: 2% covers low-priced stocks
+
+
+def audit_corporate_actions(hist: pd.DataFrame, actions: list[dict] | None, sessions: int = SESSIONS,
+                            tol: float = RATIO_TOL) -> dict:
+    from strategy import adjustment_factors
+    check = {"name": "corporate_actions", "what": f"Split/bonus adjustments, last {sessions} sessions",
+             "source_a": "adjustments the scan applies (NSE's adjusted previous close)",
+             "source_b": "NSE corporate-action list (corporates-corporateActions)",
+             "tolerance_pct": tol * 100, "compared": 0, "mismatches": [], "notes": []}
+    if actions is None or hist is None or len(hist) == 0 or "prev_close" not in hist.columns:
+        check.update(status="unavailable",
+                     note="NSE corporate-action list unavailable" if actions is None else "no previous closes stored")
+        return check
+    h = hist.drop_duplicates(["date", "symbol"], keep="last")
+    C = h.pivot(index="date", columns="symbol", values="close").sort_index()
+    PC = h.pivot(index="date", columns="symbol", values="prev_close").reindex(index=C.index, columns=C.columns)
+    C.index = pd.DatetimeIndex(pd.to_datetime(C.index)).normalize()
+    PC.index = C.index
+    F = adjustment_factors(C, PC).iloc[-sessions:]
+    win = F.index
+    check["window"] = [win[0].date().isoformat(), win[-1].date().isoformat()]
+    first = win[0] if len(C.index) <= sessions else C.index[-sessions - 1]   # day 1 of the window has no factor
+    listed, other = {}, {}
+    for a in actions:
+        d = pd.Timestamp(a["ex_date"]).normalize()
+        if a["symbol"] not in C.columns or d <= first or d > win[-1]:
+            continue
+        (other if a.get("factor") is None else listed)[(a["symbol"], d)] = a
+    out, notes = [], []
+    for (sym, d), a in sorted(listed.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        pos = C.index.searchsorted(d)
+        if d not in C.index or pos == 0 or pd.isna(C.at[d, sym]) or pd.isna(C[sym].iloc[pos - 1]) \
+                or pd.isna(PC.at[d, sym]):
+            notes.append(f"{sym} {d.date()}: {a['kind']} listed but not traded on the ex-date or the day before")
+            continue
+        check["compared"] += 1
+        f = float(F.at[d, sym])
+        base = {"date": d.date().isoformat(), "symbol": sym, "nse": round(a["factor"], 4), "subject": a.get("subject")}
+        if f == 1.0:
+            out.append({**base, "kind": "missed_action", "applied": 1.0})
+        elif abs(f / a["factor"] - 1) > tol:
+            out.append({**base, "kind": "ratio", "applied": round(f, 4)})
+    jumps = F.where(F != 1.0).stack().dropna()
+    for (d, sym), f in jumps.items():
+        if (sym, d) in listed:
+            continue
+        if (sym, d) in other:
+            notes.append(f"{sym} {d.date()}: adjusted ×{f:.4f} for a listed {other[(sym, d)].get('subject') or 'action'}")
+            continue
+        out.append({"date": d.date().isoformat(), "symbol": sym, "kind": "unexplained_adjustment",
+                    "applied": round(float(f), 4), "nse": None})
+    check["mismatches"] = sorted(out, key=lambda m: (m["date"], m["symbol"]))
+    check["notes"] = notes
+    check["status"] = "mismatch" if out else "ok"
+    return check
+
+
 def write_audit(path: Path, checks: list[dict], as_of: str) -> tuple[dict, str]:
     n = sum(len(c.get("mismatches", [])) for c in checks)
     if n:
@@ -112,7 +175,8 @@ def write_audit(path: Path, checks: list[dict], as_of: str) -> tuple[dict, str]:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     jsonsafe.write(path, doc, indent=1)
     if n:
-        bad = "; ".join(f"{c['name']}: " + ", ".join(f"{m['date']} {m['kind']}" for m in c["mismatches"][:5])
+        bad = "; ".join(f"{c['name']}: " + ", ".join(f"{m['date']} {(m.get('symbol') or '') + ' '}{m['kind']}".replace("  ", " ")
+                                                     for m in c["mismatches"][:5])
                         for c in checks if c.get("mismatches"))
         line = f"Data audit {as_of}: {n} mismatch{'es' if n > 1 else ''} – {bad}"
     else:
@@ -136,9 +200,11 @@ def yahoo_nifty(period: str = "6mo") -> pd.Series:
 
 
 def run(path: Path, nifty: pd.Series, session_dates, holidays: dict[dt.date, str], today: dt.date,
-        yahoo: pd.Series | None = None) -> dict:
+        yahoo: pd.Series | None = None, hist: pd.DataFrame | None = None, actions: list[dict] | None = None) -> dict:
     yahoo = yahoo_nifty() if yahoo is None else yahoo
     checks = [audit_nifty(nifty, yahoo), audit_sessions(session_dates, holidays, today)]
+    if hist is not None:
+        checks.append(audit_corporate_actions(hist, actions))
     as_of = max(pd.Timestamp(d) for d in session_dates).date().isoformat()
     doc, line = write_audit(path, checks, as_of)
     print(line)

@@ -379,6 +379,74 @@ def test_data_audit_sessions_against_nse_holiday_list():
     assert audit_sessions(days[:-1], holidays, today=dt.date(2026, 12, 24))["status"] == "ok"
 
 
+def test_corporate_actions_parse():
+    """NSE's corporate-action JSON → split/bonus price factors (prices before the ex-date × factor)."""
+    from nse import parse_corporate_actions
+    data = [
+        {"symbol": "AAA", "series": "EQ", "exDate": "15-Dec-2026",
+         "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"},
+        {"symbol": "BBB", "series": "EQ", "exDate": "16-Dec-2026", "subject": "Bonus 1:1"},
+        {"symbol": "CCC", "series": "EQ", "exDate": "17-Dec-2026", "subject": "Bonus 1:2"},
+        {"symbol": "DDD", "series": "EQ", "exDate": "18-Dec-2026", "subject": "Fv Splt Frm Rs 5 To Re 1"},
+        {"symbol": "EEE", "series": "EQ", "exDate": "18-Dec-2026", "subject": "Rights 1:5 @ Premium Rs 100/-"},
+        {"symbol": "FFF", "series": "EQ", "exDate": "18-Dec-2026", "subject": "Interim Dividend - Rs 5 Per Share"},
+        {"symbol": "GGG", "series": "BE", "exDate": "18-Dec-2026", "subject": "Bonus 1:1"},       # not EQ
+        {"symbol": "HHH", "series": "EQ", "exDate": "-", "subject": "Bonus 1:1"},                # no date
+    ]
+    got = {(a["symbol"], a["ex_date"].isoformat()): (a["kind"], a["factor"]) for a in parse_corporate_actions(data)}
+    assert got[("AAA", "2026-12-15")] == ("split", 0.2)
+    assert got[("BBB", "2026-12-16")] == ("bonus", 0.5)
+    assert abs(got[("CCC", "2026-12-17")][1] - 2 / 3) < 1e-9 and got[("CCC", "2026-12-17")][0] == "bonus"
+    assert got[("DDD", "2026-12-18")] == ("split", 0.2)
+    assert got[("EEE", "2026-12-18")] == ("other", None) and got[("FFF", "2026-12-18")] == ("other", None)
+    assert not any(s in ("GGG", "HHH") for s, _ in got)
+    assert parse_corporate_actions(None) == [] and parse_corporate_actions({"bad": 1}) == []
+
+
+def test_data_audit_corporate_actions_against_nse_list():
+    """Every split/bonus adjustment the scan applies (from NSE's adjusted previous close) is matched against NSE's
+    corporate-action list: an adjustment NSE doesn't list, a listed split/bonus the scan missed, or a different
+    ratio is a data bug. A jump on a listed rights issue / demerger / dividend is noted, not flagged."""
+    from data_audit import audit_corporate_actions
+    days = pd.bdate_range("2026-11-02", periods=40)
+    rows = []
+
+    def add(sym, closes, pcs):
+        for d, c, pc in zip(days, closes, pcs):
+            rows.append({"date": d.strftime("%Y-%m-%d"), "symbol": sym, "close": c, "prev_close": pc})
+
+    flat = [100.0] * 40
+
+    def closes_with(i, f):
+        return [100.0 * (f if k >= i else 1.0) for k in range(40)]
+
+    def pcs(closes, i=None, f=1.0):              # NSE's previous close: yesterday's close, adjusted by f on day i
+        return [closes[0]] + [closes[k - 1] * (f if k == i else 1.0) for k in range(1, 40)]
+
+    c = closes_with(10, 0.2); add("SPLIT", c, pcs(c, 10, 0.2))      # listed split 10→2, adjusted: ok
+    c = closes_with(15, 0.5); add("MISSED", c, pcs(c))               # listed bonus, PC not adjusted
+    c = closes_with(20, 0.5); add("GHOST", c, pcs(c, 20, 0.5))       # adjusted, nothing listed
+    c = closes_with(25, 0.4); add("RATIO", c, pcs(c, 25, 0.4))       # listed bonus 1:1 (0.5) but 0.4 applied
+    c = closes_with(30, 0.9); add("RIGHTS", c, pcs(c, 30, 0.9))      # rights issue: real, listed as 'other'
+    for k in range(10):
+        add(f"Z{k}", flat, flat)
+    hist = pd.DataFrame(rows)
+    A = lambda s, i, kind, f: {"symbol": s, "ex_date": days[i].date(), "kind": kind, "factor": f, "subject": kind}
+    actions = [A("SPLIT", 10, "split", 0.2), A("MISSED", 15, "bonus", 0.5), A("RATIO", 25, "bonus", 0.5),
+               A("RIGHTS", 30, "other", None), A("NOTHERE", 12, "split", 0.1),
+               {**A("SPLIT", 0, "split", 0.5), "ex_date": dt.date(2025, 1, 6)}]       # outside the window
+    c = audit_corporate_actions(hist, actions)
+    got = {(m["symbol"], m["kind"]) for m in c["mismatches"]}
+    assert got == {("MISSED", "missed_action"), ("GHOST", "unexplained_adjustment"), ("RATIO", "ratio")}, got
+    r = next(m for m in c["mismatches"] if m["kind"] == "ratio")
+    assert r["applied"] == 0.4 and r["nse"] == 0.5 and r["date"] == days[25].date().isoformat()
+    assert c["compared"] == 3 and c["status"] == "mismatch"                # SPLIT, MISSED, RATIO
+    assert any("RIGHTS" in n for n in c["notes"])
+    assert audit_corporate_actions(hist, None)["status"] == "unavailable"
+    ok = hist[hist["symbol"].isin(["SPLIT", "RIGHTS"] + [f"Z{k}" for k in range(10)])]
+    assert audit_corporate_actions(ok, actions)["status"] == "ok"
+
+
 def test_data_audit_writes_one_file_and_a_log_line():
     import tempfile
     from data_audit import write_audit

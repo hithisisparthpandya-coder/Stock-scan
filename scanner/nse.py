@@ -75,6 +75,17 @@ class NSE:
         except Exception:
             return {}
 
+    def corporate_actions(self, start: dt.date, end: dt.date) -> list[dict] | None:
+        """NSE's equity corporate actions with ex-dates in [start, end] (parsed), or None if NSE refuses."""
+        self._warm_www()
+        url = (WWW + "/api/corporates-corporateActions?index=equities"
+               f"&from_date={start:%d-%m-%Y}&to_date={end:%d-%m-%Y}")
+        try:
+            r = self.s.get(url, timeout=30)
+            return parse_corporate_actions(r.json()) if r.status_code == 200 else None
+        except Exception:
+            return None
+
     # ---------- daily equity prices ----------
     def bhavcopy(self, d: dt.date) -> pd.DataFrame | None:
         """EQ-series OHLC + volume for one trading day, or None (holiday / not yet published).
@@ -314,6 +325,40 @@ def parse_holiday_names(data) -> dict[dt.date, str]:
             out[dt.datetime.strptime(row.get("tradingDate", ""), "%d-%b-%Y").date()] = str(row.get("description", ""))
         except ValueError:
             pass
+    return out
+
+
+_SPLIT_RE = re.compile(r"(?:split|splt|sub-?division).*?fr(?:o)?m\s*r[se]\.?\s*([\d.]+).*?to\s*r[se]\.?\s*([\d.]+)", re.I)
+_BONUS_RE = re.compile(r"bonus\s*(\d+)\s*:\s*(\d+)", re.I)
+
+
+def parse_corporate_actions(data) -> list[dict]:
+    """NSE's corporates-corporateActions JSON → [{symbol, ex_date, kind, factor, subject}] for EQ series.
+    kind 'split' (face value A → B: factor B/A) or 'bonus' (a new for every b held: factor b/(a+b)); prices before
+    the ex-date × factor give the adjusted series. Anything else (dividend, rights, demerger…) is kind 'other' with
+    factor None: NSE may adjust the previous close for those too, so the audit notes them rather than flagging."""
+    out = []
+    for row in data if isinstance(data, list) else []:
+        if not isinstance(row, dict) or str(row.get("series", "EQ")).upper() != "EQ":
+            continue
+        try:
+            ex = dt.datetime.strptime(str(row.get("exDate", "")).strip(), "%d-%b-%Y").date()
+        except ValueError:
+            continue
+        subj = str(row.get("subject", ""))
+        factor, kinds = 1.0, []
+        m = _SPLIT_RE.search(subj)
+        if m and float(m.group(1)) > 0:
+            factor *= float(m.group(2)) / float(m.group(1))
+            kinds.append("split")
+        m = _BONUS_RE.search(subj)
+        if m and int(m.group(1)) + int(m.group(2)) > 0:
+            a, b = int(m.group(1)), int(m.group(2))
+            factor *= b / (a + b)
+            kinds.append("bonus")
+        out.append({"symbol": str(row.get("symbol", "")).strip().upper(), "ex_date": ex,
+                    "kind": "+".join(kinds) if kinds else "other",
+                    "factor": round(factor, 10) if kinds else None, "subject": subj})
     return out
 
 
