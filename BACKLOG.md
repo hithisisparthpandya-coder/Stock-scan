@@ -10,7 +10,10 @@ Everything is research or paper trading: no broker integration, no order placeme
       2. [x] 2026-12-30 Corporate actions: every split/bonus adjustment the scan applies (`strategy.adjustment_factors`)
          vs NSE's corporate-action list, last 60 sessions (unlisted adjustment / missed split-bonus / ratio off by >2%;
          listed rights, demergers, dividends noted). First real run with the next scan.
-      2b. Stock closes vs a second source (e.g. Yahoo .NS unadjusted closes for a sample of the universe)
+      2b. [x] 2026-12-31 Stock closes: stored NSE closes vs Yahoo .NS closes for a rotating 50-stock sample (by date alone,
+         whole universe every ~10 days), last 20 sessions, from each stock's last split/bonus on (Yahoo's Close is
+         split-adjusted); >0.1% / 5-paise tick or a traded day missing from the store is a mismatch. First real run with
+         the next scan; tolerance not yet verified against live Yahoo data (cloud session can't reach Yahoo).
       3. Global assets in INR and AMFI NAVs: spot checks against a second source
       Output `docs/data/data_audit.json` (each check, mismatches with both values) and a line in the scan log; never auto-"fix"
       a value by picking the source that looks better – a mismatch is a bug to trace to its root.

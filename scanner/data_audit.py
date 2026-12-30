@@ -12,6 +12,11 @@ Slice 2 (2026-12-30):
                   close, `strategy.adjustment_factors`) vs NSE's corporate-action list, last 60 sessions: an adjustment
                   NSE doesn't list, a listed split/bonus the scan missed, or a different ratio is a data bug. A jump on
                   a listed rights issue, demerger or dividend is a real adjustment and is noted only.
+Slice 2b (2026-12-31):
+  * stock_close – stored NSE bhavcopy closes vs Yahoo's .NS closes for a rotating sample of 50 stocks (chosen by
+                  date alone; the whole universe every ~10 days), last 20 sessions, from each stock's last split/bonus
+                  adjustment on (Yahoo's Close is split-adjusted). Off by >0.1% (or a 5-paise tick), or a traded day
+                  Yahoo has that the store lacks, is a data bug; a day or symbol Yahoo lacks is noted only.
 Output: docs/data/data_audit.json and one line in the scan log.
 """
 from __future__ import annotations
@@ -160,6 +165,121 @@ def audit_corporate_actions(hist: pd.DataFrame, actions: list[dict] | None, sess
     return check
 
 
+STOCK_SESSIONS = 20         # last 20 sessions of each sampled stock
+STOCK_SAMPLE = 50           # stocks per day; the sample rotates so the whole universe is covered every ~10 days
+STOCK_TOL = 0.001           # 0.1%: both should carry NSE's official closing price
+STOCK_TICK = 0.05           # ...or one 5-paise tick, whichever is larger (rounding on very low-priced stocks)
+
+
+def sample_symbols(symbols, as_of: dt.date, n: int = STOCK_SAMPLE) -> list[str]:
+    """A fixed-size block of the universe chosen by date alone (never by results): symbols in a stable hashed order,
+    the block moving by n each calendar day, so every symbol is checked once per cycle of ceil(len/n) days."""
+    import hashlib
+    syms = sorted(set(symbols), key=lambda s: (hashlib.sha1(s.encode()).hexdigest(), s))
+    if len(syms) <= n:
+        return syms
+    start = (as_of.toordinal() * n) % len(syms)
+    return [syms[(start + i) % len(syms)] for i in range(n)]
+
+
+def audit_stock_closes(hist: pd.DataFrame, yahoo: dict, sessions: int = STOCK_SESSIONS, tol: float = STOCK_TOL,
+                       tick: float = STOCK_TICK) -> dict:
+    """Stored NSE closes vs Yahoo's .NS closes. Yahoo's Close (auto_adjust off) is still split-adjusted, so each stock
+    is compared only from the scan's last split/bonus adjustment on; earlier days would differ by design."""
+    from strategy import adjustment_factors
+    check = {"name": "stock_close", "what": f"Stock closes, last {sessions} sessions, a rotating sample",
+             "source_a": "NSE bhavcopy close (stored)", "source_b": "Yahoo Finance .NS close",
+             "tolerance_pct": tol * 100, "tolerance_abs": tick, "symbols": 0, "compared": 0,
+             "mismatches": [], "notes": []}
+    if not yahoo or hist is None or len(hist) == 0:
+        check.update(status="unavailable", note="Yahoo unreachable or empty" if not yahoo else "no closes stored")
+        return check
+    h = hist.drop_duplicates(["date", "symbol"], keep="last")
+    C = h.pivot(index="date", columns="symbol", values="close").sort_index()
+    C.index = pd.DatetimeIndex(pd.to_datetime(C.index)).normalize()
+    if "prev_close" in h.columns:
+        PC = h.pivot(index="date", columns="symbol", values="prev_close")
+        PC.index = pd.DatetimeIndex(pd.to_datetime(PC.index)).normalize()
+        F = adjustment_factors(C, PC.reindex(index=C.index, columns=C.columns))
+    else:
+        F = pd.DataFrame(1.0, index=C.index, columns=C.columns)
+    win = C.index[-sessions:]
+    lo, hi = win[0], win[-1]
+    check["window"] = [lo.date().isoformat(), hi.date().isoformat()]
+    out, notes = [], []
+    for sym in sorted(yahoo):
+        if sym not in C.columns:
+            continue
+        y = yahoo[sym]
+        if y is None or len(y) == 0 or "Close" not in y:
+            notes.append(f"{sym}: not on Yahoo")
+            continue
+        y = y.copy()
+        idx = pd.DatetimeIndex(y.index)
+        y.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
+        y = y[~y.index.duplicated(keep="last")]
+        adj = F[sym][F[sym] != 1.0].index
+        start = max(lo, adj[-1]) if len(adj) else lo
+        a = C[sym][(C.index >= start) & (C.index <= hi)].dropna()
+        yc = pd.to_numeric(y["Close"], errors="coerce")
+        yv = pd.to_numeric(y["Volume"], errors="coerce") if "Volume" in y else pd.Series(1.0, index=y.index)
+        yw = yc[(yc.index >= start) & (yc.index <= hi)].dropna()
+        check["symbols"] += 1
+        lacking = []
+        for d, v in a.items():
+            if d not in yw.index:
+                lacking.append(d.date().isoformat())
+                continue
+            b = float(yw[d])
+            check["compared"] += 1
+            if abs(b - v) > max(tol * abs(v), tick) + 1e-9:
+                out.append({"date": d.date().isoformat(), "symbol": sym, "kind": "value", "nse": float(v),
+                            "yahoo": round(b, 2), "diff_pct": round((b / v - 1) * 100, 3)})
+        if lacking:
+            notes.append(f"{sym}: Yahoo lacks {len(lacking)} session(s) ({', '.join(lacking[:3])})")
+        for d, b in yw.items():
+            if d not in a.index and float(yv.get(d, 0) or 0) > 0:
+                out.append({"date": d.date().isoformat(), "symbol": sym, "kind": "missing_in_nse", "nse": None,
+                            "yahoo": round(float(b), 2)})
+    if not check["symbols"]:
+        check.update(status="unavailable", note="no sampled stock on Yahoo", notes=notes)
+        return check
+    check["mismatches"] = sorted(out, key=lambda m: (m["date"], m["symbol"]))
+    check["notes"] = notes
+    check["status"] = "mismatch" if out else "ok"
+    return check
+
+
+def yahoo_stocks(symbols: list[str], period: str = "2mo") -> dict:
+    """Yahoo's .NS daily bars (auto_adjust off) for each symbol: {symbol: DataFrame with Close, Volume}. Threaded
+    downloads can drop tickers, so missing ones get one unthreaded retry. {} on failure."""
+    def fetch(syms, threads):
+        import yfinance as yf
+        tick = [s + ".NS" for s in syms]
+        y = yf.download(tick, period=period, interval="1d", group_by="ticker", progress=False, auto_adjust=False,
+                        threads=threads)
+        got = {}
+        for s, t in zip(syms, tick):
+            try:
+                df = y[t].dropna(subset=["Close"])
+            except KeyError:
+                continue
+            if len(df):
+                got[s] = df[["Close", "Volume"]]
+        return got
+    try:
+        got = fetch(symbols, True)
+        lost = [s for s in symbols if s not in got]
+        if lost and got:
+            got.update(fetch(lost, False))
+        if not got:
+            return {}
+        return {s: got.get(s, pd.DataFrame()) for s in symbols}
+    except Exception as e:                       # noqa: BLE001
+        print("Data audit: Yahoo stock closes unavailable:", type(e).__name__)
+        return {}
+
+
 def write_audit(path: Path, checks: list[dict], as_of: str) -> tuple[dict, str]:
     n = sum(len(c.get("mismatches", [])) for c in checks)
     if n:
@@ -200,12 +320,16 @@ def yahoo_nifty(period: str = "6mo") -> pd.Series:
 
 
 def run(path: Path, nifty: pd.Series, session_dates, holidays: dict[dt.date, str], today: dt.date,
-        yahoo: pd.Series | None = None, hist: pd.DataFrame | None = None, actions: list[dict] | None = None) -> dict:
+        yahoo: pd.Series | None = None, hist: pd.DataFrame | None = None, actions: list[dict] | None = None,
+        stock_yahoo: dict | None = None) -> dict:
     yahoo = yahoo_nifty() if yahoo is None else yahoo
     checks = [audit_nifty(nifty, yahoo), audit_sessions(session_dates, holidays, today)]
+    as_of = max(pd.Timestamp(d) for d in session_dates).date().isoformat()
     if hist is not None:
         checks.append(audit_corporate_actions(hist, actions))
-    as_of = max(pd.Timestamp(d) for d in session_dates).date().isoformat()
+        if stock_yahoo is None:
+            stock_yahoo = yahoo_stocks(sample_symbols(hist["symbol"].unique(), dt.date.fromisoformat(as_of)))
+        checks.append(audit_stock_closes(hist, stock_yahoo))
     doc, line = write_audit(path, checks, as_of)
     print(line)
     return doc

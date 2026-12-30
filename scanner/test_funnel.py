@@ -447,6 +447,84 @@ def test_data_audit_corporate_actions_against_nse_list():
     assert audit_corporate_actions(ok, actions)["status"] == "ok"
 
 
+def test_data_audit_stock_close_sample_rotates_over_the_universe():
+    """A fixed-size sample each day, chosen by date alone (never by results), that covers every symbol over a cycle."""
+    from data_audit import sample_symbols
+    syms = [f"S{i:03d}" for i in range(230)]
+    a = sample_symbols(syms, dt.date(2026, 12, 30), n=50)
+    assert len(a) == 50 and a == sample_symbols(list(reversed(syms)), dt.date(2026, 12, 30), n=50)
+    seen = set()
+    for k in range(5):
+        seen |= set(sample_symbols(syms, dt.date(2026, 12, 30) + dt.timedelta(days=k), n=50))
+    assert seen == set(syms)
+    assert sorted(sample_symbols(syms[:10], dt.date(2026, 12, 30), n=50)) == syms[:10]
+
+
+def test_data_audit_stock_closes_against_yahoo():
+    """Stored NSE closes (bhavcopy) vs Yahoo's .NS closes for a sample, last 20 sessions. Yahoo's Close is
+    split-adjusted, so only days from the scan's last split/bonus adjustment on are compared. A value off by more than
+    0.1% (or one 5-paise tick), or a traded day Yahoo has and the store lacks, is a mismatch; a day Yahoo lacks or a
+    symbol Yahoo doesn't carry is a note (a gap in the second source, not in ours)."""
+    from data_audit import audit_stock_closes
+    days = pd.bdate_range("2026-11-02", periods=30)
+    rows = []
+
+    def add(sym, closes, pcs=None):
+        pcs = pcs or [closes[0]] + closes[:-1]
+        for d, c, pc in zip(days, closes, pcs):
+            rows.append({"date": d.strftime("%Y-%m-%d"), "symbol": sym, "close": c, "prev_close": pc})
+
+    base = [100.0 + k for k in range(30)]
+    for s in ("OK", "OFF", "GAPY", "GAPN", "NOYAHOO", "TINY"):
+        add(s, base if s != "TINY" else [2.0] * 30)
+    split = [500.0] * 25 + [100.0] * 5                    # 5:1 split on day 25, adjusted in prev_close
+    add("SPLIT", split, [500.0] + [500.0] * 24 + [100.0] * 5)
+    hist = pd.DataFrame(rows)
+    hist = hist[~((hist["symbol"] == "GAPN") & (hist["date"] == days[-4].strftime("%Y-%m-%d")))]
+
+    def yf_frame(closes, vol=1000):
+        return pd.DataFrame({"Close": closes, "Volume": [vol] * len(closes)}, index=days[: len(closes)])
+    y = {"OK": yf_frame(base), "TINY": yf_frame([2.04] * 30)}       # 4 paise off on ₹2: within one tick
+    off = list(base); off[-2] *= 1.01; y["OFF"] = yf_frame(off)
+    y["GAPY"] = yf_frame(base).drop(days[-6])
+    y["GAPN"] = yf_frame(base)                                      # Yahoo has a traded day the store lacks
+    y["SPLIT"] = yf_frame([100.0] * 30)                             # Yahoo back-adjusted the split: pre-split days skipped
+    y["NOYAHOO"] = pd.DataFrame()
+    c = audit_stock_closes(hist, y)
+    got = {(m["symbol"], m["kind"]) for m in c["mismatches"]}
+    assert got == {("OFF", "value"), ("GAPN", "missing_in_nse")}, got
+    v = next(m for m in c["mismatches"] if m["kind"] == "value")
+    assert v["date"] == days[-2].date().isoformat() and v["nse"] == base[-2] and v["yahoo"] == round(base[-2] * 1.01, 2)
+    assert any("GAPY" in n for n in c["notes"]) and any("NOYAHOO" in n for n in c["notes"])
+    assert c["symbols"] == 6 and c["status"] == "mismatch"           # NOYAHOO not counted as compared
+    assert c["compared"] == 20 * 3 + 19 + 19 + 5                     # OK OFF TINY, GAPN 19, GAPY 19, SPLIT 5 post-split
+    assert audit_stock_closes(hist, {})["status"] == "unavailable"
+    clean = audit_stock_closes(hist, {k: y[k] for k in ("OK", "TINY", "SPLIT")})
+    assert clean["status"] == "ok" and clean["mismatches"] == []
+
+
+def test_data_audit_run_includes_stock_closes():
+    import tempfile
+    import data_audit
+    days = pd.bdate_range("2026-12-01", periods=25)
+    hist = pd.DataFrame([{"date": d.strftime("%Y-%m-%d"), "symbol": "AAA", "close": 10.0, "prev_close": 10.0}
+                         for d in days])
+    nifty = pd.Series(25000.0, index=days)
+    asked = []
+    old = data_audit.yahoo_stocks
+    data_audit.yahoo_stocks = lambda syms: asked.append(list(syms)) or {}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = data_audit.run(Path(tmp) / "a.json", nifty, days, {dt.date(2026, 1, 26): "Republic Day"},
+                                 dt.date(2027, 1, 6), yahoo=nifty, hist=hist, actions=[])
+    finally:
+        data_audit.yahoo_stocks = old
+    assert asked == [["AAA"]]
+    names = [c["name"] for c in doc["checks"]]
+    assert names == ["nifty_close", "sessions", "corporate_actions", "stock_close"]
+    assert doc["checks"][-1]["status"] == "unavailable" and doc["status"] == "incomplete"
+
+
 def test_data_audit_writes_one_file_and_a_log_line():
     import tempfile
     from data_audit import write_audit
