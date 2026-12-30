@@ -2,26 +2,26 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-13",
- "last_date": "2026-12-29",
+ "last_date": "2026-12-30",
  "capital": 35000,
- "equity": 33746.62,
- "return_pct": -3.58,
+ "equity": 33128.38,
+ "return_pct": -5.35,
  "metrics": {
   "start": "2026-11-13",
-  "end": "2026-12-29",
-  "total_return_pct": -3.6,
-  "cagr_pct": -25.1,
-  "max_drawdown_pct": -4.4,
-  "sharpe": -4.01,
-  "trades": 6,
-  "trades_per_year": 47.6,
+  "end": "2026-12-30",
+  "total_return_pct": -5.3,
+  "cagr_pct": -34.8,
+  "max_drawdown_pct": -6.1,
+  "sharpe": -4.95,
+  "trades": 8,
+  "trades_per_year": 62.2,
   "win_rate_pct": 0.0,
-  "avg_r": -0.641,
+  "avg_r": -0.761,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.64,
+  "avg_loss_r": -0.76,
   "profit_factor": 0.0,
-  "max_losing_streak": 6,
-  "avg_days_held": 9.7
+  "max_losing_streak": 8,
+  "avg_days_held": 8.2
  },
  "open_positions": [
   {
@@ -29,40 +29,55 @@
    "qty": 1,
    "entry": 4357.8,
    "stop": 4124.87,
-   "last": 4468.3,
+   "last": 4200.0,
    "entry_date": "2026-12-22",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 102.0,
-   "r": 0.44
+   "unrealized": -167.0,
+   "r": -0.71
+  }
+ ],
+ "queued": [
+  {
+   "symbol": "NYKAA",
+   "limit": 387.64,
+   "stop": 367.75
+  },
+  {
+   "symbol": "JYOTICNC",
+   "limit": 1216.55,
+   "stop": 1143.95
+  }
+ ],
+ "recent_trades": [
+  {
+   "symbol": "FSL",
+   "entry_date": "2026-12-23",
+   "exit_date": "2026-12-30",
+   "entry": 306.0,
+   "exit": 287.56,
+   "qty": 18,
+   "pnl": -369.29,
+   "r": -1.113,
+   "reason": "stop",
+   "setup": "Breakout from base",
+   "regime": "amber",
+   "days": 4
   },
   {
    "symbol": "LAURUSLABS",
-   "qty": 1,
+   "entry_date": "2026-12-23",
+   "exit_date": "2026-12-30",
    "entry": 2860.0,
-   "stop": 2643.02,
-   "last": 2871.7,
-   "entry_date": "2026-12-23",
+   "exit": 2643.02,
+   "qty": 1,
+   "pnl": -243.99,
+   "r": -1.124,
+   "reason": "stop",
    "setup": "Breakout from base",
-   "partial_done": false,
-   "unrealized": 6.0,
-   "r": 0.03
+   "regime": "amber",
+   "days": 4
   },
-  {
-   "symbol": "FSL",
-   "qty": 18,
-   "entry": 306.0,
-   "stop": 287.56,
-   "last": 291.65,
-   "entry_date": "2026-12-23",
-   "setup": "Breakout from base",
-   "partial_done": false,
-   "unrealized": -269.0,
-   "r": -0.81
-  }
- ],
- "queued": [],
- "recent_trades": [
   {
    "symbol": "ROLEXRINGS",
    "entry_date": "2026-12-16",
@@ -148,7 +163,10 @@
    "days": 1
   }
  ],
- "events_latest": [],
+ "events_latest": [
+  "2026-12-30: SOLD LAURUSLABS 1 @ ₹2,643.02 (stop) → −₹244 (-1.12R)",
+  "2026-12-30: SOLD FSL 18 @ ₹287.56 (stop) → −₹369 (-1.11R)"
+ ],
  "events_log": [
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
   "2026-11-16: BOUGHT GESHIP 2 @ ₹1,526.10, stop ₹1,402.45",
@@ -164,7 +182,9 @@
   "2026-12-22: BOUGHT ACUTAAS 1 @ ₹4,357.80, stop ₹4,124.87",
   "2026-12-22: SOLD ROLEXRINGS 36 @ ₹194.77 (stop) → −₹387 (-1.13R)",
   "2026-12-23: BOUGHT LAURUSLABS 1 @ ₹2,860.00, stop ₹2,643.02",
-  "2026-12-23: BOUGHT FSL 18 @ ₹306.00, stop ₹287.56"
+  "2026-12-23: BOUGHT FSL 18 @ ₹306.00, stop ₹287.56",
+  "2026-12-30: SOLD LAURUSLABS 1 @ ₹2,643.02 (stop) → −₹244 (-1.12R)",
+  "2026-12-30: SOLD FSL 18 @ ₹287.56 (stop) → −₹369 (-1.11R)"
  ],
  "equity_curve": {
   "2026-11-13": 35000.0,
@@ -198,14 +218,15 @@
   "2026-12-23": 33971.32,
   "2026-12-24": 33885.12,
   "2026-12-28": 33789.02,
-  "2026-12-29": 33746.62
+  "2026-12-29": 33746.62,
+  "2026-12-30": 33128.38
  },
  "sim": {
-  "cash": 21156.92,
+  "cash": 28928.38,
   "peak": 35285.07,
   "halt_until": -1,
-  "n": 30,
-  "equity": 33746.62,
+  "n": 31,
+  "equity": 33128.38,
   "positions": {
    "ACUTAAS": {
     "sym": "ACUTAAS",
@@ -224,60 +245,33 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.902417035160776,
-    "last_close": 4468.3,
+    "last_close": 4200.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 8.7156
-   },
-   "LAURUSLABS": {
-    "sym": "LAURUSLABS",
-    "qty": 1,
-    "entry": 2860.0,
-    "stop": 2643.02,
-    "R": 216.98000000000002,
-    "risk_amt": 216.98000000000002,
-    "entry_n": 27,
-    "entry_date": "2026-12-23",
-    "setup": "Breakout from base",
-    "regime": "amber",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
-    "exit_next": null,
-    "mfe": 0.3286017144437283,
-    "last_close": 2871.7,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 5.72
-   },
-   "FSL": {
-    "sym": "FSL",
-    "qty": 18,
-    "entry": 306.0,
-    "stop": 287.56,
-    "R": 18.439999999999998,
-    "risk_amt": 331.91999999999996,
-    "entry_n": 27,
-    "entry_date": "2026-12-23",
-    "setup": "Breakout from base",
-    "regime": "amber",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
-    "exit_next": null,
-    "mfe": 0.22505422993492288,
-    "last_close": 291.65,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 11.016
    }
   },
-  "pending": [],
+  "pending": [
+   {
+    "symbol": "NYKAA",
+    "stop": 367.75,
+    "setup": "Pullback to support",
+    "limit": 387.63800000000003,
+    "risk": 0.005,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "JYOTICNC",
+    "stop": 1143.95,
+    "setup": "Pullback to support",
+    "limit": 1216.545,
+    "risk": 0.005,
+    "regime": "amber",
+    "partial_R": 2.0
+   }
+  ],
   "trades": [
    {
     "symbol": "IIFLCAPS",
@@ -361,6 +355,34 @@
     "reason": "stop",
     "setup": "Pullback to support",
     "regime": "green",
+    "days": 4
+   },
+   {
+    "symbol": "LAURUSLABS",
+    "entry_date": "2026-12-23",
+    "exit_date": "2026-12-30",
+    "entry": 2860.0,
+    "exit": 2643.02,
+    "qty": 1,
+    "pnl": -243.99,
+    "r": -1.124,
+    "reason": "stop",
+    "setup": "Breakout from base",
+    "regime": "amber",
+    "days": 4
+   },
+   {
+    "symbol": "FSL",
+    "entry_date": "2026-12-23",
+    "exit_date": "2026-12-30",
+    "entry": 306.0,
+    "exit": 287.56,
+    "qty": 18,
+    "pnl": -369.29,
+    "r": -1.113,
+    "reason": "stop",
+    "setup": "Breakout from base",
+    "regime": "amber",
     "days": 4
    }
   ]

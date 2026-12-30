@@ -2,71 +2,112 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-29",
+ "last_date": "2026-12-30",
  "capital": 35000,
- "equity": 33633.24,
- "return_pct": -3.91,
+ "equity": 32954.1,
+ "return_pct": -5.85,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-29",
-  "total_return_pct": -3.9,
-  "cagr_pct": -50.0,
-  "max_drawdown_pct": -4.4,
-  "sharpe": -8.76,
-  "trades": 6,
-  "trades_per_year": 104.4,
+  "end": "2026-12-30",
+  "total_return_pct": -5.8,
+  "cagr_pct": -63.2,
+  "max_drawdown_pct": -6.1,
+  "sharpe": -9.49,
+  "trades": 8,
+  "trades_per_year": 132.8,
   "win_rate_pct": 0.0,
-  "avg_r": -0.977,
+  "avg_r": -1.023,
   "avg_win_r": 0.0,
-  "avg_loss_r": -0.98,
+  "avg_loss_r": -1.02,
   "profit_factor": 0.0,
-  "max_losing_streak": 6,
-  "avg_days_held": 3.3
+  "max_losing_streak": 8,
+  "avg_days_held": 3.0
  },
  "open_positions": [
-  {
-   "symbol": "TRIDENT",
-   "qty": 346,
-   "entry": 24.44,
-   "stop": 23.75,
-   "last": 24.33,
-   "entry_date": "2026-12-23",
-   "setup": "Order block retest",
-   "partial_done": false,
-   "unrealized": -55.0,
-   "r": -0.23
-  },
   {
    "symbol": "ZENSARTECH",
    "qty": 15,
    "entry": 542.6,
-   "stop": 528.0,
-   "last": 559.5,
+   "stop": 542.6,
+   "last": 553.35,
    "entry_date": "2026-12-29",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": 237.0,
-   "r": 1.08
+   "unrealized": 145.0,
+   "r": 0.66
   }
  ],
  "queued": [
   {
-   "symbol": "RAYMONDLSL",
-   "limit": 563.48,
-   "stop": 527.35
+   "symbol": "BSE",
+   "limit": 4005.66,
+   "stop": 3903.38
   },
   {
-   "symbol": "REGAAL",
-   "limit": 99.37,
-   "stop": 92.53
+   "symbol": "ROSSARI",
+   "limit": 434.7,
+   "stop": 421.18
   },
   {
-   "symbol": "TALBROAUTO",
-   "limit": 451.37,
-   "stop": 419.64
+   "symbol": "ROTO",
+   "limit": 72.47,
+   "stop": 67.93
+  },
+  {
+   "symbol": "BBOX",
+   "limit": 970.86,
+   "stop": 894.5
+  },
+  {
+   "symbol": "COHANCE",
+   "limit": 582.37,
+   "stop": 557.15
+  },
+  {
+   "symbol": "BAJAJHCARE",
+   "limit": 494.55,
+   "stop": 457.9
+  },
+  {
+   "symbol": "KRISHANA",
+   "limit": 252.53,
+   "stop": 243.28
+  },
+  {
+   "symbol": "FORTIS",
+   "limit": 917.64,
+   "stop": 870.72
   }
  ],
  "recent_trades": [
+  {
+   "symbol": "RAYMONDLSL",
+   "entry_date": "2026-12-30",
+   "exit_date": "2026-12-30",
+   "entry": 562.7,
+   "exit": 527.35,
+   "qty": 9,
+   "pnl": -353.77,
+   "r": -1.112,
+   "reason": "stop",
+   "setup": "Order block retest",
+   "regime": "amber",
+   "days": 0
+  },
+  {
+   "symbol": "TRIDENT",
+   "entry_date": "2026-12-23",
+   "exit_date": "2026-12-30",
+   "entry": 24.44,
+   "exit": 23.75,
+   "qty": 346,
+   "pnl": -288.09,
+   "r": -1.207,
+   "reason": "stop",
+   "setup": "Order block retest",
+   "regime": "amber",
+   "days": 4
+  },
   {
    "symbol": "KRISHNADEF",
    "entry_date": "2026-12-29",
@@ -153,9 +194,9 @@
   }
  ],
  "events_latest": [
-  "2026-12-29: BOUGHT KRISHNADEF 5 @ ₹1,440.10, stop ₹1,412.90",
-  "2026-12-29: BOUGHT ZENSARTECH 15 @ ₹542.60, stop ₹528.00",
-  "2026-12-29: SOLD KRISHNADEF 5 @ ₹1,412.90 (stop) → −₹181 (-1.33R)"
+  "2026-12-30: BOUGHT RAYMONDLSL 9 @ ₹562.70, stop ₹527.35",
+  "2026-12-30: SOLD TRIDENT 346 @ ₹23.75 (stop) → −₹288 (-1.21R)",
+  "2026-12-30: SOLD RAYMONDLSL 9 @ ₹527.35 (stop) → −₹354 (-1.11R)"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
@@ -171,7 +212,10 @@
   "2026-12-28: SOLD HITECH 71 @ ₹74.62 (stop) → −₹386 (-1.11R)",
   "2026-12-29: BOUGHT KRISHNADEF 5 @ ₹1,440.10, stop ₹1,412.90",
   "2026-12-29: BOUGHT ZENSARTECH 15 @ ₹542.60, stop ₹528.00",
-  "2026-12-29: SOLD KRISHNADEF 5 @ ₹1,412.90 (stop) → −₹181 (-1.33R)"
+  "2026-12-29: SOLD KRISHNADEF 5 @ ₹1,412.90 (stop) → −₹181 (-1.33R)",
+  "2026-12-30: BOUGHT RAYMONDLSL 9 @ ₹562.70, stop ₹527.35",
+  "2026-12-30: SOLD TRIDENT 346 @ ₹23.75 (stop) → −₹288 (-1.21R)",
+  "2026-12-30: SOLD RAYMONDLSL 9 @ ₹527.35 (stop) → −₹354 (-1.11R)"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -188,43 +232,21 @@
   "2026-12-23": 33909.47,
   "2026-12-24": 33721.26,
   "2026-12-28": 33576.55,
-  "2026-12-29": 33633.24
+  "2026-12-29": 33633.24,
+  "2026-12-30": 32954.1
  },
  "sim": {
-  "cash": 16822.56,
+  "cash": 24653.85,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 13,
-  "equity": 33633.24,
+  "n": 14,
+  "equity": 32954.1,
   "positions": {
-   "TRIDENT": {
-    "sym": "TRIDENT",
-    "qty": 346,
-    "entry": 24.44,
-    "stop": 23.75,
-    "R": 0.6900000000000013,
-    "risk_amt": 238.74000000000044,
-    "entry_n": 10,
-    "entry_date": "2026-12-23",
-    "setup": "Order block retest",
-    "regime": "amber",
-    "partial_R": 2.0,
-    "partial_done": false,
-    "trail_on": false,
-    "be_next": false,
-    "exit_next": null,
-    "mfe": 0.8695652173912997,
-    "last_close": 24.33,
-    "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 16.91248
-   },
    "ZENSARTECH": {
     "sym": "ZENSARTECH",
     "qty": 15,
     "entry": 542.6,
-    "stop": 528.0,
+    "stop": 542.6,
     "R": 14.600000000000023,
     "risk_amt": 219.00000000000034,
     "entry_n": 13,
@@ -236,8 +258,8 @@
     "trail_on": true,
     "be_next": true,
     "exit_next": null,
-    "mfe": 1.5102739726027343,
-    "last_close": 559.5,
+    "mfe": 1.6061643835616366,
+    "last_close": 553.35,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -246,28 +268,73 @@
   },
   "pending": [
    {
-    "symbol": "RAYMONDLSL",
-    "stop": 527.35,
+    "symbol": "BSE",
+    "stop": 3903.38,
     "setup": "Order block retest",
-    "limit": 563.4789999999999,
+    "limit": 4005.66,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "REGAAL",
-    "stop": 92.53,
+    "symbol": "ROSSARI",
+    "stop": 421.18,
     "setup": "Order block retest",
-    "limit": 99.3739,
+    "limit": 434.704,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
    },
    {
-    "symbol": "TALBROAUTO",
-    "stop": 419.64,
+    "symbol": "ROTO",
+    "stop": 67.93,
     "setup": "Order block retest",
-    "limit": 451.36899999999997,
+    "limit": 72.4675,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "BBOX",
+    "stop": 894.5,
+    "setup": "Order block retest",
+    "limit": 970.8625,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "COHANCE",
+    "stop": 557.15,
+    "setup": "Order block retest",
+    "limit": 582.366,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "BAJAJHCARE",
+    "stop": 457.9,
+    "setup": "Order block retest",
+    "limit": 494.5465,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "KRISHANA",
+    "stop": 243.28,
+    "setup": "Order block retest",
+    "limit": 252.5303,
+    "risk": 0.01,
+    "regime": "amber",
+    "partial_R": 2.0
+   },
+   {
+    "symbol": "FORTIS",
+    "stop": 870.72,
+    "setup": "Order block retest",
+    "limit": 917.6355,
     "risk": 0.01,
     "regime": "amber",
     "partial_R": 2.0
@@ -353,6 +420,34 @@
     "qty": 5,
     "pnl": -180.53,
     "r": -1.327,
+    "reason": "stop",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "days": 0
+   },
+   {
+    "symbol": "TRIDENT",
+    "entry_date": "2026-12-23",
+    "exit_date": "2026-12-30",
+    "entry": 24.44,
+    "exit": 23.75,
+    "qty": 346,
+    "pnl": -288.09,
+    "r": -1.207,
+    "reason": "stop",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "days": 4
+   },
+   {
+    "symbol": "RAYMONDLSL",
+    "entry_date": "2026-12-30",
+    "exit_date": "2026-12-30",
+    "entry": 562.7,
+    "exit": 527.35,
+    "qty": 9,
+    "pnl": -353.77,
+    "r": -1.112,
     "reason": "stop",
     "setup": "Order block retest",
     "regime": "amber",
