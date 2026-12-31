@@ -253,6 +253,8 @@ def main():
         from nse import NSE
         nse = NSE()
         hist, nifty = update_history(nse, cfg, now.date())
+        from corp_actions import with_listed_actions
+        hist = with_listed_actions(nse, hist, OUT.parent / "corporate_actions.json", now.date())
         excluded, surv_ok = nse.surveillance_symbols()
         names = nse.company_names()
         circulars = nse.circulars()

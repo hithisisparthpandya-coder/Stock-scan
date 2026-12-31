@@ -127,6 +127,9 @@ def audit_corporate_actions(hist: pd.DataFrame, actions: list[dict] | None, sess
     C.index = pd.DatetimeIndex(pd.to_datetime(C.index)).normalize()
     PC.index = C.index
     F = adjustment_factors(C, PC).iloc[-sessions:]
+    from_list = (h.pivot(index="date", columns="symbol", values="pc_from_list").fillna(False).astype(bool)
+                 if "pc_from_list" in h.columns else pd.DataFrame(index=C.index))
+    from_list.index = pd.DatetimeIndex(pd.to_datetime(from_list.index)).normalize()
     win = F.index
     check["window"] = [win[0].date().isoformat(), win[-1].date().isoformat()]
     first = win[0] if len(C.index) <= sessions else C.index[-sessions - 1]   # day 1 of the window has no factor
@@ -148,7 +151,10 @@ def audit_corporate_actions(hist: pd.DataFrame, actions: list[dict] | None, sess
         base = {"date": d.date().isoformat(), "symbol": sym, "nse": round(a["factor"], 4), "subject": a.get("subject")}
         if f == 1.0:
             out.append({**base, "kind": "missed_action", "applied": 1.0})
-        elif abs(f / a["factor"] - 1) > tol:
+            continue
+        if sym in from_list.columns and bool(from_list.at[d, sym]):
+            notes.append(f"{sym} {d.date()}: ×{f:.4f} taken from NSE's list (the daily file's previous close was raw)")
+        if abs(f / a["factor"] - 1) > tol:
             out.append({**base, "kind": "ratio", "applied": round(f, 4)})
     jumps = F.where(F != 1.0).stack().dropna()
     for (d, sym), f in jumps.items():

@@ -14,6 +14,15 @@ Everything is research or paper trading: no broker integration, no order placeme
          whole universe every ~10 days), last 20 sessions, from each stock's last split/bonus on (Yahoo's Close is
          split-adjusted); >0.1% / 5-paise tick or a traded day missing from the store is a mismatch. First real run with
          the next scan; tolerance not yet verified against live Yahoo data (cloud session can't reach Yahoo).
+      2c. [x] 2026-12-31 Data fix from the first corporate-action audit: 19 of 19 listed splits/bonuses (TECHM 1:1 bonus,
+         BOSCHLTD 10→2 split, …) were never adjusted, because NSE's sec_bhavdata_full carries the raw previous close on
+         ex-dates; fake −50…−95% days reached the strategies, charts and zones (m_reversal held TECHM as a "loser").
+         Factors now come from NSE's list (`scanner/corp_actions.py`, `docs/data/corporate_actions.json`), scan and
+         backtest. The backtest's history since July 2024 (same file) had the same gap: re-run triggered.
+      2d. Stock-close audit, first run: 41 "missing in NSE" days for OPTIFIN, BURNPUR, ABMINTLLTD, MBLINFRA and value gaps
+         for ABMINTLLTD (2–4%) and GSEC10ADD (0.49%). Likely these moved out of the EQ series (BE/BZ trade-for-trade),
+         which the scan never stores – confirm the series in NSE's file, then have the audit note a non-EQ series
+         instead of flagging it; any day still off after that is a real bug.
       3. Global assets in INR and AMFI NAVs: spot checks against a second source
       Output `docs/data/data_audit.json` (each check, mismatches with both values) and a line in the scan log; never auto-"fix"
       a value by picking the source that looks better – a mismatch is a bug to trace to its root.

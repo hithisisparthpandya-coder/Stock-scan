@@ -447,6 +447,126 @@ def test_data_audit_corporate_actions_against_nse_list():
     assert audit_corporate_actions(ok, actions)["status"] == "ok"
 
 
+def test_listed_split_bonus_adjusts_prices_when_nse_previous_close_is_raw():
+    """Found by the data audit on 2026-12-31: NSE's daily file (sec_bhavdata_full) carries the raw previous close on
+    an ex-date, so 19 listed splits/bonuses in 60 sessions were never adjusted (TECHM 1:1 bonus showed as a -51% day,
+    BOSCHLTD 5:1 split as -95%). The factor now comes from NSE's corporate-action list, applied only where the raw
+    previous close is unadjusted and the listed ratio explains the day's price move; the stored file stays raw."""
+    from corp_actions import apply_listed
+    from data_audit import audit_corporate_actions
+    from strategy import build_panel
+    days = pd.bdate_range("2026-11-02", periods=30)
+    rows = []
+
+    def add(sym, closes, pcs):
+        for d, c, pc in zip(days, closes, pcs):
+            rows.append({"date": d, "symbol": sym, "open": c, "high": c, "low": c, "close": c, "prev_close": pc,
+                         "volume": 1000.0, "turnover_cr": 10.0})
+
+    def series(i, f):
+        return [1800.0 * (f if k >= i else 1.0) for k in range(30)]
+
+    def raw_pcs(c):
+        return [c[0]] + c[:-1]
+    c = series(10, 0.5); add("BONUS", c, raw_pcs(c))                         # 1:1 bonus, raw previous close
+    c = series(12, 0.2); pc = raw_pcs(c); pc[12] = c[11] * 0.2; add("ADJ", c, pc)   # NSE already adjusted
+    c = [1800.0] * 30; add("MOVED", c, raw_pcs(c))                            # listed, but no move: ex-date wrong
+    for k in range(10):
+        add(f"Z{k}", [100.0] * 30, [100.0] * 30)
+    hist = pd.DataFrame(rows)
+    actions = [{"symbol": "BONUS", "ex_date": days[10].date(), "kind": "bonus", "factor": 0.5, "subject": "Bonus 1:1"},
+               {"symbol": "ADJ", "ex_date": days[12].date(), "kind": "split", "factor": 0.2, "subject": "split"},
+               {"symbol": "MOVED", "ex_date": days[15].date(), "kind": "bonus", "factor": 0.5, "subject": "Bonus 1:1"},
+               {"symbol": "GONE", "ex_date": days[5].date(), "kind": "split", "factor": 0.1, "subject": "split"}]
+    before = build_panel(hist)["C"]
+    assert before["BONUS"].iloc[9] == 1800.0                                  # the bug: the old price is unadjusted
+    adj, applied, skipped = apply_listed(hist, actions)
+    P = build_panel(adj)
+    assert P["C"]["BONUS"].iloc[9] == 900.0 and P["C"]["BONUS"].iloc[-1] == 900.0
+    assert P["C"]["BONUS"].pct_change().abs().max() < 1e-9                   # no fake -50% day
+    assert P["C"]["ADJ"].iloc[11] == 360.0                                    # NSE's own adjustment, not doubled
+    assert P["C"]["MOVED"].iloc[0] == 1800.0                                  # a factor the prices reject is not applied
+    assert [(a["symbol"], a["factor"]) for a in applied] == [("BONUS", 0.5)]
+    assert [s["symbol"] for s in skipped] == ["MOVED"]
+    assert hist.loc[(hist["symbol"] == "BONUS") & (hist["date"] == days[10]), "prev_close"].iloc[0] == 1800.0
+    assert apply_listed(hist, None)[0] is hist and apply_listed(hist, [])[1] == []
+    audit = audit_corporate_actions(adj, actions)
+    assert {(m["symbol"], m["kind"]) for m in audit["mismatches"]} == {("MOVED", "missed_action")}
+    assert any("BONUS" in n and "NSE's list" in n for n in audit["notes"])
+
+
+def test_corporate_action_store_backfills_the_history_window_and_keeps_point_in_time():
+    """NSE's split/bonus list is kept in docs/data/corporate_actions.json for the whole price-history window (the
+    adjustment must reach back as far as the prices do): a one-time backfill in monthly chunks, then the recent
+    window each run; first_seen records when the app first saw each action; a refused chunk is retried next run."""
+    import tempfile
+    from corp_actions import refresh
+    calls = []
+
+    class FakeNSE:
+        def __init__(self, refuse=()):
+            self.refuse = set(refuse)
+
+        def corporate_actions(self, start, end):
+            calls.append((start, end))
+            if any(start <= r <= end for r in self.refuse):
+                return None
+            out = []
+            for sym, ex, f in [("OLD", dt.date(2026, 1, 15), 0.5), ("NEW", dt.date(2026, 12, 23), 0.2)]:
+                if start <= ex <= end:
+                    out.append({"symbol": sym, "ex_date": ex, "kind": "split", "factor": f, "subject": "s"})
+            if start <= dt.date(2026, 12, 1) <= end:
+                out.append({"symbol": "DIV", "ex_date": dt.date(2026, 12, 1), "kind": "other", "factor": None,
+                            "subject": "Dividend"})
+            return out
+
+    with tempfile.TemporaryDirectory() as t:
+        p = Path(t) / "corporate_actions.json"
+        acts = refresh(FakeNSE(refuse=[dt.date(2026, 6, 10)]), p, dt.date(2025, 11, 1), dt.date(2026, 12, 31),
+                       recent_from=dt.date(2026, 10, 1), today=dt.date(2026, 12, 31))
+        assert all((e - s).days <= 31 for s, e in calls)
+        doc = json.loads(p.read_text())
+        assert doc["covered"][0] > "2026-06-10"                               # contiguous to the end only
+        assert {a["symbol"] for a in acts} == {"NEW"}                        # OLD lies in the gap before coverage
+        calls.clear()
+        acts = refresh(FakeNSE(), p, dt.date(2025, 11, 1), dt.date(2026, 12, 31),
+                       recent_from=dt.date(2026, 10, 1), today=dt.date(2027, 1, 1))
+        doc = json.loads(p.read_text())
+        assert doc["covered"] == ["2025-11-01", "2026-12-31"]
+        assert {a["symbol"] for a in acts} == {"OLD", "NEW"} and all(a["factor"] for a in acts)
+        new = next(a for a in doc["actions"] if a["symbol"] == "NEW")
+        assert new["first_seen"] == "2026-12-31" and new["ex_date"] == "2026-12-23"
+        calls.clear()
+        refresh(FakeNSE(refuse=[dt.date(2026, 11, 15)]), p, dt.date(2025, 11, 1), dt.date(2026, 12, 31),
+                recent_from=dt.date(2026, 10, 1), today=dt.date(2027, 1, 2))
+        assert min(s for s, _ in calls) >= dt.date(2026, 10, 1)              # covered: only the recent window
+        assert len(json.loads(p.read_text())["actions"]) == 2                # a refused chunk never drops rows
+
+
+def test_scan_and_backtest_apply_the_listed_actions_and_survive_nse_refusing():
+    """The scan and the backtest both call with_listed_actions on their price history: listed factors are applied,
+    and NSE refusing (or anything failing) leaves the history as it was and the run going."""
+    import tempfile
+    from corp_actions import with_listed_actions
+    days = pd.bdate_range("2026-11-02", periods=70)
+    c = [200.0 if k < 65 else 100.0 for k in range(70)]
+    hist = pd.DataFrame({"date": days, "symbol": "TECHM", "close": c, "prev_close": [c[0]] + c[:-1]})
+
+    class Up:
+        def corporate_actions(self, s, e):
+            ex = days[65].date()
+            return [{"symbol": "TECHM", "ex_date": ex, "kind": "bonus", "factor": 0.5, "subject": "Bonus 1:1"}] \
+                if s <= ex <= e else []
+
+    class Down:
+        def corporate_actions(self, s, e):
+            raise OSError("NSE down")
+    with tempfile.TemporaryDirectory() as t:
+        out = with_listed_actions(Up(), hist, Path(t) / "ca.json", dt.date(2027, 2, 8))
+        assert out["prev_close"].iloc[65] == 100.0 and out["pc_from_list"].sum() == 1
+        assert with_listed_actions(Down(), hist, Path(t) / "x.json", dt.date(2027, 2, 8)) is hist
+
+
 def test_data_audit_stock_close_sample_rotates_over_the_universe():
     """A fixed-size sample each day, chosen by date alone (never by results), that covers every symbol over a cycle."""
     from data_audit import sample_symbols

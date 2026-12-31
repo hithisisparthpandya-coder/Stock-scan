@@ -504,6 +504,9 @@ def main():
         from bt_data import liquid_subset, load_long
         from nse import NSE
         hist, nifty = load_long(NSE(), cfg["bt_start_year"], LONG, dt.datetime.now(IST).date())
+        from corp_actions import with_listed_actions
+        hist = with_listed_actions(NSE(), hist, ROOT / "docs" / "data" / "corporate_actions.json",
+                                   dt.datetime.now(IST).date())
         hist = liquid_subset(hist, cfg["min_turnover_cr"])
     exclude = None
     if not args.demo:
