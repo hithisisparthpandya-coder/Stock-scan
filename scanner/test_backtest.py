@@ -1722,6 +1722,39 @@ def test_selector_ledger_pairs_slot_re_forms_after_six_months_and_survives_a_re_
     assert all(x["since"] > reform for x in seen[nxt]["pairs"]["open"])  # the old trade was closed at the next close
 
 
+def test_long_history_finishes_last_years_final_week():
+    """Found 2026-12-31: the backtest ran at 00:00 IST on 1 Jan, so 2026 counted as a past year, and a year whose
+    file reached 24 Dec was treated as complete: the sessions of 28–31 Dec 2026 would never have been downloaded.
+    A past year is now topped up to 31 Dec once (then marked done, so holidays aren't re-asked every week)."""
+    import datetime as dt
+    import tempfile
+    from bt_data import load_long
+    asked = []
+
+    class Fake:
+        def bhavcopy(self, d):
+            asked.append(d)
+            if d.weekday() >= 5 or d == dt.date(2026, 12, 25):
+                return None
+            return pd.DataFrame({"date": [pd.Timestamp(d)], "symbol": ["A"], "open": [1.0], "high": [1.0],
+                                 "low": [1.0], "close": [1.0], "prev_close": [1.0], "volume": [1.0],
+                                 "turnover_cr": [1.0]})
+
+        def nifty_close(self, d):
+            return 100.0
+    with tempfile.TemporaryDirectory() as t:
+        cache = Path(t)
+        days = [d for d in pd.bdate_range("2026-12-01", "2026-12-24") if d.date() != dt.date(2026, 12, 25)]
+        pd.DataFrame({"date": days, "symbol": "A", "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0,
+                      "prev_close": 1.0, "volume": 1.0, "turnover_cr": 1.0}).to_parquet(cache / "eq_2026.parquet")
+        hist, _ = load_long(Fake(), 2026, cache, dt.date(2027, 1, 1))
+        got = set(pd.to_datetime(hist["date"]).dt.date)
+        assert {dt.date(2026, 12, 28), dt.date(2026, 12, 31)} <= got, sorted(got)[-3:]
+        asked.clear()
+        load_long(Fake(), 2026, cache, dt.date(2027, 1, 8))
+        assert not [d for d in asked if d.year == 2026]                       # done: not re-asked
+
+
 if __name__ == "__main__":  # noqa
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

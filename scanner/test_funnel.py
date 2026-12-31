@@ -471,12 +471,14 @@ def test_listed_split_bonus_adjusts_prices_when_nse_previous_close_is_raw():
     c = series(10, 0.5); add("BONUS", c, raw_pcs(c))                         # 1:1 bonus, raw previous close
     c = series(12, 0.2); pc = raw_pcs(c); pc[12] = c[11] * 0.2; add("ADJ", c, pc)   # NSE already adjusted
     c = [1800.0] * 30; add("MOVED", c, raw_pcs(c))                            # listed, but no move: ex-date wrong
+    c = [550.0] * 20 + [525.0] * 10; add("SMALL", c, raw_pcs(c))             # 1:10 bonus on a +5% day: still applied
     for k in range(10):
         add(f"Z{k}", [100.0] * 30, [100.0] * 30)
     hist = pd.DataFrame(rows)
     actions = [{"symbol": "BONUS", "ex_date": days[10].date(), "kind": "bonus", "factor": 0.5, "subject": "Bonus 1:1"},
                {"symbol": "ADJ", "ex_date": days[12].date(), "kind": "split", "factor": 0.2, "subject": "split"},
                {"symbol": "MOVED", "ex_date": days[15].date(), "kind": "bonus", "factor": 0.5, "subject": "Bonus 1:1"},
+               {"symbol": "SMALL", "ex_date": days[20].date(), "kind": "bonus", "factor": 10 / 11, "subject": "1:10"},
                {"symbol": "GONE", "ex_date": days[5].date(), "kind": "split", "factor": 0.1, "subject": "split"}]
     before = build_panel(hist)["C"]
     assert before["BONUS"].iloc[9] == 1800.0                                  # the bug: the old price is unadjusted
@@ -486,7 +488,7 @@ def test_listed_split_bonus_adjusts_prices_when_nse_previous_close_is_raw():
     assert P["C"]["BONUS"].pct_change().abs().max() < 1e-9                   # no fake -50% day
     assert P["C"]["ADJ"].iloc[11] == 360.0                                    # NSE's own adjustment, not doubled
     assert P["C"]["MOVED"].iloc[0] == 1800.0                                  # a factor the prices reject is not applied
-    assert [(a["symbol"], a["factor"]) for a in applied] == [("BONUS", 0.5)]
+    assert [a["symbol"] for a in applied] == ["BONUS", "SMALL"]
     assert [s["symbol"] for s in skipped] == ["MOVED"]
     assert hist.loc[(hist["symbol"] == "BONUS") & (hist["date"] == days[10]), "prev_close"].iloc[0] == 1800.0
     assert apply_listed(hist, None)[0] is hist and apply_listed(hist, [])[1] == []

@@ -10,7 +10,8 @@ Now:
     (one-time backfill in monthly chunks, then the recent window each run; first_seen = the day the app first saw it).
   * `apply_listed` sets the ex-date's previous close to yesterday's close × the listed factor, in memory only (the
     stored history stays as NSE published it), and only where NSE's previous close is unadjusted and the listed ratio
-    explains the day's price move better than no adjustment (so a moved ex-date can't create a fake move; the audit
+    leaves a possible day (inside NSE's 20% band) or explains the move better than no adjustment (so a moved ex-date
+    can't create a fake move; the audit
     then reports it as a missed action). Everything downstream (build_panel, funnel, ledgers, audit) is unchanged.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ from pathlib import Path
 import pandas as pd
 
 TOL = 0.02          # same as strategy.adjustment_factors: a previous close within 2% of yesterday's is "unadjusted"
+BAND = 0.20        # NSE's widest daily price band: an adjusted move inside it is a possible day
 CHUNK_DAYS = 30     # NSE's corporate-action API is asked one month at a time
 
 
@@ -122,7 +124,7 @@ def apply_listed(hist: pd.DataFrame, actions: list[dict] | None):
         c, p, pc = C.at[d, sym], prev.at[d, sym], PC.at[d, sym]
         if not (c > 0 and p > 0 and pc > 0) or abs(pc / p - 1) > TOL:
             continue                                     # not traded either side, or NSE already adjusted it
-        if abs(math.log(c / (p * f))) < abs(math.log(c / p)):
+        if abs(c / (p * f) - 1) <= BAND or abs(math.log(c / (p * f))) < abs(math.log(c / p)):
             fix[(d, sym)] = p * f
             applied.append({"symbol": sym, "ex_date": d.date().isoformat(), "factor": f})
         else:

@@ -17,7 +17,10 @@ def load_long(nse, start_year: int, cache_dir: Path, today: dt.date) -> tuple[pd
         have = pd.read_parquet(eq_path) if eq_path.exists() else pd.DataFrame()
         nf = pd.read_csv(nf_path, parse_dates=["date"]).set_index("date")["close"] if nf_path.exists() \
             else pd.Series(dtype=float)
-        complete = year < today.year and eq_path.exists() and len(have) and have["date"].max() >= pd.Timestamp(f"{year}-12-24")
+        # a past year is complete once topped up to 31 Dec (marker), not when its file merely reaches late December:
+        # a run at 00:00 IST on 1 Jan once left 28–31 Dec 2026 out for good
+        done_path = cache_dir / f"eq_{year}.done"
+        complete = year < today.year and eq_path.exists() and len(have) and done_path.exists()
         if not complete:
             d = (have["date"].max().date() + dt.timedelta(days=1)) if len(have) else dt.date(year, 1, 1)
             last = min(dt.date(year, 12, 31), today)
@@ -35,6 +38,8 @@ def load_long(nse, start_year: int, cache_dir: Path, today: dt.date) -> tuple[pd
             if new:
                 have = pd.concat([have, *new], ignore_index=True)
                 have.to_parquet(eq_path, index=False)
+            if year < today.year and len(have) and (today - dt.date(year, 12, 31)).days >= 1:
+                done_path.write_text(today.isoformat())
             if new_n:
                 nf = pd.concat([nf, pd.Series(new_n)])
                 nf = nf[~nf.index.duplicated(keep="last")].sort_index()

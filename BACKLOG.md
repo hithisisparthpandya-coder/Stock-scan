@@ -18,7 +18,12 @@ Everything is research or paper trading: no broker integration, no order placeme
          BOSCHLTD 10→2 split, …) were never adjusted, because NSE's sec_bhavdata_full carries the raw previous close on
          ex-dates; fake −50…−95% days reached the strategies, charts and zones (m_reversal held TECHM as a "loser").
          Factors now come from NSE's list (`scanner/corp_actions.py`, `docs/data/corporate_actions.json`), scan and
-         backtest. The backtest's history since July 2024 (same file) had the same gap: re-run triggered.
+         backtest. The backtest's whole history had the same gap (733 of 882 listed splits/bonuses since 2015 applied
+         from the list in the re-run); its out-of-sample results changed (selector OOS CAGR 14.9% → 20.6%).
+         Follow-up the same day: a factor is no longer rejected when the adjusted day stays inside NSE's 20% band
+         (11 small bonuses, e.g. KARURVYSYA 1:10 on 2018-08-14, had been rejected); takes effect with the next backtest.
+      2e. [x] 2027-01-01 Backtest history: a past year counted as complete once its file reached 24 Dec, so the run at
+         00:00 IST on 1 Jan left 28–31 Dec 2026 out for good. A past year is now topped up to 31 Dec once (marker file).
       2d. Stock-close audit, first run: 41 "missing in NSE" days for OPTIFIN, BURNPUR, ABMINTLLTD, MBLINFRA and value gaps
          for ABMINTLLTD (2–4%) and GSEC10ADD (0.49%). Likely these moved out of the EQ series (BE/BZ trade-for-trade),
          which the scan never stores – confirm the series in NSE's file, then have the audit note a non-EQ series
