@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-30",
+ "last_date": "2026-12-31",
  "capital": 35000,
- "equity": 32954.1,
- "return_pct": -5.85,
+ "equity": 33195.25,
+ "return_pct": -5.16,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-30",
-  "total_return_pct": -5.8,
-  "cagr_pct": -63.2,
+  "end": "2026-12-31",
+  "total_return_pct": -5.2,
+  "cagr_pct": -56.9,
   "max_drawdown_pct": -6.1,
-  "sharpe": -9.49,
+  "sharpe": -7.4,
   "trades": 8,
-  "trades_per_year": 132.8,
+  "trades_per_year": 127.0,
   "win_rate_pct": 0.0,
   "avg_r": -1.023,
   "avg_win_r": 0.0,
@@ -29,56 +29,39 @@
    "qty": 15,
    "entry": 542.6,
    "stop": 542.6,
-   "last": 553.35,
+   "last": 557.45,
    "entry_date": "2026-12-29",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": 145.0,
-   "r": 0.66
-  }
- ],
- "queued": [
-  {
-   "symbol": "BSE",
-   "limit": 4005.66,
-   "stop": 3903.38
+   "unrealized": 206.0,
+   "r": 0.94
   },
   {
    "symbol": "ROSSARI",
-   "limit": 434.7,
-   "stop": 421.18
+   "qty": 19,
+   "entry": 430.95,
+   "stop": 421.18,
+   "last": 429.65,
+   "entry_date": "2026-12-31",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": -41.0,
+   "r": -0.22
   },
   {
    "symbol": "ROTO",
-   "limit": 72.47,
-   "stop": 67.93
-  },
-  {
-   "symbol": "BBOX",
-   "limit": 970.86,
-   "stop": 894.5
-  },
-  {
-   "symbol": "COHANCE",
-   "limit": 582.37,
-   "stop": 557.15
-  },
-  {
-   "symbol": "BAJAJHCARE",
-   "limit": 494.55,
-   "stop": 457.9
-  },
-  {
-   "symbol": "KRISHANA",
-   "limit": 252.53,
-   "stop": 243.28
-  },
-  {
-   "symbol": "FORTIS",
-   "limit": 917.64,
-   "stop": 870.72
+   "qty": 86,
+   "entry": 71.73,
+   "stop": 67.93,
+   "last": 74.44,
+   "entry_date": "2026-12-31",
+   "setup": "Order block retest",
+   "partial_done": false,
+   "unrealized": 221.0,
+   "r": 0.68
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "RAYMONDLSL",
@@ -194,9 +177,8 @@
   }
  ],
  "events_latest": [
-  "2026-12-30: BOUGHT RAYMONDLSL 9 @ ₹562.70, stop ₹527.35",
-  "2026-12-30: SOLD TRIDENT 346 @ ₹23.75 (stop) → −₹288 (-1.21R)",
-  "2026-12-30: SOLD RAYMONDLSL 9 @ ₹527.35 (stop) → −₹354 (-1.11R)"
+  "2026-12-31: BOUGHT ROSSARI 19 @ ₹430.95, stop ₹421.18",
+  "2026-12-31: BOUGHT ROTO 86 @ ₹71.73, stop ₹67.93"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
@@ -215,7 +197,9 @@
   "2026-12-29: SOLD KRISHNADEF 5 @ ₹1,412.90 (stop) → −₹181 (-1.33R)",
   "2026-12-30: BOUGHT RAYMONDLSL 9 @ ₹562.70, stop ₹527.35",
   "2026-12-30: SOLD TRIDENT 346 @ ₹23.75 (stop) → −₹288 (-1.21R)",
-  "2026-12-30: SOLD RAYMONDLSL 9 @ ₹527.35 (stop) → −₹354 (-1.11R)"
+  "2026-12-30: SOLD RAYMONDLSL 9 @ ₹527.35 (stop) → −₹354 (-1.11R)",
+  "2026-12-31: BOUGHT ROSSARI 19 @ ₹430.95, stop ₹421.18",
+  "2026-12-31: BOUGHT ROTO 86 @ ₹71.73, stop ₹67.93"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -233,14 +217,15 @@
   "2026-12-24": 33721.26,
   "2026-12-28": 33576.55,
   "2026-12-29": 33633.24,
-  "2026-12-30": 32954.1
+  "2026-12-30": 32954.1,
+  "2026-12-31": 33195.25
  },
  "sim": {
-  "cash": 24653.85,
+  "cash": 10268.31,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 14,
-  "equity": 32954.1,
+  "n": 15,
+  "equity": 33195.25,
   "positions": {
    "ZENSARTECH": {
     "sym": "ZENSARTECH",
@@ -259,87 +244,60 @@
     "be_next": true,
     "exit_next": null,
     "mfe": 1.6061643835616366,
-    "last_close": 553.35,
+    "last_close": 557.45,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 16.278
+   },
+   "ROSSARI": {
+    "sym": "ROSSARI",
+    "qty": 19,
+    "entry": 430.95,
+    "stop": 421.18,
+    "R": 9.769999999999982,
+    "risk_amt": 185.62999999999965,
+    "entry_n": 15,
+    "entry_date": "2026-12-31",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.12282497441146273,
+    "last_close": 429.65,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 16.3761
+   },
+   "ROTO": {
+    "sym": "ROTO",
+    "qty": 86,
+    "entry": 71.73,
+    "stop": 67.93,
+    "R": 3.799999999999997,
+    "risk_amt": 326.7999999999997,
+    "entry_n": 15,
+    "entry_date": "2026-12-31",
+    "setup": "Order block retest",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": true,
+    "be_next": true,
+    "exit_next": null,
+    "mfe": 1.1052631578947385,
+    "last_close": 74.44,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 12.337560000000002
    }
   },
-  "pending": [
-   {
-    "symbol": "BSE",
-    "stop": 3903.38,
-    "setup": "Order block retest",
-    "limit": 4005.66,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "ROSSARI",
-    "stop": 421.18,
-    "setup": "Order block retest",
-    "limit": 434.704,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "ROTO",
-    "stop": 67.93,
-    "setup": "Order block retest",
-    "limit": 72.4675,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "BBOX",
-    "stop": 894.5,
-    "setup": "Order block retest",
-    "limit": 970.8625,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "COHANCE",
-    "stop": 557.15,
-    "setup": "Order block retest",
-    "limit": 582.366,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "BAJAJHCARE",
-    "stop": 457.9,
-    "setup": "Order block retest",
-    "limit": 494.5465,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "KRISHANA",
-    "stop": 243.28,
-    "setup": "Order block retest",
-    "limit": 252.5303,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "FORTIS",
-    "stop": 870.72,
-    "setup": "Order block retest",
-    "limit": 917.6355,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "ANTHEM",

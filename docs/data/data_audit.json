@@ -1,8 +1,8 @@
 {
- "as_of": "2026-12-30",
- "checked_at": "2026-12-30T14:06:04+00:00",
- "status": "ok",
- "mismatch_count": 0,
+ "as_of": "2026-12-31",
+ "checked_at": "2026-12-31T14:05:54+00:00",
+ "status": "mismatch",
+ "mismatch_count": 63,
  "checks": [
   {
    "name": "nifty_close",
@@ -13,8 +13,8 @@
    "compared": 60,
    "mismatches": [],
    "window": [
-    "2026-10-01",
-    "2026-12-30"
+    "2026-10-05",
+    "2026-12-31"
    ],
    "status": "ok"
   },
@@ -27,10 +27,517 @@
    "mismatches": [],
    "notes": [],
    "window": [
-    "2026-10-01",
-    "2026-12-30"
+    "2026-10-05",
+    "2026-12-31"
    ],
    "status": "ok"
+  },
+  {
+   "name": "corporate_actions",
+   "what": "Split/bonus adjustments, last 60 sessions",
+   "source_a": "adjustments the scan applies (NSE's adjusted previous close)",
+   "source_b": "NSE corporate-action list (corporates-corporateActions)",
+   "tolerance_pct": 2.0,
+   "compared": 19,
+   "mismatches": [
+    {
+     "date": "2026-10-06",
+     "symbol": "BLSE",
+     "nse": 0.5,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-10-08",
+     "symbol": "BUILDPRO",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-10-09",
+     "symbol": "MOLDTKPAC",
+     "nse": 0.5,
+     "subject": "Bonus 1:1",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-10-16",
+     "symbol": "BANSALWIRE",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-10-22",
+     "symbol": "JSWDULUX",
+     "nse": 0.1,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-10-23",
+     "symbol": "AZADIND",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-04",
+     "symbol": "CONCORDBIO",
+     "nse": 0.5,
+     "subject": "Bonus 1:1",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-05",
+     "symbol": "GNRL",
+     "nse": 0.1,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-06",
+     "symbol": "KMEW",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-13",
+     "symbol": "PASHUPATI",
+     "nse": 0.4,
+     "subject": "Bonus 3:2",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-16",
+     "symbol": "BNAGROCHEM",
+     "nse": 0.1,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-27",
+     "symbol": "VGL",
+     "nse": 0.4,
+     "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Rs 2/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-30",
+     "symbol": "INTERARCH",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-11-30",
+     "symbol": "TECHM",
+     "nse": 0.5,
+     "subject": "Bonus 1:1",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "KAPSTON",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 5 /- Per Share To Re 1/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "SPAL",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-12-18",
+     "symbol": "CHOICEIN",
+     "nse": 0.5,
+     "subject": "Bonus 1:1",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "BOSCHLTD",
+     "nse": 0.2,
+     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+     "kind": "missed_action",
+     "applied": 1.0
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "SBCL",
+     "nse": 0.3333,
+     "subject": "Bonus 2:1",
+     "kind": "missed_action",
+     "applied": 1.0
+    }
+   ],
+   "notes": [
+    "MOLDTECH 2026-10-09: bonus listed but not traded on the ex-date or the day before"
+   ],
+   "window": [
+    "2026-10-05",
+    "2026-12-31"
+   ],
+   "status": "mismatch"
+  },
+  {
+   "name": "stock_close",
+   "what": "Stock closes, last 20 sessions, a rotating sample",
+   "source_a": "NSE bhavcopy close (stored)",
+   "source_b": "Yahoo Finance .NS close",
+   "tolerance_pct": 0.1,
+   "tolerance_abs": 0.05,
+   "symbols": 50,
+   "compared": 942,
+   "mismatches": [
+    {
+     "date": "2026-12-03",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 42.7
+    },
+    {
+     "date": "2026-12-03",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 10.6
+    },
+    {
+     "date": "2026-12-03",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.86
+    },
+    {
+     "date": "2026-12-04",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 10.61
+    },
+    {
+     "date": "2026-12-04",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.71
+    },
+    {
+     "date": "2026-12-07",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 40.01
+    },
+    {
+     "date": "2026-12-07",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 10.15
+    },
+    {
+     "date": "2026-12-07",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.52
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 40.06
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 10.03
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.49
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 9.99
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.13
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 39.97
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 10.4
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.28
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 39.99
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "BURNPUR",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 10.09
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.13
+    },
+    {
+     "date": "2026-12-14",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 39.99
+    },
+    {
+     "date": "2026-12-14",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.42
+    },
+    {
+     "date": "2026-12-15",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.14
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 41.98
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 13.7
+    },
+    {
+     "date": "2026-12-17",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 41.99
+    },
+    {
+     "date": "2026-12-17",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 13.5
+    },
+    {
+     "date": "2026-12-18",
+     "symbol": "ABMINTLLTD",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 42.0
+    },
+    {
+     "date": "2026-12-18",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 13.25
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 13.78
+    },
+    {
+     "date": "2026-12-22",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 13.89
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.38
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "ABMINTLLTD",
+     "kind": "value",
+     "nse": 40.19,
+     "yahoo": 41.0,
+     "diff_pct": 2.015
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "MBLINFRA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 22.47
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.95
+    },
+    {
+     "date": "2026-12-28",
+     "symbol": "MBLINFRA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 22.04
+    },
+    {
+     "date": "2026-12-28",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.41
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "ABMINTLLTD",
+     "kind": "value",
+     "nse": 40.0,
+     "yahoo": 38.41,
+     "diff_pct": -3.975
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "GSEC10ADD",
+     "kind": "value",
+     "nse": 26.7,
+     "yahoo": 26.83,
+     "diff_pct": 0.487
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "MBLINFRA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 22.02
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 15.01
+    },
+    {
+     "date": "2026-12-30",
+     "symbol": "MBLINFRA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 21.0
+    },
+    {
+     "date": "2026-12-30",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 14.4
+    },
+    {
+     "date": "2026-12-31",
+     "symbol": "MBLINFRA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 20.88
+    },
+    {
+     "date": "2026-12-31",
+     "symbol": "OPTIFIN",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 15.12
+    }
+   ],
+   "notes": [
+    "ABSLPSE: Yahoo lacks 1 session(s) (2026-12-18)",
+    "ENERGYAXIS: Yahoo lacks 1 session(s) (2026-12-18)",
+    "GROWWDEFNC: Yahoo lacks 1 session(s) (2026-12-18)",
+    "ICICIB22: Yahoo lacks 1 session(s) (2026-12-18)",
+    "MOMENTUM30: Yahoo lacks 1 session(s) (2026-12-18)",
+    "NXT100CASE: Yahoo lacks 1 session(s) (2026-12-18)",
+    "TWCGOLDETF: Yahoo lacks 1 session(s) (2026-12-18)"
+   ],
+   "window": [
+    "2026-12-03",
+    "2026-12-31"
+   ],
+   "status": "mismatch"
   }
  ],
  "note": "Cross-checks against a second source. A mismatch is a data bug to trace; values are never auto-corrected by picking the source that looks better."

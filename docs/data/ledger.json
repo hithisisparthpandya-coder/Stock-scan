@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-30",
+ "last_date": "2026-12-31",
  "capital": 35000,
- "equity": 33382.64,
- "return_pct": -4.62,
+ "equity": 33535.14,
+ "return_pct": -4.19,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-30",
-  "total_return_pct": -4.6,
-  "cagr_pct": -30.2,
+  "end": "2026-12-31",
+  "total_return_pct": -4.2,
+  "cagr_pct": -27.3,
   "max_drawdown_pct": -4.7,
-  "sharpe": -3.6,
+  "sharpe": -3.16,
   "trades": 8,
-  "trades_per_year": 60.9,
+  "trades_per_year": 59.6,
   "win_rate_pct": 0.0,
   "avg_r": -0.931,
   "avg_win_r": 0.0,
@@ -29,63 +29,39 @@
    "qty": 2,
    "entry": 1763.1,
    "stop": 1763.1,
-   "last": 1863.3,
+   "last": 1870.7,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": true,
-   "unrealized": 444.0,
-   "r": 1.58
+   "unrealized": 459.0,
+   "r": 1.63
   },
   {
    "symbol": "ACUTAAS",
    "qty": 1,
    "entry": 4445.0,
    "stop": 4124.87,
-   "last": 4200.0,
+   "last": 4255.0,
    "entry_date": "2026-12-23",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -254.0,
-   "r": -0.79
-  }
- ],
- "queued": [
+   "unrealized": -199.0,
+   "r": -0.62
+  },
   {
    "symbol": "NYKAA",
-   "limit": 387.64,
-   "stop": 367.75
-  },
-  {
-   "symbol": "JYOTICNC",
-   "limit": 1216.55,
-   "stop": 1143.95
-  },
-  {
-   "symbol": "SHADOWFAX",
-   "limit": 338.45,
-   "stop": 308.95
-  },
-  {
-   "symbol": "KFINTECH",
-   "limit": 1010.2,
-   "stop": 951.37
-  },
-  {
-   "symbol": "LODHA",
-   "limit": 1232.3,
-   "stop": 1170.02
-  },
-  {
-   "symbol": "BAJFINANCE",
-   "limit": 1126.55,
-   "stop": 1038.38
-  },
-  {
-   "symbol": "TORNTPHARM",
-   "limit": 5239.38,
-   "stop": 5042.16
+   "qty": 21,
+   "entry": 380.9,
+   "stop": 367.75,
+   "last": 385.6,
+   "entry_date": "2026-12-31",
+   "setup": "Pullback to support",
+   "partial_done": false,
+   "unrealized": 83.0,
+   "r": 0.3
   }
  ],
+ "queued": [],
  "recent_trades": [
   {
    "symbol": "LAURUSLABS",
@@ -201,7 +177,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-30: SOLD LAURUSLABS 1 @ ₹2,643.02 (stop) → −₹244 (-1.12R)"
+  "2026-12-31: BOUGHT NYKAA 21 @ ₹380.90, stop ₹367.75"
  ],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
@@ -222,7 +198,8 @@
   "2026-12-23: BOUGHT LAURUSLABS 1 @ ₹2,860.00, stop ₹2,643.02",
   "2026-12-23: BOUGHT ACUTAAS 1 @ ₹4,445.00, stop ₹4,124.87",
   "2026-12-28: PARTIAL ASTRAMICRO: sold 2 @ ₹1,903.92 (+2R)",
-  "2026-12-30: SOLD LAURUSLABS 1 @ ₹2,643.02 (stop) → −₹244 (-1.12R)"
+  "2026-12-30: SOLD LAURUSLABS 1 @ ₹2,643.02 (stop) → −₹244 (-1.12R)",
+  "2026-12-31: BOUGHT NYKAA 21 @ ₹380.90, stop ₹367.75"
  ],
  "equity_curve": {
   "2026-11-12": 35000.0,
@@ -258,14 +235,15 @@
   "2026-12-24": 34076.09,
   "2026-12-28": 33943.71,
   "2026-12-29": 33818.31,
-  "2026-12-30": 33382.64
+  "2026-12-30": 33382.64,
+  "2026-12-31": 33535.14
  },
  "sim": {
-  "cash": 25456.04,
+  "cash": 17441.14,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 32,
-  "equity": 33382.64,
+  "n": 33,
+  "equity": 33535.14,
   "positions": {
    "ASTRAMICRO": {
     "sym": "ASTRAMICRO",
@@ -284,7 +262,7 @@
     "be_next": true,
     "exit_next": null,
     "mfe": 2.675756284618669,
-    "last_close": 1863.3,
+    "last_close": 1870.7,
     "missing": 0,
     "sold_value": 3807.8399999999992,
     "sold_qty": 2,
@@ -307,78 +285,37 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.38421891106737877,
-    "last_close": 4200.0,
+    "last_close": 4255.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
     "cost": 8.89
+   },
+   "NYKAA": {
+    "sym": "NYKAA",
+    "qty": 21,
+    "entry": 380.9,
+    "stop": 367.75,
+    "R": 13.149999999999977,
+    "risk_amt": 276.1499999999995,
+    "entry_n": 33,
+    "entry_date": "2026-12-31",
+    "setup": "Pullback to support",
+    "regime": "amber",
+    "partial_R": 2.0,
+    "partial_done": false,
+    "trail_on": false,
+    "be_next": false,
+    "exit_next": null,
+    "mfe": 0.3840304182509521,
+    "last_close": 385.6,
+    "missing": 0,
+    "sold_value": 0.0,
+    "sold_qty": 0,
+    "cost": 15.9978
    }
   },
-  "pending": [
-   {
-    "symbol": "NYKAA",
-    "stop": 367.75,
-    "setup": "Pullback to support",
-    "limit": 387.63800000000003,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "JYOTICNC",
-    "stop": 1143.95,
-    "setup": "Pullback to support",
-    "limit": 1216.545,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "SHADOWFAX",
-    "stop": 308.95,
-    "setup": "Pullback to support",
-    "limit": 338.451,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "KFINTECH",
-    "stop": 951.37,
-    "setup": "Pullback to support",
-    "limit": 1010.202,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "LODHA",
-    "stop": 1170.02,
-    "setup": "Pullback to support",
-    "limit": 1232.301,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "BAJFINANCE",
-    "stop": 1038.38,
-    "setup": "Breakout from base",
-    "limit": 1126.554,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   },
-   {
-    "symbol": "TORNTPHARM",
-    "stop": 5042.16,
-    "setup": "Pullback to support",
-    "limit": 5239.375,
-    "risk": 0.01,
-    "regime": "amber",
-    "partial_R": 2.0
-   }
-  ],
+  "pending": [],
   "trades": [
    {
     "symbol": "IIFLCAPS",
