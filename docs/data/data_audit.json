@@ -1,8 +1,8 @@
 {
- "as_of": "2026-12-31",
- "checked_at": "2026-12-31T14:05:54+00:00",
+ "as_of": "2027-01-01",
+ "checked_at": "2027-01-01T14:06:11+00:00",
  "status": "mismatch",
- "mismatch_count": 63,
+ "mismatch_count": 115,
  "checks": [
   {
    "name": "nifty_close",
@@ -13,8 +13,8 @@
    "compared": 60,
    "mismatches": [],
    "window": [
-    "2026-10-05",
-    "2026-12-31"
+    "2026-10-06",
+    "2027-01-01"
    ],
    "status": "ok"
   },
@@ -23,12 +23,12 @@
    "what": "Trading sessions stored, last 60",
    "source_a": "sessions in the scan's price history",
    "source_b": "NSE holiday list (holiday-master)",
-   "compared": 60,
+   "compared": 1,
    "mismatches": [],
    "notes": [],
    "window": [
-    "2026-10-05",
-    "2026-12-31"
+    "2026-10-06",
+    "2027-01-01"
    ],
    "status": "ok"
   },
@@ -41,164 +41,39 @@
    "compared": 19,
    "mismatches": [
     {
-     "date": "2026-10-06",
-     "symbol": "BLSE",
-     "nse": 0.5,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-10-08",
-     "symbol": "BUILDPRO",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-10-09",
-     "symbol": "MOLDTKPAC",
-     "nse": 0.5,
-     "subject": "Bonus 1:1",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-10-16",
-     "symbol": "BANSALWIRE",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-10-22",
-     "symbol": "JSWDULUX",
-     "nse": 0.1,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-10-23",
-     "symbol": "AZADIND",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-04",
-     "symbol": "CONCORDBIO",
-     "nse": 0.5,
-     "subject": "Bonus 1:1",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-05",
-     "symbol": "GNRL",
-     "nse": 0.1,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-06",
-     "symbol": "KMEW",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-13",
-     "symbol": "PASHUPATI",
-     "nse": 0.4,
-     "subject": "Bonus 3:2",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-16",
-     "symbol": "BNAGROCHEM",
-     "nse": 0.1,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-27",
-     "symbol": "VGL",
-     "nse": 0.4,
-     "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Rs 2/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-30",
-     "symbol": "INTERARCH",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-11-30",
-     "symbol": "TECHM",
-     "nse": 0.5,
-     "subject": "Bonus 1:1",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-12-10",
-     "symbol": "KAPSTON",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 5 /- Per Share To Re 1/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-12-10",
-     "symbol": "SPAL",
-     "nse": 0.2,
-     "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-12-18",
-     "symbol": "CHOICEIN",
-     "nse": 0.5,
-     "subject": "Bonus 1:1",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
      "date": "2026-12-23",
      "symbol": "BOSCHLTD",
      "nse": 0.2,
      "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
-     "kind": "missed_action",
-     "applied": 1.0
-    },
-    {
-     "date": "2026-12-24",
-     "symbol": "SBCL",
-     "nse": 0.3333,
-     "subject": "Bonus 2:1",
-     "kind": "missed_action",
-     "applied": 1.0
+     "kind": "ratio",
+     "applied": 0.25
     }
    ],
    "notes": [
-    "MOLDTECH 2026-10-09: bonus listed but not traded on the ex-date or the day before"
+    "BLSE 2026-10-06: ×0.5000 taken from NSE's list (the daily file's previous close was raw)",
+    "BUILDPRO 2026-10-08: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "MOLDTECH 2026-10-09: bonus listed but not traded on the ex-date or the day before",
+    "MOLDTKPAC 2026-10-09: ×0.5000 taken from NSE's list (the daily file's previous close was raw)",
+    "BANSALWIRE 2026-10-16: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "JSWDULUX 2026-10-22: ×0.1000 taken from NSE's list (the daily file's previous close was raw)",
+    "AZADIND 2026-10-23: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "CONCORDBIO 2026-11-04: ×0.5000 taken from NSE's list (the daily file's previous close was raw)",
+    "GNRL 2026-11-05: ×0.1000 taken from NSE's list (the daily file's previous close was raw)",
+    "KMEW 2026-11-06: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "PASHUPATI 2026-11-13: ×0.4000 taken from NSE's list (the daily file's previous close was raw)",
+    "BNAGROCHEM 2026-11-16: ×0.1000 taken from NSE's list (the daily file's previous close was raw)",
+    "VGL 2026-11-27: ×0.4000 taken from NSE's list (the daily file's previous close was raw)",
+    "INTERARCH 2026-11-30: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "TECHM 2026-11-30: ×0.5000 taken from NSE's list (the daily file's previous close was raw)",
+    "KAPSTON 2026-12-10: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "SPAL 2026-12-10: ×0.2000 taken from NSE's list (the daily file's previous close was raw)",
+    "CHOICEIN 2026-12-18: ×0.5000 taken from NSE's list (the daily file's previous close was raw)",
+    "BOSCHLTD 2026-12-23: ×0.2500 taken from NSE's list (the daily file's previous close was raw)",
+    "SBCL 2026-12-24: ×0.3333 taken from NSE's list (the daily file's previous close was raw)"
    ],
    "window": [
-    "2026-10-05",
-    "2026-12-31"
+    "2026-10-06",
+    "2027-01-01"
    ],
    "status": "mismatch"
   },
@@ -209,333 +84,820 @@
    "source_b": "Yahoo Finance .NS close",
    "tolerance_pct": 0.1,
    "tolerance_abs": 0.05,
-   "symbols": 50,
-   "compared": 942,
+   "symbols": 48,
+   "compared": 812,
    "mismatches": [
     {
-     "date": "2026-12-03",
-     "symbol": "ABMINTLLTD",
+     "date": "2026-12-04",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 42.7
-    },
-    {
-     "date": "2026-12-03",
-     "symbol": "BURNPUR",
-     "kind": "missing_in_nse",
-     "nse": null,
-     "yahoo": 10.6
-    },
-    {
-     "date": "2026-12-03",
-     "symbol": "OPTIFIN",
-     "kind": "missing_in_nse",
-     "nse": null,
-     "yahoo": 14.86
+     "yahoo": 316.2
     },
     {
      "date": "2026-12-04",
-     "symbol": "BURNPUR",
+     "symbol": "CYBERMEDIA",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 10.61
+     "yahoo": 16.04
     },
     {
      "date": "2026-12-04",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.71
+     "yahoo": 8.97
+    },
+    {
+     "date": "2026-12-04",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 761.0
+    },
+    {
+     "date": "2026-12-04",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.15
+    },
+    {
+     "date": "2026-12-04",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.95
     },
     {
      "date": "2026-12-07",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 40.01
+     "yahoo": 327.9
     },
     {
      "date": "2026-12-07",
-     "symbol": "BURNPUR",
+     "symbol": "CYBERMEDIA",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 10.15
+     "yahoo": 16.19
     },
     {
      "date": "2026-12-07",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.52
+     "yahoo": 8.9
+    },
+    {
+     "date": "2026-12-07",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 762.0
+    },
+    {
+     "date": "2026-12-07",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 30.51
+    },
+    {
+     "date": "2026-12-07",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 7.12
     },
     {
      "date": "2026-12-08",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 40.06
+     "yahoo": 344.25
     },
     {
      "date": "2026-12-08",
-     "symbol": "BURNPUR",
+     "symbol": "CYBERMEDIA",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 10.03
+     "yahoo": 16.19
     },
     {
      "date": "2026-12-08",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.49
+     "yahoo": 8.85
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12643.0
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 762.05
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 30.01
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 7.4
     },
     {
      "date": "2026-12-09",
-     "symbol": "BURNPUR",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 9.99
+     "yahoo": 338.3
     },
     {
      "date": "2026-12-09",
-     "symbol": "OPTIFIN",
+     "symbol": "CYBERMEDIA",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.13
+     "yahoo": 16.04
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "LAL",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 8.94
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 763.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.71
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 7.33
     },
     {
      "date": "2026-12-10",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 39.97
+     "yahoo": 328.1
     },
     {
      "date": "2026-12-10",
-     "symbol": "BURNPUR",
+     "symbol": "CYBERMEDIA",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 10.4
+     "yahoo": 16.18
     },
     {
      "date": "2026-12-10",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.28
+     "yahoo": 8.61
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 766.05
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.97
+    },
+    {
+     "date": "2026-12-10",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 7.02
     },
     {
      "date": "2026-12-11",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 39.99
+     "yahoo": 323.6
     },
     {
      "date": "2026-12-11",
-     "symbol": "BURNPUR",
+     "symbol": "CYBERMEDIA",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 10.09
+     "yahoo": 16.18
     },
     {
      "date": "2026-12-11",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.13
+     "yahoo": 8.6
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 767.05
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.93
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.98
     },
     {
      "date": "2026-12-14",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 39.99
+     "yahoo": 307.45
     },
     {
      "date": "2026-12-14",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.42
+     "yahoo": 8.6
+    },
+    {
+     "date": "2026-12-14",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 770.05
+    },
+    {
+     "date": "2026-12-14",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.64
+    },
+    {
+     "date": "2026-12-14",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.71
     },
     {
      "date": "2026-12-15",
-     "symbol": "OPTIFIN",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.14
+     "yahoo": 301.2
+    },
+    {
+     "date": "2026-12-15",
+     "symbol": "LAL",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 8.48
+    },
+    {
+     "date": "2026-12-15",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 771.0
+    },
+    {
+     "date": "2026-12-15",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.31
+    },
+    {
+     "date": "2026-12-15",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 7.04
     },
     {
      "date": "2026-12-16",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 41.98
+     "yahoo": 310.55
     },
     {
      "date": "2026-12-16",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 13.7
+     "yahoo": 8.53
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 771.0
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.56
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.79
     },
     {
      "date": "2026-12-17",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 41.99
+     "yahoo": 300.75
     },
     {
      "date": "2026-12-17",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 13.5
+     "yahoo": 8.5
+    },
+    {
+     "date": "2026-12-17",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 765.05
+    },
+    {
+     "date": "2026-12-17",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.39
+    },
+    {
+     "date": "2026-12-17",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.56
     },
     {
      "date": "2026-12-18",
-     "symbol": "ABMINTLLTD",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 42.0
+     "yahoo": 300.3
     },
     {
      "date": "2026-12-18",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 13.25
+     "yahoo": 8.42
+    },
+    {
+     "date": "2026-12-18",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 762.1
+    },
+    {
+     "date": "2026-12-18",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.57
+    },
+    {
+     "date": "2026-12-18",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.44
     },
     {
      "date": "2026-12-21",
-     "symbol": "OPTIFIN",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 13.78
+     "yahoo": 295.05
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "LAL",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 8.26
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12822.0
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 755.85
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.0
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.35
     },
     {
      "date": "2026-12-22",
-     "symbol": "OPTIFIN",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 13.89
+     "yahoo": 294.95
+    },
+    {
+     "date": "2026-12-22",
+     "symbol": "LAL",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 8.42
+    },
+    {
+     "date": "2026-12-22",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12754.0
+    },
+    {
+     "date": "2026-12-22",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 786.0
+    },
+    {
+     "date": "2026-12-22",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.92
+    },
+    {
+     "date": "2026-12-22",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.33
     },
     {
      "date": "2026-12-23",
-     "symbol": "OPTIFIN",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.38
+     "yahoo": 290.75
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "LAL",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 8.5
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12833.0
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 785.0
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.61
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.26
     },
     {
      "date": "2026-12-24",
-     "symbol": "ABMINTLLTD",
-     "kind": "value",
-     "nse": 40.19,
-     "yahoo": 41.0,
-     "diff_pct": 2.015
+     "symbol": "BGRENERGY",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 289.55
     },
     {
      "date": "2026-12-24",
-     "symbol": "MBLINFRA",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 22.47
+     "yahoo": 8.56
     },
     {
      "date": "2026-12-24",
-     "symbol": "OPTIFIN",
+     "symbol": "MAHSCOOTER",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.95
+     "yahoo": 12777.0
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 775.0
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.74
+    },
+    {
+     "date": "2026-12-24",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.17
     },
     {
      "date": "2026-12-28",
-     "symbol": "MBLINFRA",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 22.04
+     "yahoo": 280.0
     },
     {
      "date": "2026-12-28",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.41
+     "yahoo": 8.8
     },
     {
-     "date": "2026-12-29",
-     "symbol": "ABMINTLLTD",
-     "kind": "value",
-     "nse": 40.0,
-     "yahoo": 38.41,
-     "diff_pct": -3.975
-    },
-    {
-     "date": "2026-12-29",
-     "symbol": "GSEC10ADD",
-     "kind": "value",
-     "nse": 26.7,
-     "yahoo": 26.83,
-     "diff_pct": 0.487
-    },
-    {
-     "date": "2026-12-29",
-     "symbol": "MBLINFRA",
+     "date": "2026-12-28",
+     "symbol": "MAHSCOOTER",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 22.02
+     "yahoo": 12678.0
+    },
+    {
+     "date": "2026-12-28",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 779.0
+    },
+    {
+     "date": "2026-12-28",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.91
+    },
+    {
+     "date": "2026-12-28",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.12
     },
     {
      "date": "2026-12-29",
-     "symbol": "OPTIFIN",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 15.01
+     "yahoo": 271.4
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "LAL",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 8.55
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12641.0
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 760.6
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.87
+    },
+    {
+     "date": "2026-12-29",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.11
     },
     {
      "date": "2026-12-30",
-     "symbol": "MBLINFRA",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 21.0
+     "yahoo": 257.95
     },
     {
      "date": "2026-12-30",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 14.4
+     "yahoo": 8.73
+    },
+    {
+     "date": "2026-12-30",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12510.0
+    },
+    {
+     "date": "2026-12-30",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 797.55
+    },
+    {
+     "date": "2026-12-30",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.22
+    },
+    {
+     "date": "2026-12-30",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 6.0
     },
     {
      "date": "2026-12-31",
-     "symbol": "MBLINFRA",
+     "symbol": "BGRENERGY",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 20.88
+     "yahoo": 268.35
     },
     {
      "date": "2026-12-31",
-     "symbol": "OPTIFIN",
+     "symbol": "LAL",
      "kind": "missing_in_nse",
      "nse": null,
-     "yahoo": 15.12
+     "yahoo": 8.99
+    },
+    {
+     "date": "2026-12-31",
+     "symbol": "MAHSCOOTER",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 12607.0
+    },
+    {
+     "date": "2026-12-31",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 780.0
+    },
+    {
+     "date": "2026-12-31",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 28.53
+    },
+    {
+     "date": "2026-12-31",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 5.91
+    },
+    {
+     "date": "2027-01-01",
+     "symbol": "BGRENERGY",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 261.85
+    },
+    {
+     "date": "2027-01-01",
+     "symbol": "PKTEA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 742.65
+    },
+    {
+     "date": "2027-01-01",
+     "symbol": "UYFINCORP",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 29.63
+    },
+    {
+     "date": "2027-01-01",
+     "symbol": "ZEEMEDIA",
+     "kind": "missing_in_nse",
+     "nse": null,
+     "yahoo": 5.89
     }
    ],
    "notes": [
-    "ABSLPSE: Yahoo lacks 1 session(s) (2026-12-18)",
-    "ENERGYAXIS: Yahoo lacks 1 session(s) (2026-12-18)",
-    "GROWWDEFNC: Yahoo lacks 1 session(s) (2026-12-18)",
-    "ICICIB22: Yahoo lacks 1 session(s) (2026-12-18)",
-    "MOMENTUM30: Yahoo lacks 1 session(s) (2026-12-18)",
-    "NXT100CASE: Yahoo lacks 1 session(s) (2026-12-18)",
-    "TWCGOLDETF: Yahoo lacks 1 session(s) (2026-12-18)"
+    "GSEC5IETF: Yahoo lacks 1 session(s) (2026-12-18)",
+    "IVZINNIFTY: Yahoo lacks 1 session(s) (2026-12-18)",
+    "MAHSCOOTER: Yahoo lacks 2 session(s) (2026-12-04, 2026-12-07)",
+    "MID150BEES: Yahoo lacks 1 session(s) (2026-12-18)",
+    "NITYAS: Yahoo lacks 19 session(s) (2026-12-04, 2026-12-07, 2026-12-08)",
+    "SILLYMONKS: not on Yahoo",
+    "UTIBANKETF: not on Yahoo"
    ],
    "window": [
-    "2026-12-03",
-    "2026-12-31"
+    "2026-12-04",
+    "2027-01-01"
    ],
    "status": "mismatch"
   }

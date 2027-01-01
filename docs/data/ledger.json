@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "baseline",
  "started": "2026-11-12",
- "last_date": "2026-12-31",
+ "last_date": "2027-01-01",
  "capital": 35000,
- "equity": 33535.14,
- "return_pct": -4.19,
+ "equity": 33632.79,
+ "return_pct": -3.91,
  "metrics": {
   "start": "2026-11-12",
-  "end": "2026-12-31",
-  "total_return_pct": -4.2,
-  "cagr_pct": -27.3,
+  "end": "2027-01-01",
+  "total_return_pct": -3.9,
+  "cagr_pct": -25.3,
   "max_drawdown_pct": -4.7,
-  "sharpe": -3.16,
+  "sharpe": -2.88,
   "trades": 8,
-  "trades_per_year": 59.6,
+  "trades_per_year": 58.4,
   "win_rate_pct": 0.0,
   "avg_r": -0.931,
   "avg_win_r": 0.0,
@@ -29,36 +29,36 @@
    "qty": 2,
    "entry": 1763.1,
    "stop": 1763.1,
-   "last": 1870.7,
+   "last": 1863.2,
    "entry_date": "2026-12-17",
    "setup": "Pullback to support",
    "partial_done": true,
-   "unrealized": 459.0,
-   "r": 1.63
+   "unrealized": 444.0,
+   "r": 1.58
   },
   {
    "symbol": "ACUTAAS",
    "qty": 1,
    "entry": 4445.0,
    "stop": 4124.87,
-   "last": 4255.0,
+   "last": 4312.0,
    "entry_date": "2026-12-23",
    "setup": "Breakout from base",
    "partial_done": false,
-   "unrealized": -199.0,
-   "r": -0.62
+   "unrealized": -142.0,
+   "r": -0.44
   },
   {
    "symbol": "NYKAA",
    "qty": 21,
    "entry": 380.9,
    "stop": 367.75,
-   "last": 385.6,
+   "last": 388.25,
    "entry_date": "2026-12-31",
    "setup": "Pullback to support",
    "partial_done": false,
-   "unrealized": 83.0,
-   "r": 0.3
+   "unrealized": 138.0,
+   "r": 0.5
   }
  ],
  "queued": [],
@@ -176,9 +176,7 @@
    "days": 1
   }
  ],
- "events_latest": [
-  "2026-12-31: BOUGHT NYKAA 21 @ ₹380.90, stop ₹367.75"
- ],
+ "events_latest": [],
  "events_log": [
   "2026-11-13: BOUGHT APLAPOLLO 3 @ ₹2,235.30, stop ₹2,155.77",
   "2026-11-16: BOUGHT IIFLCAPS 24 @ ₹355.00, stop ₹345.51",
@@ -236,14 +234,15 @@
   "2026-12-28": 33943.71,
   "2026-12-29": 33818.31,
   "2026-12-30": 33382.64,
-  "2026-12-31": 33535.14
+  "2026-12-31": 33535.14,
+  "2027-01-01": 33632.79
  },
  "sim": {
   "cash": 17441.14,
   "peak": 35035.49,
   "halt_until": -1,
-  "n": 33,
-  "equity": 33535.14,
+  "n": 34,
+  "equity": 33632.79,
   "positions": {
    "ASTRAMICRO": {
     "sym": "ASTRAMICRO",
@@ -262,7 +261,7 @@
     "be_next": true,
     "exit_next": null,
     "mfe": 2.675756284618669,
-    "last_close": 1870.7,
+    "last_close": 1863.2,
     "missing": 0,
     "sold_value": 3807.8399999999992,
     "sold_qty": 2,
@@ -285,7 +284,7 @@
     "be_next": false,
     "exit_next": null,
     "mfe": 0.38421891106737877,
-    "last_close": 4255.0,
+    "last_close": 4312.0,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -307,8 +306,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.3840304182509521,
-    "last_close": 385.6,
+    "mfe": 0.60456273764259,
+    "last_close": 388.25,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,

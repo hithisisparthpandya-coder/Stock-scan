@@ -1,11 +1,11 @@
 {
  "demo": false,
  "started": "2026-12-10",
- "last_date": "2026-12-30",
+ "last_date": "2026-12-31",
  "capital": 35000,
- "equity": 34557.63,
- "return_pct": -1.26,
- "nifty_return_pct": -2.49,
+ "equity": 34649.64,
+ "return_pct": -1.0,
+ "nifty_return_pct": -1.59,
  "nifty0": 25719.44921875,
  "month": "2026-11-30",
  "slots": [
@@ -19,16 +19,16 @@
    "hold": {
     "NIFTY": {
      "units": 0.11289340705955898,
-     "px": 25078.650390625,
-     "date": "2026-12-30"
+     "px": 25309.900390625,
+     "date": "2026-12-31"
     },
     "CASH": {
-     "units": 65.3434862694539,
-     "px": 133.73185558688292,
-     "date": "2026-12-30"
+     "units": 69.2502845598312,
+     "px": 126.20742143759453,
+     "date": "2026-12-31"
     }
    },
-   "value": 11569.72
+   "value": 11597.2207
   },
   {
    "id": "all_weather",
@@ -42,26 +42,26 @@
    "hold": {
     "NIFTY": {
      "units": 0.06316115193462928,
-     "px": 25078.650390625,
-     "date": "2026-12-30"
+     "px": 25309.900390625,
+     "date": "2026-12-31"
     },
     "SP500": {
      "units": 0.0035177808080235897,
-     "px": 686021.1795788817,
-     "date": "2026-12-30"
+     "px": 680651.7576841824,
+     "date": "2026-12-31"
     },
     "GOLD": {
      "units": 0.0036045654814397077,
-     "px": 330647.80268652365,
-     "date": "2026-12-30"
+     "px": 336943.51743270643,
+     "date": "2026-12-31"
     },
     "USBOND": {
      "units": 0.7641526182159681,
-     "px": 8472.054429082491,
-     "date": "2026-12-30"
+     "px": 8395.718121530663,
+     "date": "2026-12-31"
     }
    },
-   "value": 11663.0528
+   "value": 11623.1311
   },
   {
    "id": "mf_rotation",
@@ -72,14 +72,42 @@
    "hold": {
     "NIFTY": {
      "units": 0.45157362823823594,
-     "px": 25078.650390625,
-     "date": "2026-12-30"
+     "px": 25309.900390625,
+     "date": "2026-12-31"
     }
    },
-   "value": 11324.8571
+   "value": 11429.2835
   }
  ],
- "pending": null,
+ "pending": {
+  "month": "2026-12-31",
+  "decided": "2027-01-01",
+  "slots": [
+   {
+    "id": "faber_trend",
+    "label": "Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average",
+    "weights": {
+     "NIFTY": 0.25,
+     "CASH": 0.75
+    }
+   },
+   {
+    "id": "mf_rotation",
+    "label": "Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund",
+    "weights": {
+     "NIFTY": 1.0
+    }
+   },
+   {
+    "id": "top2_rotation",
+    "label": "Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return",
+    "weights": {
+     "NIFTY": 0.5,
+     "CASH": 0.5
+    }
+   }
+  ]
+ },
  "log": [
   {
    "date": "2026-12-10",
@@ -106,7 +134,8 @@
   "2026-12-25": 34683.18,
   "2026-12-28": 34736.28,
   "2026-12-29": 34700.1,
-  "2026-12-30": 34557.63
+  "2026-12-30": 34557.63,
+  "2026-12-31": 34649.64
  },
- "changed": null
+ "changed": "Trend: each of Nifty, S&P 500, gold, US bonds only while above its 10-month average · Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund · Top-2 rotation of Nifty, S&P 500, Nasdaq, gold, US bonds by 3/6/12-month return"
 }

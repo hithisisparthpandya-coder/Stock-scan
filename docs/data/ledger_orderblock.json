@@ -2,19 +2,19 @@
  "demo": false,
  "strategy": "orderblock",
  "started": "2026-12-08",
- "last_date": "2026-12-31",
+ "last_date": "2027-01-01",
  "capital": 35000,
- "equity": 33195.25,
- "return_pct": -5.16,
+ "equity": 33771.46,
+ "return_pct": -3.51,
  "metrics": {
   "start": "2026-12-08",
-  "end": "2026-12-31",
-  "total_return_pct": -5.2,
-  "cagr_pct": -56.9,
+  "end": "2027-01-01",
+  "total_return_pct": -3.5,
+  "cagr_pct": -41.9,
   "max_drawdown_pct": -6.1,
-  "sharpe": -7.4,
+  "sharpe": -3.88,
   "trades": 8,
-  "trades_per_year": 127.0,
+  "trades_per_year": 121.8,
   "win_rate_pct": 0.0,
   "avg_r": -1.023,
   "avg_win_r": 0.0,
@@ -29,36 +29,36 @@
    "qty": 15,
    "entry": 542.6,
    "stop": 542.6,
-   "last": 557.45,
+   "last": 562.55,
    "entry_date": "2026-12-29",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": 206.0,
-   "r": 0.94
+   "unrealized": 283.0,
+   "r": 1.29
   },
   {
    "symbol": "ROSSARI",
    "qty": 19,
    "entry": 430.95,
    "stop": 421.18,
-   "last": 429.65,
+   "last": 434.95,
    "entry_date": "2026-12-31",
    "setup": "Order block retest",
    "partial_done": false,
-   "unrealized": -41.0,
-   "r": -0.22
+   "unrealized": 60.0,
+   "r": 0.32
   },
   {
    "symbol": "ROTO",
-   "qty": 86,
+   "qty": 43,
    "entry": 71.73,
-   "stop": 67.93,
-   "last": 74.44,
+   "stop": 71.73,
+   "last": 79.36,
    "entry_date": "2026-12-31",
    "setup": "Order block retest",
-   "partial_done": false,
-   "unrealized": 221.0,
-   "r": 0.68
+   "partial_done": true,
+   "unrealized": 620.0,
+   "r": 1.9
   }
  ],
  "queued": [],
@@ -177,8 +177,7 @@
   }
  ],
  "events_latest": [
-  "2026-12-31: BOUGHT ROSSARI 19 @ ₹430.95, stop ₹421.18",
-  "2026-12-31: BOUGHT ROTO 86 @ ₹71.73, stop ₹67.93"
+  "2027-01-01: PARTIAL ROTO: sold 43 @ ₹79.33 (+2R)"
  ],
  "events_log": [
   "2026-12-09: BOUGHT ANTHEM 8 @ ₹1,020.00, stop ₹992.61",
@@ -199,7 +198,8 @@
   "2026-12-30: SOLD TRIDENT 346 @ ₹23.75 (stop) → −₹288 (-1.21R)",
   "2026-12-30: SOLD RAYMONDLSL 9 @ ₹527.35 (stop) → −₹354 (-1.11R)",
   "2026-12-31: BOUGHT ROSSARI 19 @ ₹430.95, stop ₹421.18",
-  "2026-12-31: BOUGHT ROTO 86 @ ₹71.73, stop ₹67.93"
+  "2026-12-31: BOUGHT ROTO 86 @ ₹71.73, stop ₹67.93",
+  "2027-01-01: PARTIAL ROTO: sold 43 @ ₹79.33 (+2R)"
  ],
  "equity_curve": {
   "2026-12-08": 35000.0,
@@ -218,14 +218,15 @@
   "2026-12-28": 33576.55,
   "2026-12-29": 33633.24,
   "2026-12-30": 32954.1,
-  "2026-12-31": 33195.25
+  "2026-12-31": 33195.25,
+  "2027-01-01": 33771.46
  },
  "sim": {
-  "cash": 10268.31,
+  "cash": 13656.68,
   "peak": 35106.86,
   "halt_until": -1,
-  "n": 15,
-  "equity": 33195.25,
+  "n": 16,
+  "equity": 33771.46,
   "positions": {
    "ZENSARTECH": {
     "sym": "ZENSARTECH",
@@ -243,8 +244,8 @@
     "trail_on": true,
     "be_next": true,
     "exit_next": null,
-    "mfe": 1.6061643835616366,
-    "last_close": 557.45,
+    "mfe": 1.647260273972597,
+    "last_close": 562.55,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -266,8 +267,8 @@
     "trail_on": false,
     "be_next": false,
     "exit_next": null,
-    "mfe": 0.12282497441146273,
-    "last_close": 429.65,
+    "mfe": 0.8495394063459597,
+    "last_close": 434.95,
     "missing": 0,
     "sold_value": 0.0,
     "sold_qty": 0,
@@ -275,9 +276,9 @@
    },
    "ROTO": {
     "sym": "ROTO",
-    "qty": 86,
+    "qty": 43,
     "entry": 71.73,
-    "stop": 67.93,
+    "stop": 71.73,
     "R": 3.799999999999997,
     "risk_amt": 326.7999999999997,
     "entry_n": 15,
@@ -285,16 +286,16 @@
     "setup": "Order block retest",
     "regime": "amber",
     "partial_R": 2.0,
-    "partial_done": false,
+    "partial_done": true,
     "trail_on": true,
     "be_next": true,
     "exit_next": null,
-    "mfe": 1.1052631578947385,
-    "last_close": 74.44,
+    "mfe": 2.1578947368421075,
+    "last_close": 79.36,
     "missing": 0,
-    "sold_value": 0.0,
-    "sold_qty": 0,
-    "cost": 12.337560000000002
+    "sold_value": 3411.19,
+    "sold_qty": 43,
+    "cost": 35.15994
    }
   },
   "pending": [],
