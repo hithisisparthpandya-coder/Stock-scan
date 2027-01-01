@@ -7,27 +7,27 @@
    "market": "Indian stocks – monthly",
    "all": {
     "cagr_pct": 17.5,
-    "vol_pct": 19.4,
+    "vol_pct": 19.6,
     "sharpe": 0.63,
-    "max_drawdown_pct": -27.7,
+    "max_drawdown_pct": -29.1,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": 11.5,
-    "vol_pct": 22.1,
-    "sharpe": 0.34,
-    "max_drawdown_pct": -27.7,
+    "cagr_pct": 11.1,
+    "vol_pct": 22.5,
+    "sharpe": 0.32,
+    "max_drawdown_pct": -29.1,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 22.7,
+    "cagr_pct": 23.1,
     "vol_pct": 16.9,
-    "sharpe": 0.96,
-    "max_drawdown_pct": -15.1,
+    "sharpe": 0.97,
+    "max_drawdown_pct": -15.2,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -39,28 +39,28 @@
    "source": "NSE Nifty200 Momentum 30 method",
    "market": "Indian stocks – monthly",
    "all": {
-    "cagr_pct": 24.7,
-    "vol_pct": 27.2,
+    "cagr_pct": 24.8,
+    "vol_pct": 27.3,
     "sharpe": 0.74,
-    "max_drawdown_pct": -41.5,
+    "max_drawdown_pct": -41.0,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": 21.5,
+    "cagr_pct": 21.8,
     "vol_pct": 28.2,
-    "sharpe": 0.63,
-    "max_drawdown_pct": -37.4,
+    "sharpe": 0.64,
+    "max_drawdown_pct": -36.8,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 27.4,
-    "vol_pct": 26.5,
+    "cagr_pct": 27.3,
+    "vol_pct": 26.6,
     "sharpe": 0.83,
-    "max_drawdown_pct": -41.5,
+    "max_drawdown_pct": -41.0,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -72,28 +72,28 @@
    "source": "Jegadeesh & Titman (1993)",
    "market": "Indian stocks – monthly",
    "all": {
-    "cagr_pct": 20.5,
-    "vol_pct": 27.4,
+    "cagr_pct": 20.7,
+    "vol_pct": 27.6,
     "sharpe": 0.61,
-    "max_drawdown_pct": -42.1,
+    "max_drawdown_pct": -41.9,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
     "cagr_pct": 11.9,
-    "vol_pct": 26.2,
+    "vol_pct": 26.8,
     "sharpe": 0.34,
-    "max_drawdown_pct": -37.8,
+    "max_drawdown_pct": -39.4,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 28.0,
-    "vol_pct": 28.4,
-    "sharpe": 0.81,
-    "max_drawdown_pct": -42.1,
+    "cagr_pct": 28.2,
+    "vol_pct": 28.2,
+    "sharpe": 0.82,
+    "max_drawdown_pct": -41.9,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -222,7 +222,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 13.2,
+    "cagr_pct": 13.3,
     "vol_pct": 11.6,
     "sharpe": 0.63,
     "max_drawdown_pct": -13.9,
@@ -255,7 +255,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 17.1,
+    "cagr_pct": 17.3,
     "vol_pct": 18.8,
     "sharpe": 0.63,
     "max_drawdown_pct": -16.4,
@@ -364,33 +364,66 @@
    }
   },
   {
+   "id": "turtle55",
+   "label": "Turtle breakout (55-day high in, 20-day low out)",
+   "source": "Richard Dennis' Turtle rules (System 2)",
+   "market": "Indian stocks – rules",
+   "all": {
+    "cagr_pct": 8.7,
+    "vol_pct": 30.4,
+    "sharpe": 0.24,
+    "max_drawdown_pct": -64.4,
+    "months": 132,
+    "start": "2016-01-31",
+    "end": "2027-01-31"
+   },
+   "in_sample": {
+    "cagr_pct": -2.7,
+    "vol_pct": 29.7,
+    "sharpe": -0.13,
+    "max_drawdown_pct": -64.4,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 18.9,
+    "vol_pct": 31.0,
+    "sharpe": 0.53,
+    "max_drawdown_pct": -37.8,
+    "months": 73,
+    "start": "2020-12-31",
+    "end": "2027-01-31"
+   }
+  },
+  {
    "id": "donchian20",
    "label": "Donchian breakout (20-day high in, 10-day low out)",
    "source": "Richard Donchian's 4-week rule; Turtle rules (System 1)",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": 8.4,
-    "vol_pct": 31.3,
-    "sharpe": 0.23,
-    "max_drawdown_pct": -64.9,
+    "cagr_pct": 8.3,
+    "vol_pct": 31.5,
+    "sharpe": 0.22,
+    "max_drawdown_pct": -65.0,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
     "cagr_pct": -2.5,
-    "vol_pct": 34.3,
+    "vol_pct": 34.6,
     "sharpe": -0.07,
-    "max_drawdown_pct": -64.9,
+    "max_drawdown_pct": -65.0,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 18.2,
-    "vol_pct": 28.7,
-    "sharpe": 0.52,
-    "max_drawdown_pct": -36.5,
+    "cagr_pct": 17.8,
+    "vol_pct": 28.9,
+    "sharpe": 0.51,
+    "max_drawdown_pct": -38.0,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -438,7 +471,7 @@
     "cagr_pct": 10.1,
     "vol_pct": 15.8,
     "sharpe": 0.32,
-    "max_drawdown_pct": -29.8,
+    "max_drawdown_pct": -29.7,
     "months": 210,
     "start": "2009-07-31",
     "end": "2027-01-31"
@@ -453,43 +486,10 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 12.7,
+    "cagr_pct": 12.8,
     "vol_pct": 16.5,
     "sharpe": 0.46,
-    "max_drawdown_pct": -29.8,
-    "months": 73,
-    "start": "2020-12-31",
-    "end": "2027-01-31"
-   }
-  },
-  {
-   "id": "bh_btc",
-   "label": "Buy & hold Bitcoin (in rupees)",
-   "source": "Benchmark",
-   "market": "Crypto",
-   "all": {
-    "cagr_pct": 54.5,
-    "vol_pct": 73.1,
-    "sharpe": 0.86,
-    "max_drawdown_pct": -73.8,
-    "months": 146,
-    "start": "2014-11-30",
-    "end": "2027-01-31"
-   },
-   "in_sample": {
-    "cagr_pct": 109.9,
-    "vol_pct": 83.5,
-    "sharpe": 1.21,
-    "max_drawdown_pct": -73.8,
-    "months": 73,
-    "start": "2014-11-30",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 13.7,
-    "vol_pct": 59.3,
-    "sharpe": 0.41,
-    "max_drawdown_pct": -70.5,
+    "max_drawdown_pct": -29.7,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -529,33 +529,66 @@
    }
   },
   {
-   "id": "turtle55",
-   "label": "Turtle breakout (55-day high in, 20-day low out)",
-   "source": "Richard Dennis' Turtle rules (System 2)",
+   "id": "bh_btc",
+   "label": "Buy & hold Bitcoin (in rupees)",
+   "source": "Benchmark",
+   "market": "Crypto",
+   "all": {
+    "cagr_pct": 54.4,
+    "vol_pct": 73.1,
+    "sharpe": 0.86,
+    "max_drawdown_pct": -73.8,
+    "months": 146,
+    "start": "2014-11-30",
+    "end": "2027-01-31"
+   },
+   "in_sample": {
+    "cagr_pct": 109.9,
+    "vol_pct": 83.5,
+    "sharpe": 1.21,
+    "max_drawdown_pct": -73.8,
+    "months": 73,
+    "start": "2014-11-30",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 13.5,
+    "vol_pct": 59.3,
+    "sharpe": 0.4,
+    "max_drawdown_pct": -70.5,
+    "months": 73,
+    "start": "2020-12-31",
+    "end": "2027-01-31"
+   }
+  },
+  {
+   "id": "golden_cross",
+   "label": "Golden cross (50-day above 200-day; out on the death cross)",
+   "source": "Classic moving-average crossover",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": 6.4,
-    "vol_pct": 30.3,
-    "sharpe": 0.17,
-    "max_drawdown_pct": -63.8,
+    "cagr_pct": 12.0,
+    "vol_pct": 22.1,
+    "sharpe": 0.36,
+    "max_drawdown_pct": -31.0,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": -0.8,
-    "vol_pct": 29.8,
-    "sharpe": -0.07,
-    "max_drawdown_pct": -63.8,
+    "cagr_pct": 12.0,
+    "vol_pct": 20.7,
+    "sharpe": 0.37,
+    "max_drawdown_pct": -20.4,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 12.5,
-    "vol_pct": 30.8,
+    "cagr_pct": 11.9,
+    "vol_pct": 23.3,
     "sharpe": 0.35,
-    "max_drawdown_pct": -42.3,
+    "max_drawdown_pct": -31.0,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -595,39 +628,6 @@
    }
   },
   {
-   "id": "golden_cross",
-   "label": "Golden cross (50-day above 200-day; out on the death cross)",
-   "source": "Classic moving-average crossover",
-   "market": "Indian stocks – rules",
-   "all": {
-    "cagr_pct": 12.0,
-    "vol_pct": 21.7,
-    "sharpe": 0.36,
-    "max_drawdown_pct": -31.1,
-    "months": 132,
-    "start": "2016-01-31",
-    "end": "2027-01-31"
-   },
-   "in_sample": {
-    "cagr_pct": 12.2,
-    "vol_pct": 19.9,
-    "sharpe": 0.39,
-    "max_drawdown_pct": -19.4,
-    "months": 59,
-    "start": "2016-01-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 11.8,
-    "vol_pct": 23.2,
-    "sharpe": 0.34,
-    "max_drawdown_pct": -31.1,
-    "months": 73,
-    "start": "2020-12-31",
-    "end": "2027-01-31"
-   }
-  },
-  {
    "id": "sixty_forty",
    "label": "60% Nifty / 40% debt, rebalanced monthly",
    "source": "Classic balanced portfolio",
@@ -651,10 +651,43 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 8.7,
+    "cagr_pct": 8.8,
     "vol_pct": 8.5,
     "sharpe": 0.34,
     "max_drawdown_pct": -8.3,
+    "months": 73,
+    "start": "2020-12-31",
+    "end": "2027-01-31"
+   }
+  },
+  {
+   "id": "adx_trend",
+   "label": "ADX trend (ADX(14) above 25 with +DI over -DI; out when -DI crosses above +DI)",
+   "source": "J. Welles Wilder, New Concepts in Technical Trading Systems (1978)",
+   "market": "Indian stocks – rules",
+   "all": {
+    "cagr_pct": 12.2,
+    "vol_pct": 37.8,
+    "sharpe": 0.33,
+    "max_drawdown_pct": -64.0,
+    "months": 132,
+    "start": "2016-01-31",
+    "end": "2027-01-31"
+   },
+   "in_sample": {
+    "cagr_pct": 13.5,
+    "vol_pct": 41.5,
+    "sharpe": 0.36,
+    "max_drawdown_pct": -64.0,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 11.2,
+    "vol_pct": 34.9,
+    "sharpe": 0.31,
+    "max_drawdown_pct": -52.3,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -694,39 +727,6 @@
    }
   },
   {
-   "id": "adx_trend",
-   "label": "ADX trend (ADX(14) above 25 with +DI over -DI; out when -DI crosses above +DI)",
-   "source": "J. Welles Wilder, New Concepts in Technical Trading Systems (1978)",
-   "market": "Indian stocks – rules",
-   "all": {
-    "cagr_pct": 12.3,
-    "vol_pct": 37.7,
-    "sharpe": 0.34,
-    "max_drawdown_pct": -63.7,
-    "months": 132,
-    "start": "2016-01-31",
-    "end": "2027-01-31"
-   },
-   "in_sample": {
-    "cagr_pct": 13.8,
-    "vol_pct": 41.3,
-    "sharpe": 0.37,
-    "max_drawdown_pct": -63.7,
-    "months": 59,
-    "start": "2016-01-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 11.1,
-    "vol_pct": 34.7,
-    "sharpe": 0.3,
-    "max_drawdown_pct": -52.3,
-    "months": 73,
-    "start": "2020-12-31",
-    "end": "2027-01-31"
-   }
-  },
-  {
    "id": "mf_rotation",
    "label": "Mutual-fund rotation: Nifty / S&P 500 FoF / gold FoF by 6-month return, else liquid fund",
    "source": "Relative-strength rotation with funds you can buy in India",
@@ -750,7 +750,7 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 8.9,
+    "cagr_pct": 9.0,
     "vol_pct": 13.7,
     "sharpe": 0.27,
     "max_drawdown_pct": -25.4,
@@ -831,28 +831,28 @@
    "source": "Toby Crabel, Day Trading with Short Term Price Patterns",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": 1.4,
-    "vol_pct": 32.1,
-    "sharpe": 0.02,
-    "max_drawdown_pct": -73.3,
+    "cagr_pct": 1.2,
+    "vol_pct": 32.3,
+    "sharpe": 0.01,
+    "max_drawdown_pct": -73.5,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": -3.6,
+    "cagr_pct": -3.7,
     "vol_pct": 31.9,
     "sharpe": -0.15,
-    "max_drawdown_pct": -73.3,
+    "max_drawdown_pct": -73.5,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 5.7,
-    "vol_pct": 32.4,
-    "sharpe": 0.15,
-    "max_drawdown_pct": -38.4,
+    "cagr_pct": 5.3,
+    "vol_pct": 32.7,
+    "sharpe": 0.14,
+    "max_drawdown_pct": -38.5,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -892,39 +892,6 @@
    }
   },
   {
-   "id": "m_high52",
-   "label": "Top-15 closest to their 52-week high",
-   "source": "George & Hwang (2004)",
-   "market": "Indian stocks – monthly",
-   "all": {
-    "cagr_pct": 6.3,
-    "vol_pct": 17.1,
-    "sharpe": 0.1,
-    "max_drawdown_pct": -33.6,
-    "months": 132,
-    "start": "2016-01-31",
-    "end": "2027-01-31"
-   },
-   "in_sample": {
-    "cagr_pct": 9.9,
-    "vol_pct": 17.5,
-    "sharpe": 0.3,
-    "max_drawdown_pct": -33.6,
-    "months": 59,
-    "start": "2016-01-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": 3.4,
-    "vol_pct": 16.9,
-    "sharpe": -0.06,
-    "max_drawdown_pct": -24.8,
-    "months": 73,
-    "start": "2020-12-31",
-    "end": "2027-01-31"
-   }
-  },
-  {
    "id": "turn_of_month",
    "label": "Nifty only on the last 4 and first 3 trading days of each month, else liquid fund",
    "source": "Turn-of-the-month effect: Etula, Rinne, Suominen & Vaittinen, Dash for Cash (Review of Financial Studies, 2020)",
@@ -934,9 +901,9 @@
     "vol_pct": 10.7,
     "sharpe": -0.19,
     "max_drawdown_pct": -26.9,
-    "months": 232,
+    "months": 231,
     "start": "2007-09-30",
-    "end": "2027-01-31"
+    "end": "2026-12-31"
    },
    "in_sample": {
     "cagr_pct": 2.6,
@@ -948,10 +915,76 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 4.9,
-    "vol_pct": 8.6,
-    "sharpe": -0.08,
+    "cagr_pct": 5.0,
+    "vol_pct": 8.7,
+    "sharpe": -0.07,
     "max_drawdown_pct": -16.3,
+    "months": 72,
+    "start": "2020-12-31",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "id": "m_high52",
+   "label": "Top-15 closest to their 52-week high",
+   "source": "George & Hwang (2004)",
+   "market": "Indian stocks – monthly",
+   "all": {
+    "cagr_pct": 5.5,
+    "vol_pct": 17.2,
+    "sharpe": 0.06,
+    "max_drawdown_pct": -33.9,
+    "months": 132,
+    "start": "2016-01-31",
+    "end": "2027-01-31"
+   },
+   "in_sample": {
+    "cagr_pct": 8.9,
+    "vol_pct": 17.5,
+    "sharpe": 0.24,
+    "max_drawdown_pct": -33.9,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": 2.9,
+    "vol_pct": 16.9,
+    "sharpe": -0.09,
+    "max_drawdown_pct": -25.5,
+    "months": 73,
+    "start": "2020-12-31",
+    "end": "2027-01-31"
+   }
+  },
+  {
+   "id": "ibs",
+   "label": "IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day; out when it closes in the top 20%)",
+   "source": "Alexander Pagonidis, The IBS Effect: Mean Reversion in Equity ETFs (NAAIM Wagner Award paper)",
+   "market": "Indian stocks – rules",
+   "all": {
+    "cagr_pct": -7.8,
+    "vol_pct": 24.9,
+    "sharpe": -0.43,
+    "max_drawdown_pct": -66.5,
+    "months": 132,
+    "start": "2016-01-31",
+    "end": "2027-01-31"
+   },
+   "in_sample": {
+    "cagr_pct": -10.3,
+    "vol_pct": 26.8,
+    "sharpe": -0.49,
+    "max_drawdown_pct": -66.5,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": -5.6,
+    "vol_pct": 23.4,
+    "sharpe": -0.38,
+    "max_drawdown_pct": -59.9,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -963,28 +996,28 @@
    "source": "Gerald Appel, Technical Analysis: Power Tools for Active Investors",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -3.4,
-    "vol_pct": 31.2,
-    "sharpe": -0.14,
-    "max_drawdown_pct": -75.5,
+    "cagr_pct": -3.5,
+    "vol_pct": 31.1,
+    "sharpe": -0.15,
+    "max_drawdown_pct": -74.5,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": 9.0,
+    "cagr_pct": 8.7,
     "vol_pct": 29.1,
-    "sharpe": 0.25,
-    "max_drawdown_pct": -60.6,
+    "sharpe": 0.23,
+    "max_drawdown_pct": -61.1,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -12.5,
-    "vol_pct": 32.7,
+    "cagr_pct": -12.3,
+    "vol_pct": 32.5,
     "sharpe": -0.42,
-    "max_drawdown_pct": -75.5,
+    "max_drawdown_pct": -74.5,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1029,61 +1062,28 @@
    "source": "John Bollinger's band rules",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -11.9,
-    "vol_pct": 19.8,
-    "sharpe": -0.83,
-    "max_drawdown_pct": -77.9,
+    "cagr_pct": -11.0,
+    "vol_pct": 19.7,
+    "sharpe": -0.78,
+    "max_drawdown_pct": -76.3,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": -14.0,
-    "vol_pct": 21.8,
-    "sharpe": -0.84,
-    "max_drawdown_pct": -65.9,
-    "months": 59,
-    "start": "2016-01-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": -10.3,
-    "vol_pct": 18.1,
+    "cagr_pct": -13.5,
+    "vol_pct": 21.4,
     "sharpe": -0.83,
-    "max_drawdown_pct": -58.0,
-    "months": 73,
-    "start": "2020-12-31",
-    "end": "2027-01-31"
-   }
-  },
-  {
-   "id": "ibs",
-   "label": "IBS mean reversion (close in the bottom 20% of the day's range, above the 200-day; out when it closes in the top 20%)",
-   "source": "Alexander Pagonidis, The IBS Effect: Mean Reversion in Equity ETFs (NAAIM Wagner Award paper)",
-   "market": "Indian stocks – rules",
-   "all": {
-    "cagr_pct": -13.9,
-    "vol_pct": 24.6,
-    "sharpe": -0.72,
-    "max_drawdown_pct": -82.7,
-    "months": 132,
-    "start": "2016-01-31",
-    "end": "2027-01-31"
-   },
-   "in_sample": {
-    "cagr_pct": -12.9,
-    "vol_pct": 27.0,
-    "sharpe": -0.59,
-    "max_drawdown_pct": -70.3,
+    "max_drawdown_pct": -64.9,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -14.8,
-    "vol_pct": 22.7,
-    "sharpe": -0.84,
-    "max_drawdown_pct": -70.7,
+    "cagr_pct": -9.0,
+    "vol_pct": 18.4,
+    "sharpe": -0.74,
+    "max_drawdown_pct": -56.6,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1095,61 +1095,28 @@
    "source": "Jegadeesh (1990), Lehmann (1990)",
    "market": "Indian stocks – monthly",
    "all": {
-    "cagr_pct": -14.1,
+    "cagr_pct": -13.4,
     "vol_pct": 24.8,
-    "sharpe": -0.71,
-    "max_drawdown_pct": -83.1,
+    "sharpe": -0.68,
+    "max_drawdown_pct": -81.4,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": -16.5,
+    "cagr_pct": -16.7,
     "vol_pct": 29.9,
     "sharpe": -0.64,
-    "max_drawdown_pct": -72.0,
+    "max_drawdown_pct": -71.9,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -12.1,
-    "vol_pct": 20.0,
-    "sharpe": -0.84,
-    "max_drawdown_pct": -67.9,
-    "months": 73,
-    "start": "2020-12-31",
-    "end": "2027-01-31"
-   }
-  },
-  {
-   "id": "swing_orderblock",
-   "label": "Order-block first retest (daily)",
-   "source": "This app",
-   "market": "Indian stocks – swing",
-   "all": {
-    "cagr_pct": -5.6,
-    "vol_pct": 11.0,
-    "sharpe": -1.0,
-    "max_drawdown_pct": -67.2,
-    "months": 132,
-    "start": "2016-01-31",
-    "end": "2027-01-31"
-   },
-   "in_sample": {
-    "cagr_pct": -0.1,
-    "vol_pct": 10.0,
-    "sharpe": -0.54,
-    "max_drawdown_pct": -25.2,
-    "months": 59,
-    "start": "2016-01-31",
-    "end": "2020-12-31"
-   },
-   "out_of_sample": {
-    "cagr_pct": -9.8,
-    "vol_pct": 11.7,
-    "sharpe": -1.33,
-    "max_drawdown_pct": -62.4,
+    "cagr_pct": -10.6,
+    "vol_pct": 19.9,
+    "sharpe": -0.76,
+    "max_drawdown_pct": -64.8,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1161,28 +1128,61 @@
    "source": "This app",
    "market": "Indian stocks – swing",
    "all": {
-    "cagr_pct": -2.0,
-    "vol_pct": 7.8,
-    "sharpe": -0.97,
-    "max_drawdown_pct": -29.0,
+    "cagr_pct": -2.3,
+    "vol_pct": 7.9,
+    "sharpe": -0.99,
+    "max_drawdown_pct": -31.2,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": -2.5,
-    "vol_pct": 10.7,
+    "cagr_pct": -2.4,
+    "vol_pct": 10.6,
     "sharpe": -0.72,
-    "max_drawdown_pct": -21.3,
+    "max_drawdown_pct": -21.1,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -1.7,
-    "vol_pct": 4.4,
-    "sharpe": -1.68,
-    "max_drawdown_pct": -17.8,
+    "cagr_pct": -2.2,
+    "vol_pct": 4.8,
+    "sharpe": -1.67,
+    "max_drawdown_pct": -20.4,
+    "months": 73,
+    "start": "2020-12-31",
+    "end": "2027-01-31"
+   }
+  },
+  {
+   "id": "swing_orderblock",
+   "label": "Order-block first retest (daily)",
+   "source": "This app",
+   "market": "Indian stocks – swing",
+   "all": {
+    "cagr_pct": -6.6,
+    "vol_pct": 10.2,
+    "sharpe": -1.19,
+    "max_drawdown_pct": -66.0,
+    "months": 132,
+    "start": "2016-01-31",
+    "end": "2027-01-31"
+   },
+   "in_sample": {
+    "cagr_pct": -0.1,
+    "vol_pct": 10.0,
+    "sharpe": -0.55,
+    "max_drawdown_pct": -25.3,
+    "months": 59,
+    "start": "2016-01-31",
+    "end": "2020-12-31"
+   },
+   "out_of_sample": {
+    "cagr_pct": -11.6,
+    "vol_pct": 10.1,
+    "sharpe": -1.74,
+    "max_drawdown_pct": -60.9,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1194,9 +1194,9 @@
    "source": "This app",
    "market": "Indian stocks – swing",
    "all": {
-    "cagr_pct": 0.2,
+    "cagr_pct": 0.0,
     "vol_pct": 3.4,
-    "sharpe": -1.63,
+    "sharpe": -1.71,
     "max_drawdown_pct": -7.5,
     "months": 132,
     "start": "2016-01-31",
@@ -1212,10 +1212,10 @@
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 0.6,
-    "vol_pct": 3.1,
-    "sharpe": -1.7,
-    "max_drawdown_pct": -7.1,
+    "cagr_pct": 0.2,
+    "vol_pct": 3.0,
+    "sharpe": -1.88,
+    "max_drawdown_pct": -7.3,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1227,28 +1227,28 @@
    "source": "Larry Connors, Short Term Trading Strategies That Work",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -33.1,
-    "vol_pct": 24.5,
-    "sharpe": -1.72,
-    "max_drawdown_pct": -99.1,
+    "cagr_pct": -35.5,
+    "vol_pct": 25.2,
+    "sharpe": -1.81,
+    "max_drawdown_pct": -99.4,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
-    "cagr_pct": -14.8,
+    "cagr_pct": -15.4,
     "vol_pct": 25.6,
-    "sharpe": -0.71,
-    "max_drawdown_pct": -72.6,
+    "sharpe": -0.74,
+    "max_drawdown_pct": -72.5,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": -44.9,
-    "vol_pct": 22.2,
-    "sharpe": -2.77,
-    "max_drawdown_pct": -97.8,
+    "cagr_pct": -48.2,
+    "vol_pct": 23.2,
+    "sharpe": -2.89,
+    "max_drawdown_pct": -98.5,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1260,28 +1260,28 @@
    "source": "Chester Keltner, How to Make Money in Commodities (1960), ten-day moving average rule",
    "market": "Indian stocks – rules",
    "all": {
-    "cagr_pct": -0.8,
-    "vol_pct": 35.1,
+    "cagr_pct": -0.9,
+    "vol_pct": 35.2,
     "sharpe": -0.02,
-    "max_drawdown_pct": -69.9,
+    "max_drawdown_pct": -70.0,
     "months": 132,
     "start": "2016-01-31",
     "end": "2027-01-31"
    },
    "in_sample": {
     "cagr_pct": -2.9,
-    "vol_pct": 39.6,
+    "vol_pct": 39.7,
     "sharpe": -0.03,
-    "max_drawdown_pct": -69.9,
+    "max_drawdown_pct": -70.0,
     "months": 59,
     "start": "2016-01-31",
     "end": "2020-12-31"
    },
    "out_of_sample": {
-    "cagr_pct": 0.9,
-    "vol_pct": 31.3,
+    "cagr_pct": 0.8,
+    "vol_pct": 31.4,
     "sharpe": -0.0,
-    "max_drawdown_pct": -49.4,
+    "max_drawdown_pct": -51.3,
     "months": 73,
     "start": "2020-12-31",
     "end": "2027-01-31"
@@ -1297,28 +1297,28 @@
    "max_crypto": 1
   },
   "all": {
-   "cagr_pct": 18.7,
-   "vol_pct": 21.2,
-   "sharpe": 0.64,
-   "max_drawdown_pct": -46.2,
+   "cagr_pct": 19.2,
+   "vol_pct": 21.1,
+   "sharpe": 0.66,
+   "max_drawdown_pct": -45.8,
    "months": 237,
    "start": "2007-04-30",
    "end": "2027-01-31"
   },
   "in_sample": {
-   "cagr_pct": 18.0,
+   "cagr_pct": 18.1,
    "vol_pct": 21.0,
    "sharpe": 0.62,
-   "max_drawdown_pct": -46.2,
+   "max_drawdown_pct": -45.8,
    "months": 164,
    "start": "2007-04-30",
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 20.3,
-   "vol_pct": 21.9,
-   "sharpe": 0.69,
-   "max_drawdown_pct": -30.1,
+   "cagr_pct": 21.6,
+   "vol_pct": 21.4,
+   "sharpe": 0.75,
+   "max_drawdown_pct": -24.7,
    "months": 73,
    "start": "2020-12-31",
    "end": "2027-01-31"
@@ -1630,132 +1630,132 @@
    "2017-11-30": 1054.2,
    "2017-12-31": 1204.6,
    "2018-01-31": 1118.1,
-   "2018-02-28": 1062.1,
+   "2018-02-28": 1062.5,
    "2018-03-31": 881.9,
-   "2018-04-30": 912.8,
-   "2018-05-31": 839.6,
-   "2018-06-30": 785.3,
-   "2018-07-31": 862.4,
-   "2018-08-31": 885.5,
-   "2018-09-30": 858.4,
-   "2018-10-31": 806.0,
-   "2018-11-30": 676.2,
-   "2018-12-31": 658.6,
-   "2019-01-31": 655.0,
-   "2019-02-28": 660.7,
-   "2019-03-31": 669.0,
-   "2019-04-30": 684.4,
-   "2019-05-31": 803.9,
-   "2019-06-30": 924.8,
-   "2019-07-31": 871.4,
-   "2019-08-31": 873.1,
-   "2019-09-30": 825.6,
-   "2019-10-31": 873.2,
-   "2019-11-30": 845.5,
-   "2019-12-31": 856.9,
-   "2020-01-31": 869.2,
-   "2020-02-29": 829.4,
-   "2020-03-31": 647.8,
-   "2020-04-30": 692.1,
-   "2020-05-31": 742.0,
-   "2020-06-30": 754.0,
-   "2020-07-31": 847.3,
-   "2020-08-31": 928.7,
-   "2020-09-30": 898.3,
-   "2020-10-31": 908.9,
-   "2020-11-30": 926.0,
-   "2020-12-31": 963.0,
-   "2021-01-31": 948.1,
-   "2021-02-28": 1039.4,
-   "2021-03-31": 1146.3,
-   "2021-04-30": 1364.5,
-   "2021-05-31": 1320.5,
-   "2021-06-30": 1298.3,
-   "2021-07-31": 1370.3,
-   "2021-08-31": 1379.5,
-   "2021-09-30": 1298.4,
-   "2021-10-31": 1513.2,
-   "2021-11-30": 1577.7,
-   "2021-12-31": 1504.3,
-   "2022-01-31": 1386.3,
-   "2022-02-28": 1275.4,
-   "2022-03-31": 1379.9,
-   "2022-04-30": 1274.6,
-   "2022-05-31": 1194.0,
-   "2022-06-30": 1102.5,
-   "2022-07-31": 1177.1,
-   "2022-08-31": 1292.0,
-   "2022-09-30": 1257.1,
-   "2022-10-31": 1300.4,
-   "2022-11-30": 1410.1,
-   "2022-12-31": 1417.8,
-   "2023-01-31": 1325.8,
-   "2023-02-28": 1255.1,
-   "2023-03-31": 1278.5,
-   "2023-04-30": 1363.7,
-   "2023-05-31": 1388.0,
-   "2023-06-30": 1449.4,
-   "2023-07-31": 1591.5,
-   "2023-08-31": 1708.1,
-   "2023-09-30": 1906.5,
-   "2023-10-31": 1912.0,
-   "2023-11-30": 2115.6,
-   "2023-12-31": 2232.7,
-   "2024-01-31": 2561.9,
-   "2024-02-29": 2392.5,
-   "2024-03-31": 2339.2,
-   "2024-04-30": 2541.1,
-   "2024-05-31": 2730.5,
-   "2024-06-30": 2858.1,
-   "2024-07-31": 3094.6,
-   "2024-08-31": 2993.5,
-   "2024-09-30": 2956.1,
-   "2024-10-31": 2903.1,
-   "2024-11-30": 2865.3,
-   "2024-12-31": 2893.0,
-   "2025-01-31": 2578.9,
-   "2025-02-28": 2446.5,
-   "2025-03-31": 2476.3,
-   "2025-04-30": 2640.6,
-   "2025-05-31": 2739.0,
-   "2025-06-30": 2773.0,
-   "2025-07-31": 2849.0,
-   "2025-08-31": 2865.9,
-   "2025-09-30": 3075.2,
-   "2025-10-31": 3172.3,
-   "2025-11-30": 3268.6,
-   "2025-12-31": 3300.0,
-   "2026-01-31": 3495.6,
-   "2026-02-28": 3651.1,
-   "2026-03-31": 3486.3,
-   "2026-04-30": 3563.7,
-   "2026-05-31": 3611.8,
-   "2026-06-30": 3379.3,
-   "2026-07-31": 3352.4,
-   "2026-08-31": 3462.3,
-   "2026-09-30": 3336.3,
-   "2026-10-31": 3166.7,
-   "2026-11-30": 3033.9,
-   "2026-12-31": 2976.2,
-   "2027-01-31": 2969.1
+   "2018-04-30": 912.9,
+   "2018-05-31": 839.7,
+   "2018-06-30": 785.5,
+   "2018-07-31": 862.6,
+   "2018-08-31": 885.2,
+   "2018-09-30": 858.2,
+   "2018-10-31": 805.8,
+   "2018-11-30": 676.0,
+   "2018-12-31": 658.4,
+   "2019-01-31": 659.5,
+   "2019-02-28": 665.2,
+   "2019-03-31": 673.5,
+   "2019-04-30": 689.1,
+   "2019-05-31": 809.4,
+   "2019-06-30": 931.7,
+   "2019-07-31": 877.9,
+   "2019-08-31": 879.7,
+   "2019-09-30": 831.7,
+   "2019-10-31": 879.7,
+   "2019-11-30": 851.8,
+   "2019-12-31": 863.3,
+   "2020-01-31": 875.7,
+   "2020-02-29": 835.6,
+   "2020-03-31": 653.2,
+   "2020-04-30": 698.0,
+   "2020-05-31": 748.3,
+   "2020-06-30": 760.4,
+   "2020-07-31": 854.4,
+   "2020-08-31": 936.5,
+   "2020-09-30": 905.9,
+   "2020-10-31": 916.6,
+   "2020-11-30": 933.8,
+   "2020-12-31": 971.2,
+   "2021-01-31": 956.1,
+   "2021-02-28": 1048.2,
+   "2021-03-31": 1156.9,
+   "2021-04-30": 1377.2,
+   "2021-05-31": 1332.7,
+   "2021-06-30": 1330.3,
+   "2021-07-31": 1419.5,
+   "2021-08-31": 1436.2,
+   "2021-09-30": 1363.9,
+   "2021-10-31": 1590.9,
+   "2021-11-30": 1659.0,
+   "2021-12-31": 1582.0,
+   "2022-01-31": 1457.6,
+   "2022-02-28": 1443.5,
+   "2022-03-31": 1565.1,
+   "2022-04-30": 1445.5,
+   "2022-05-31": 1353.6,
+   "2022-06-30": 1249.1,
+   "2022-07-31": 1332.7,
+   "2022-08-31": 1463.6,
+   "2022-09-30": 1424.4,
+   "2022-10-31": 1473.9,
+   "2022-11-30": 1516.6,
+   "2022-12-31": 1524.0,
+   "2023-01-31": 1424.5,
+   "2023-02-28": 1348.9,
+   "2023-03-31": 1373.9,
+   "2023-04-30": 1464.9,
+   "2023-05-31": 1490.9,
+   "2023-06-30": 1556.2,
+   "2023-07-31": 1708.7,
+   "2023-08-31": 1835.0,
+   "2023-09-30": 2047.1,
+   "2023-10-31": 2053.0,
+   "2023-11-30": 2271.4,
+   "2023-12-31": 2395.4,
+   "2024-01-31": 2751.3,
+   "2024-02-29": 2567.3,
+   "2024-03-31": 2509.2,
+   "2024-04-30": 2724.4,
+   "2024-05-31": 2926.9,
+   "2024-06-30": 3063.8,
+   "2024-07-31": 3311.0,
+   "2024-08-31": 3201.3,
+   "2024-09-30": 3160.7,
+   "2024-10-31": 3103.1,
+   "2024-11-30": 3064.7,
+   "2024-12-31": 3094.4,
+   "2025-01-31": 2759.0,
+   "2025-02-28": 2617.4,
+   "2025-03-31": 2649.3,
+   "2025-04-30": 2825.1,
+   "2025-05-31": 2931.4,
+   "2025-06-30": 3000.2,
+   "2025-07-31": 3079.2,
+   "2025-08-31": 3084.3,
+   "2025-09-30": 3304.1,
+   "2025-10-31": 3408.4,
+   "2025-11-30": 3511.8,
+   "2025-12-31": 3545.6,
+   "2026-01-31": 3755.7,
+   "2026-02-28": 3922.8,
+   "2026-03-31": 3745.7,
+   "2026-04-30": 3828.9,
+   "2026-05-31": 3880.6,
+   "2026-06-30": 3630.8,
+   "2026-07-31": 3601.9,
+   "2026-08-31": 3719.9,
+   "2026-09-30": 3584.5,
+   "2026-10-31": 3402.3,
+   "2026-11-30": 3259.7,
+   "2026-12-31": 3197.7,
+   "2027-01-31": 3192.6
   },
   "sensitivity": {
    "lookback_12m": {
     "label": "12-month lookback",
     "all": {
-     "cagr_pct": 20.5,
-     "vol_pct": 19.5,
-     "sharpe": 0.76,
-     "max_drawdown_pct": -39.5,
+     "cagr_pct": 21.3,
+     "vol_pct": 20.1,
+     "sharpe": 0.77,
+     "max_drawdown_pct": -28.6,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 27.6,
-     "vol_pct": 16.8,
-     "sharpe": 1.2,
-     "max_drawdown_pct": -13.3,
+     "cagr_pct": 25.8,
+     "vol_pct": 17.3,
+     "sharpe": 1.09,
+     "max_drawdown_pct": -15.2,
      "months": 73,
      "start": "2020-12-31",
      "end": "2027-01-31"
@@ -1764,19 +1764,19 @@
    "lookback_24m": {
     "label": "24-month lookback",
     "all": {
-     "cagr_pct": 17.3,
-     "vol_pct": 19.7,
-     "sharpe": 0.61,
-     "max_drawdown_pct": -35.2,
+     "cagr_pct": 18.3,
+     "vol_pct": 19.9,
+     "sharpe": 0.65,
+     "max_drawdown_pct": -28.5,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 10.0,
-     "vol_pct": 18.6,
-     "sharpe": 0.29,
-     "max_drawdown_pct": -20.8,
+     "cagr_pct": 10.9,
+     "vol_pct": 18.4,
+     "sharpe": 0.34,
+     "max_drawdown_pct": -20.2,
      "months": 73,
      "start": "2020-12-31",
      "end": "2027-01-31"
@@ -1786,18 +1786,18 @@
     "label": "60-month lookback",
     "all": {
      "cagr_pct": 17.8,
-     "vol_pct": 20.8,
+     "vol_pct": 20.9,
      "sharpe": 0.61,
-     "max_drawdown_pct": -32.0,
+     "max_drawdown_pct": -32.1,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 9.3,
-     "vol_pct": 21.1,
-     "sharpe": 0.25,
-     "max_drawdown_pct": -32.0,
+     "cagr_pct": 8.8,
+     "vol_pct": 21.0,
+     "sharpe": 0.23,
+     "max_drawdown_pct": -32.1,
      "months": 73,
      "start": "2020-12-31",
      "end": "2027-01-31"
@@ -1806,19 +1806,19 @@
    "switch_cost_1pct": {
     "label": "1% switch cost",
     "all": {
-     "cagr_pct": 17.6,
-     "vol_pct": 21.2,
-     "sharpe": 0.6,
-     "max_drawdown_pct": -48.2,
+     "cagr_pct": 18.1,
+     "vol_pct": 21.1,
+     "sharpe": 0.62,
+     "max_drawdown_pct": -47.7,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 19.0,
-     "vol_pct": 21.8,
-     "sharpe": 0.64,
-     "max_drawdown_pct": -30.8,
+     "cagr_pct": 20.4,
+     "vol_pct": 21.3,
+     "sharpe": 0.71,
+     "max_drawdown_pct": -25.2,
      "months": 73,
      "start": "2020-12-31",
      "end": "2027-01-31"
@@ -1827,18 +1827,18 @@
    "top_2": {
     "label": "Best 2, not 3",
     "all": {
-     "cagr_pct": 21.3,
-     "vol_pct": 27.3,
-     "sharpe": 0.63,
+     "cagr_pct": 21.6,
+     "vol_pct": 27.2,
+     "sharpe": 0.64,
      "max_drawdown_pct": -55.9,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 20.5,
-     "vol_pct": 26.4,
-     "sharpe": 0.62,
+     "cagr_pct": 21.4,
+     "vol_pct": 26.1,
+     "sharpe": 0.65,
      "max_drawdown_pct": -33.9,
      "months": 73,
      "start": "2020-12-31",
@@ -1848,19 +1848,19 @@
    "top_5": {
     "label": "Best 5, not 3",
     "all": {
-     "cagr_pct": 17.6,
-     "vol_pct": 16.3,
-     "sharpe": 0.72,
-     "max_drawdown_pct": -29.9,
+     "cagr_pct": 17.8,
+     "vol_pct": 16.5,
+     "sharpe": 0.73,
+     "max_drawdown_pct": -30.0,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 20.9,
-     "vol_pct": 18.0,
+     "cagr_pct": 21.2,
+     "vol_pct": 18.3,
      "sharpe": 0.83,
-     "max_drawdown_pct": -21.7,
+     "max_drawdown_pct": -22.4,
      "months": 73,
      "start": "2020-12-31",
      "end": "2027-01-31"
@@ -1869,19 +1869,19 @@
    "after_tax": {
     "label": "After 20.8% tax",
     "all": {
-     "cagr_pct": 15.2,
-     "vol_pct": 21.3,
-     "sharpe": 0.5,
-     "max_drawdown_pct": -47.2,
+     "cagr_pct": 15.5,
+     "vol_pct": 21.2,
+     "sharpe": 0.51,
+     "max_drawdown_pct": -46.8,
      "months": 237,
      "start": "2007-04-30",
      "end": "2027-01-31"
     },
     "out_of_sample": {
-     "cagr_pct": 16.7,
-     "vol_pct": 22.3,
-     "sharpe": 0.54,
-     "max_drawdown_pct": -33.0,
+     "cagr_pct": 17.7,
+     "vol_pct": 21.8,
+     "sharpe": 0.59,
+     "max_drawdown_pct": -28.4,
      "months": 73,
      "start": "2020-12-31",
      "end": "2027-01-31"
@@ -1891,9 +1891,9 @@
  },
  "equal_weight_all": {
   "all": {
-   "cagr_pct": 11.3,
+   "cagr_pct": 11.4,
    "vol_pct": 11.3,
-   "sharpe": 0.49,
+   "sharpe": 0.5,
    "max_drawdown_pct": -26.6,
    "months": 261,
    "start": "2005-04-30",
@@ -1909,10 +1909,10 @@
    "end": "2020-12-31"
   },
   "out_of_sample": {
-   "cagr_pct": 8.5,
-   "vol_pct": 10.9,
-   "sharpe": 0.27,
-   "max_drawdown_pct": -15.8,
+   "cagr_pct": 8.8,
+   "vol_pct": 11.0,
+   "sharpe": 0.3,
+   "max_drawdown_pct": -15.9,
    "months": 73,
    "start": "2020-12-31",
    "end": "2027-01-31"
@@ -2179,14 +2179,14 @@
    "2026-10-31": 459.1,
    "2026-11-30": 520.8,
    "2026-12-31": 504.0,
-   "2027-01-31": 503.4
+   "2027-01-31": 504.0
   }
  },
  "best_in_hindsight": {
   "id": "btc_trend",
   "label": "Bitcoin only while above its 10-month average, else cash",
   "sharpe": 1.02,
-  "deflated_sharpe_prob": 0.063,
+  "deflated_sharpe_prob": 0.051,
   "note": "Probability that the best full-period Sharpe is real after allowing for how many strategies were tried."
  },
  "current_allocations": {
@@ -2550,6 +2550,13 @@
      "ret_pct": 8.7
     },
     {
+     "symbol": "AVALON",
+     "since": "2027-01-01",
+     "entry": 2095.0,
+     "close": 2063.0,
+     "ret_pct": -1.5
+    },
+    {
      "symbol": "SYNCOMF",
      "since": "2027-01-01",
      "entry": 28.91,
@@ -2559,8 +2566,7 @@
    ],
    "buy_next_open": [
     "ADANIPORTS",
-    "CIPLA",
-    "YATRA"
+    "CIPLA"
    ],
    "sell_next_open": [
     "SETL",
@@ -2601,18 +2607,18 @@
      "ret_pct": -15.8
     },
     {
-     "symbol": "KRBL",
-     "since": "2026-12-10",
-     "entry": 396.5,
-     "close": 361.9,
-     "ret_pct": -8.7
-    },
-    {
      "symbol": "ITDC",
      "since": "2026-12-11",
      "entry": 645.0,
      "close": 618.4,
      "ret_pct": -4.1
+    },
+    {
+     "symbol": "UNIONBANK",
+     "since": "2026-12-17",
+     "entry": 196.5,
+     "close": 195.2,
+     "ret_pct": -0.7
     },
     {
      "symbol": "SHREEJISPG",
@@ -3517,7 +3523,7 @@
   "Pairs trading uses today's 14 Nifty Bank stocks for every year (banks that left the index earlier are missing, and Yes Bank and Union Bank, added in Dec 2025, count for earlier years too, so the universe is chosen with hindsight). Its short leg is paper only: in India an overnight short needs stock futures (lots far larger than a ₹3,500 leg) or stock lending; borrowing fees and futures margin aren't charged, and share quantities are fractional.",
   "Fundamentals, ASM/GSM and results dates aren't applied to stock backtests (no point-in-time history)."
  ],
- "generated_at": "2027-01-01T18:42+05:30",
+ "generated_at": "2027-01-02T00:09+05:30",
  "demo": false,
  "assets_ok": true,
  "asset_funds": {
