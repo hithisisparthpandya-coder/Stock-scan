@@ -133,8 +133,9 @@ def audit_corporate_actions(hist: pd.DataFrame, actions: list[dict] | None, sess
     win = F.index
     check["window"] = [win[0].date().isoformat(), win[-1].date().isoformat()]
     first = win[0] if len(C.index) <= sessions else C.index[-sessions - 1]   # day 1 of the window has no factor
+    from corp_actions import combine_listed
     listed, other = {}, {}
-    for a in actions:
+    for a in combine_listed(actions) + [a for a in actions if a.get("factor") is None]:
         d = pd.Timestamp(a["ex_date"]).normalize()
         if a["symbol"] not in C.columns or d <= first or d > win[-1]:
             continue

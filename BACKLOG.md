@@ -24,6 +24,12 @@ Everything is research or paper trading: no broker integration, no order placeme
          (11 small bonuses, e.g. KARURVYSYA 1:10 on 2018-08-14, had been rejected); takes effect with the next backtest.
       2e. [x] 2027-01-01 Backtest history: a past year counted as complete once its file reached 24 Dec, so the run at
          00:00 IST on 1 Jan left 28–31 Dec 2026 out for good. A past year is now topped up to 31 Dec once (marker file).
+      2f. [x] 2027-01-01 Data fix from the audit's one corporate-action mismatch: BOSCHLTD's 10→2 split and 3:1 bonus went
+         ex together on 2026-12-23 as two rows of NSE's list; the scan applied only the bonus (×0.25, not ×0.05), so a
+         fake −76% day (13,684 → 3,270) reached the charts and strategies, and the audit compared against the split row.
+         Same-day rows are now multiplied (`corp_actions.combine_listed`) in the scan, backtest and audit. 34 such
+         pairs since 2020 in the list (BAJFINANCE 2025-06-16, BAJAJFINSV 2022-09-13, 360ONE, CGCL, NAZARA…), wherever
+         NSE's previous close was raw; backtest re-run.
       2d. Stock-close audit, first run: 41 "missing in NSE" days for OPTIFIN, BURNPUR, ABMINTLLTD, MBLINFRA and value gaps
          for ABMINTLLTD (2–4%) and GSEC10ADD (0.49%). Likely these moved out of the EQ series (BE/BZ trade-for-trade),
          which the scan never stores – confirm the series in NSE's file, then have the audit note a non-EQ series

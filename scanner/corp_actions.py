@@ -105,6 +105,34 @@ def refresh(nse, path: Path, start: dt.date, end: dt.date, recent_from: dt.date,
     return out
 
 
+def combine_listed(actions: list[dict] | None) -> list[dict]:
+    """One row per (symbol, ex-date) with the product of its listed split/bonus factors.
+    NSE lists a split and a bonus that go ex on the same day as two rows (BOSCHLTD 2026-12-23: 10→2 split and 3:1
+    bonus, ×0.2 × 0.25 = ×0.05); keeping only one of them left a fake -76% day (data audit, 2027-01-01). A row whose
+    kinds already cover another row's (a 'split+bonus' row next to its 'split' row) is not counted twice."""
+    groups: dict = {}
+    for a in actions or []:
+        if not a.get("factor"):
+            continue
+        groups.setdefault((a["symbol"], pd.Timestamp(a["ex_date"]).date()), []).append(a)
+    out = []
+    for (sym, d), rows in groups.items():
+        parts = [set(str(r.get("kind", "")).split("+")) for r in rows]
+        keep = [r for i, r in enumerate(rows)
+                if not any(j != i and (parts[i] < parts[j] or (parts[i] == parts[j] and j < i))
+                           for j in range(len(rows)))]
+        if len(keep) == 1:
+            out.append(keep[0])
+            continue
+        kinds = sorted({k for r in keep for k in str(r.get("kind", "")).split("+")}, key=lambda k: (k != "split", k))
+        f = 1.0
+        for r in keep:
+            f *= r["factor"]
+        out.append({**keep[0], "kind": "+".join(kinds), "factor": round(f, 10),
+                    "subject": " · ".join(str(r.get("subject") or r.get("kind")) for r in keep)})
+    return out
+
+
 def apply_listed(hist: pd.DataFrame, actions: list[dict] | None):
     """(hist with listed factors put into the ex-date's previous close, applied, skipped). In memory only.
     applied: [{symbol, ex_date, factor}] taken from NSE's list; skipped: listed actions the prices reject.
@@ -117,7 +145,7 @@ def apply_listed(hist: pd.DataFrame, actions: list[dict] | None):
     PC = h.pivot(index="_d", columns="symbol", values="prev_close").reindex(index=C.index, columns=C.columns)
     prev = C.shift(1)
     applied, skipped, fix = [], [], {}
-    for a in sorted(actions, key=lambda a: (pd.Timestamp(a["ex_date"]), a["symbol"])):
+    for a in sorted(combine_listed(actions), key=lambda a: (pd.Timestamp(a["ex_date"]), a["symbol"])):
         f, sym, d = a.get("factor"), a["symbol"], pd.Timestamp(a["ex_date"]).normalize()
         if not f or sym not in C.columns or d not in C.index:
             continue

@@ -497,6 +497,50 @@ def test_listed_split_bonus_adjusts_prices_when_nse_previous_close_is_raw():
     assert any("BONUS" in n and "NSE's list" in n for n in audit["notes"])
 
 
+def test_split_and_bonus_listed_separately_on_one_ex_date_combine():
+    """Found by the data audit on 2027-01-01: BOSCHLTD's 10→2 split and 3:1 bonus went ex on the same day
+    (2026-12-23) as two rows of NSE's list. apply_listed kept only the last row (×0.25 instead of ×0.2 × 0.25 = ×0.05),
+    so the chart and strategies saw a fake -76% day; the audit compared against the other row (×0.2) and flagged it.
+    Both must use the product of the listed factors for one symbol and ex-date; a combined row (kind 'split+bonus')
+    is not counted twice alongside its parts."""
+    from corp_actions import apply_listed, combine_listed
+    from data_audit import audit_corporate_actions
+    from strategy import build_panel
+    days = pd.bdate_range("2026-12-01", periods=20)
+    rows = []
+
+    def add(sym, closes):
+        pcs = [closes[0]] + closes[:-1]                                      # raw previous close on the ex-date
+        for d, c, pc in zip(days, closes, pcs):
+            rows.append({"date": d, "symbol": sym, "open": c, "high": c, "low": c, "close": c, "prev_close": pc,
+                         "volume": 1000.0, "turnover_cr": 10.0})
+    add("BOTH", [54000.0] * 10 + [2700.0] * 10)                              # ×0.05 on day 10
+    add("DUP", [1000.0] * 12 + [250.0] * 8)                                  # one action listed twice (parts + combined)
+    for k in range(10):
+        add(f"Z{k}", [100.0] * 20)
+    hist = pd.DataFrame(rows)
+    d10, d12 = days[10].date(), days[12].date()
+    actions = [{"symbol": "BOTH", "ex_date": d10, "kind": "split", "factor": 0.2,
+                "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"},
+               {"symbol": "BOTH", "ex_date": d10, "kind": "bonus", "factor": 0.25, "subject": "Bonus 3:1"},
+               {"symbol": "DUP", "ex_date": d12, "kind": "split+bonus", "factor": 0.25, "subject": "both"},
+               {"symbol": "DUP", "ex_date": d12, "kind": "split", "factor": 0.5, "subject": "split"},
+               {"symbol": "DUP", "ex_date": d12, "kind": "bonus", "factor": 0.5, "subject": "Bonus 1:1"}]
+    comb = {(a["symbol"], a["ex_date"]): a for a in combine_listed(actions)}
+    assert abs(comb[("BOTH", d10)]["factor"] - 0.05) < 1e-12 and comb[("BOTH", d10)]["kind"] == "split+bonus"
+    assert "Bonus 3:1" in comb[("BOTH", d10)]["subject"] and "Split" in comb[("BOTH", d10)]["subject"]
+    assert abs(comb[("DUP", d12)]["factor"] - 0.25) < 1e-12 and len(comb) == 2
+    adj, applied, skipped = apply_listed(hist, actions)
+    P = build_panel(adj)
+    assert abs(P["C"]["BOTH"].iloc[9] - 2700.0) < 1e-6                       # not 13,500 (the -80% fake day)
+    assert P["C"]["BOTH"].pct_change().abs().max() < 1e-9
+    assert abs(P["C"]["DUP"].iloc[11] - 250.0) < 1e-6                        # not ×0.0625
+    assert sorted(a["symbol"] for a in applied) == ["BOTH", "DUP"] and not skipped
+    audit = audit_corporate_actions(adj, actions)
+    assert audit["status"] == "ok", audit["mismatches"]
+    assert audit["compared"] == 2
+
+
 def test_corporate_action_store_backfills_the_history_window_and_keeps_point_in_time():
     """NSE's split/bonus list is kept in docs/data/corporate_actions.json for the whole price-history window (the
     adjustment must reach back as far as the prices do): a one-time backfill in monthly chunks, then the recent
