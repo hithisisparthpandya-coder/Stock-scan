@@ -29,7 +29,9 @@ Everything is research or paper trading: no broker integration, no order placeme
          fake −76% day (13,684 → 3,270) reached the charts and strategies, and the audit compared against the split row.
          Same-day rows are now multiplied (`corp_actions.combine_listed`) in the scan, backtest and audit. 34 such
          pairs since 2020 in the list (BAJFINANCE 2025-06-16, BAJAJFINSV 2022-09-13, 360ONE, CGCL, NAZARA…), wherever
-         NSE's previous close was raw; backtest re-run.
+         NSE's previous close was raw. Backtest re-run the same day: selector OOS (2021 on) CAGR 20.3% → 21.6%, max
+         drawdown −30.1% → −24.7%, Sharpe 0.69 → 0.75 (Nifty 10.2%); biggest strategy moves IBS −14.8% → −5.6%, Turtle 55
+         12.5% → 18.9%. Current selection unchanged.
       2d. Stock-close audit, first run: 41 "missing in NSE" days for OPTIFIN, BURNPUR, ABMINTLLTD, MBLINFRA and value gaps
          for ABMINTLLTD (2–4%) and GSEC10ADD (0.49%). Likely these moved out of the EQ series (BE/BZ trade-for-trade),
          which the scan never stores – confirm the series in NSE's file, then have the audit note a non-EQ series
