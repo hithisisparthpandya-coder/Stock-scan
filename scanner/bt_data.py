@@ -37,6 +37,7 @@ def load_long(nse, start_year: int, cache_dir: Path, today: dt.date) -> tuple[pd
                 d += dt.timedelta(days=1)
             if new:
                 have = pd.concat([have, *new], ignore_index=True)
+                have.attrs = {}             # parsers' other-series record must not ride into the parquet
                 have.to_parquet(eq_path, index=False)
             if year < today.year and len(have) and (today - dt.date(year, 12, 31)).days >= 1:
                 done_path.write_text(today.isoformat())

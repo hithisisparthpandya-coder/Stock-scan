@@ -44,6 +44,56 @@ def write_result(result: dict):
     print(f"Wrote {OUT}")
 
 
+SERIES_SESSIONS = 60        # days of the other-series record kept (the data audit reads the last 20)
+SERIES_BACKFILL = 20        # sessions filled once when the record is new (the stock-close audit's window)
+
+
+def _series_path() -> Path:
+    return CACHE / "series.csv.gz"
+
+
+def _series_rows(df: pd.DataFrame, d) -> list[dict]:
+    other = (df.attrs or {}).get("other_series") or {}
+    day = pd.Timestamp(d).strftime("%Y-%m-%d")
+    return [{"date": day, "symbol": k, "series": v} for k, v in sorted(other.items())]
+
+
+def load_other_series() -> pd.DataFrame:
+    """Who traded outside the EQ series each day (date, symbol, series), from NSE's own daily file. The price store
+    keeps EQ only; the data audit uses this to tell a stock that moved to BE/BZ from a day the store lost."""
+    p = _series_path()
+    if not p.exists():
+        return pd.DataFrame(columns=["date", "symbol", "series"])
+    return pd.read_csv(p, dtype={"symbol": str, "series": str})
+
+
+def update_other_series(nse, rows: list[dict], keep_days) -> pd.DataFrame:
+    """Add today's other-series rows, backfill the audit's window once when the record is new, keep 60 sessions."""
+    have = load_other_series()
+    fresh = not _series_path().exists()
+    rows = list(rows)
+    if fresh:
+        got = {r["date"] for r in rows}
+        for x in keep_days[-SERIES_BACKFILL:]:
+            day = pd.Timestamp(x)
+            if day.strftime("%Y-%m-%d") in got:
+                continue
+            try:
+                df = nse.bhavcopy(day.date())
+            except Exception:               # noqa: BLE001 – a day that can't be read stays unknown (audit flags it)
+                df = None
+            if df is not None:
+                rows += _series_rows(df, day)
+    out = pd.concat([have, pd.DataFrame(rows, columns=["date", "symbol", "series"])], ignore_index=True)
+    if len(out):
+        out["date"] = pd.to_datetime(out["date"]).dt.strftime("%Y-%m-%d")
+        out = out.drop_duplicates(["date", "symbol"], keep="last")
+        last = {pd.Timestamp(x).strftime("%Y-%m-%d") for x in keep_days[-SERIES_SESSIONS:]}
+        out = out[out["date"].isin(last)].sort_values(["date", "symbol"])
+    out.to_csv(_series_path(), index=False, compression="gzip")
+    return out
+
+
 def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
     CACHE.mkdir(exist_ok=True)
     hist = pd.read_csv(HIST, parse_dates=["date"]) if HIST.exists() else pd.DataFrame()
@@ -59,7 +109,7 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
     nifty = pd.read_csv(NIFTY, parse_dates=["date"]).set_index("date")["close"] if NIFTY.exists() \
         else pd.Series(dtype=float)
 
-    new_frames, new_nifty = [], {}
+    new_frames, new_nifty, series_rows = [], {}, []
     # a download that failed on an earlier run leaves a hole; re-try weekdays of the last 2 weeks we don't have
     if len(hist):
         have_days = set(pd.to_datetime(hist["date"]).dt.date)
@@ -70,6 +120,7 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
                 if df is not None and len(df):
                     print(f"  filled missing day {g}: {len(df)} stocks")
                     new_frames.append(df)
+                    series_rows += _series_rows(df, g)
                     nc = nse.nifty_close(g)
                     if nc:
                         new_nifty[pd.Timestamp(g)] = nc
@@ -79,6 +130,7 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
             df = nse.bhavcopy(d)
             if df is not None and len(df):
                 new_frames.append(df)
+                series_rows += _series_rows(df, d)
                 nc = nse.nifty_close(d)
                 if nc:
                     new_nifty[pd.Timestamp(d)] = nc
@@ -87,6 +139,7 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
 
     if new_frames:
         hist = pd.concat([hist, *new_frames], ignore_index=True)
+        hist.attrs = {}                     # the per-day other-series record lives in its own file
     if new_nifty:
         nifty = pd.concat([nifty, pd.Series(new_nifty)])
     if hist.empty:
@@ -101,6 +154,10 @@ def update_history(nse, cfg, today: dt.date) -> tuple[pd.DataFrame, pd.Series]:
     keep = sorted(hist["date"].unique())[-cfg["history_trading_days"]:]
     hist = hist[hist["date"].isin(keep)]
     hist.to_csv(HIST, index=False, compression="gzip")
+    try:                                    # side record for the data audit; never blocks the scan
+        update_other_series(nse, series_rows, keep)      # phantom (stale) days fall outside keep, so drop out
+    except Exception as e:                  # noqa: BLE001
+        print("Other-series record not updated:", type(e).__name__, e)
     # NSE publishes the index file after the stock file, so an early scan can store a day without its Nifty close;
     # re-ask for the last 60 sessions' holes, otherwise the 50/200-day averages stay off until the day ages out
     for g in [pd.Timestamp(x) for x in keep[-60:] if pd.Timestamp(x) not in nifty.index]:
@@ -293,7 +350,8 @@ def main():
             ca_from = days[-data_audit.SESSIONS - 1].date() if len(days) > data_audit.SESSIONS else days[0].date()
             audit = data_audit.run(OUT.parent / "data_audit.json", nifty, hist["date"].unique(),
                                    nse.holiday_names(), now.date(), hist=hist,
-                                   actions=nse.corporate_actions(ca_from, days[-1].date()))
+                                   actions=nse.corporate_actions(ca_from, days[-1].date()),
+                                   series=load_other_series())
         except Exception as e:                  # noqa: BLE001
             print("Data audit failed:", type(e).__name__, e)
 

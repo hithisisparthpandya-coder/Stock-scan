@@ -17,6 +17,10 @@ Slice 2b (2026-12-31):
                   date alone; the whole universe every ~10 days), last 20 sessions, from each stock's last split/bonus
                   adjustment on (Yahoo's Close is split-adjusted). Off by >0.1% (or a 5-paise tick), or a traded day
                   Yahoo has that the store lacks, is a data bug; a day or symbol Yahoo lacks is noted only.
+Slice 2d (2027-01-02):
+  * stock_close – a day Yahoo has and the store lacks is noted, not flagged, when NSE's own file shows the stock
+                  traded outside EQ that day (BE/BZ trade-for-trade; the scan keeps EQ only). The parsers record
+                  those symbols per day (cache series.csv.gz); a day without that record stays a mismatch.
 Output: docs/data/data_audit.json and one line in the scan log.
 """
 from __future__ import annotations
@@ -190,14 +194,21 @@ def sample_symbols(symbols, as_of: dt.date, n: int = STOCK_SAMPLE) -> list[str]:
 
 
 def audit_stock_closes(hist: pd.DataFrame, yahoo: dict, sessions: int = STOCK_SESSIONS, tol: float = STOCK_TOL,
-                       tick: float = STOCK_TICK) -> dict:
+                       tick: float = STOCK_TICK, series: pd.DataFrame | None = None) -> dict:
     """Stored NSE closes vs Yahoo's .NS closes. Yahoo's Close (auto_adjust off) is still split-adjusted, so each stock
-    is compared only from the scan's last split/bonus adjustment on; earlier days would differ by design."""
+    is compared only from the scan's last split/bonus adjustment on; earlier days would differ by design.
+    `series` (date, symbol, series) records who traded outside EQ in NSE's own file that day: a day Yahoo has and the
+    store lacks is then noted (the scan keeps EQ only), not flagged; without a record for that day it stays a mismatch."""
     from strategy import adjustment_factors
     check = {"name": "stock_close", "what": f"Stock closes, last {sessions} sessions, a rotating sample",
              "source_a": "NSE bhavcopy close (stored)", "source_b": "Yahoo Finance .NS close",
              "tolerance_pct": tol * 100, "tolerance_abs": tick, "symbols": 0, "compared": 0,
-             "mismatches": [], "notes": []}
+             "mismatches": [], "notes": [], "other_series_days": 0}
+    moved = {}
+    if series is not None and len(series):
+        for d, sym, ser in zip(pd.to_datetime(series["date"]).dt.normalize(), series["symbol"].astype(str),
+                               series["series"].astype(str)):
+            moved[(d, sym)] = ser
     if not yahoo or hist is None or len(hist) == 0:
         check.update(status="unavailable", note="Yahoo unreachable or empty" if not yahoo else "no closes stored")
         return check
@@ -244,10 +255,18 @@ def audit_stock_closes(hist: pd.DataFrame, yahoo: dict, sessions: int = STOCK_SE
                             "yahoo": round(b, 2), "diff_pct": round((b / v - 1) * 100, 3)})
         if lacking:
             notes.append(f"{sym}: Yahoo lacks {len(lacking)} session(s) ({', '.join(lacking[:3])})")
+        elsewhere = {}
         for d, b in yw.items():
             if d not in a.index and float(yv.get(d, 0) or 0) > 0:
+                if (d, sym) in moved:
+                    elsewhere.setdefault(moved[(d, sym)], []).append(d.date().isoformat())
+                    continue
                 out.append({"date": d.date().isoformat(), "symbol": sym, "kind": "missing_in_nse", "nse": None,
                             "yahoo": round(float(b), 2)})
+        for ser, ds in sorted(elsewhere.items()):
+            check["other_series_days"] += len(ds)
+            notes.append(f"{sym}: traded in the {ser} series on {len(ds)} session(s) ({', '.join(ds[:3])}"
+                         f"{'…' if len(ds) > 3 else ''}); not stored, the scan keeps EQ only")
     if not check["symbols"]:
         check.update(status="unavailable", note="no sampled stock on Yahoo", notes=notes)
         return check
@@ -328,7 +347,7 @@ def yahoo_nifty(period: str = "6mo") -> pd.Series:
 
 def run(path: Path, nifty: pd.Series, session_dates, holidays: dict[dt.date, str], today: dt.date,
         yahoo: pd.Series | None = None, hist: pd.DataFrame | None = None, actions: list[dict] | None = None,
-        stock_yahoo: dict | None = None) -> dict:
+        stock_yahoo: dict | None = None, series: pd.DataFrame | None = None) -> dict:
     yahoo = yahoo_nifty() if yahoo is None else yahoo
     checks = [audit_nifty(nifty, yahoo), audit_sessions(session_dates, holidays, today)]
     as_of = max(pd.Timestamp(d) for d in session_dates).date().isoformat()
@@ -336,7 +355,7 @@ def run(path: Path, nifty: pd.Series, session_dates, holidays: dict[dt.date, str
         checks.append(audit_corporate_actions(hist, actions))
         if stock_yahoo is None:
             stock_yahoo = yahoo_stocks(sample_symbols(hist["symbol"].unique(), dt.date.fromisoformat(as_of)))
-        checks.append(audit_stock_closes(hist, stock_yahoo))
+        checks.append(audit_stock_closes(hist, stock_yahoo, series=series))
     doc, line = write_audit(path, checks, as_of)
     print(line)
     return doc

@@ -32,10 +32,16 @@ Everything is research or paper trading: no broker integration, no order placeme
          NSE's previous close was raw. Backtest re-run the same day: selector OOS (2021 on) CAGR 20.3% → 21.6%, max
          drawdown −30.1% → −24.7%, Sharpe 0.69 → 0.75 (Nifty 10.2%); biggest strategy moves IBS −14.8% → −5.6%, Turtle 55
          12.5% → 18.9%. Current selection unchanged.
-      2d. Stock-close audit, first run: 41 "missing in NSE" days for OPTIFIN, BURNPUR, ABMINTLLTD, MBLINFRA and value gaps
-         for ABMINTLLTD (2–4%) and GSEC10ADD (0.49%). Likely these moved out of the EQ series (BE/BZ trade-for-trade),
-         which the scan never stores – confirm the series in NSE's file, then have the audit note a non-EQ series
-         instead of flagging it; any day still off after that is a real bug.
+      2d. [x] 2027-01-03 Stock-close audit: all 114 mismatches on 2027-01-01 (and the first run's 41) were "missing in
+         NSE" days. Confirmed via cm-market: BGRENERGY, ZEEMEDIA, PKTEA, UYFINCORP trade in the BE (trade-for-trade)
+         series, which the scan never stores; CYBERMEDIA is back in EQ (its 6 missing days fit a BE spell). The three
+         NSE parsers now also record who traded only outside EQ each day (`data_cache/series.csv.gz`, 60 sessions,
+         20-session backfill once on the next scan); the audit notes those days instead of flagging them. A day with
+         no such record stays a mismatch. Not yet confirmed: MAHSCOOTER (9 days) and LAL (19) aren't in cm-market's
+         list; the next audit will show whether NSE's file has them in BE/BZ or they are a real gap.
+      2g. Follow-up from 2d: a stock that leaves EQ just stops in the store (its last close goes stale), and one that comes
+         back (CYBERMEDIA) has a gap its next return spans as one day. None is held by a ledger or listed today; check
+         whether strategies/ledgers should drop or flag a symbol whose last stored close is older than the last session.
       3. Global assets in INR and AMFI NAVs: spot checks against a second source
       Output `docs/data/data_audit.json` (each check, mismatches with both values) and a line in the scan log; never auto-"fix"
       a value by picking the source that looks better – a mismatch is a bug to trace to its root.

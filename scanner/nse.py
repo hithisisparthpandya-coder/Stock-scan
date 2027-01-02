@@ -256,6 +256,15 @@ def drop_stale_days(hist: pd.DataFrame, share: float = 0.9, min_symbols: int = 5
     return hist[~hist["date"].isin(stale)].reset_index(drop=True), [pd.Timestamp(x).date() for x in stale]
 
 
+def _other_series(df: pd.DataFrame, sym_col: str, ser_col: str) -> dict[str, str]:
+    """Symbols that traded that day only outside the EQ series (BE/BZ trade-for-trade, SME, bonds…) → series.
+    The price store keeps EQ only; the data audit uses this to tell a stock that left EQ from a missing day."""
+    sym = df[sym_col].astype(str).str.strip()
+    ser = df[ser_col].astype(str).str.strip()
+    eq = set(sym[ser == "EQ"])
+    return {a: b for a, b in zip(sym, ser) if b != "EQ" and a not in eq}
+
+
 def parse_sec_bhavdata(content: bytes, d: dt.date) -> pd.DataFrame | None:
     df = pd.read_csv(io.BytesIO(content), skipinitialspace=True)
     df.columns = [c.strip() for c in df.columns]
@@ -263,6 +272,7 @@ def parse_sec_bhavdata(content: bytes, d: dt.date) -> pd.DataFrame | None:
     if not need.issubset(df.columns):
         return None
     df["SERIES"] = df["SERIES"].astype(str).str.strip()
+    other = _other_series(df, "SYMBOL", "SERIES")
     df = df[df["SERIES"] == "EQ"]
     if not _file_date_matches(df.get("DATE1"), d, "%d-%b-%Y"):
         return None
@@ -277,7 +287,9 @@ def parse_sec_bhavdata(content: bytes, d: dt.date) -> pd.DataFrame | None:
         "volume": pd.to_numeric(df["TTL_TRD_QNTY"], errors="coerce"),
         "turnover_cr": pd.to_numeric(df["TURNOVER_LACS"], errors="coerce") / 100.0,
     })
-    return out.dropna(subset=["close"])[COLS]
+    out = out.dropna(subset=["close"])[COLS].copy()
+    out.attrs["other_series"] = other
+    return out
 
 
 def parse_udiff(content: bytes, d: dt.date) -> pd.DataFrame | None:
@@ -290,6 +302,7 @@ def parse_udiff(content: bytes, d: dt.date) -> pd.DataFrame | None:
     df.columns = [c.strip() for c in df.columns]
     if "SctySrs" not in df.columns:
         return None
+    other = _other_series(df, "TckrSymb", "SctySrs")
     df = df[df["SctySrs"].astype(str).str.strip() == "EQ"]
     if not _file_date_matches(df.get("TradDt"), d, "%Y-%m-%d"):
         return None
@@ -304,7 +317,9 @@ def parse_udiff(content: bytes, d: dt.date) -> pd.DataFrame | None:
         "volume": pd.to_numeric(df["TtlTradgVol"], errors="coerce"),
         "turnover_cr": pd.to_numeric(df["TtlTrfVal"], errors="coerce") / 1e7,
     })
-    return out.dropna(subset=["close"])[COLS]
+    out = out.dropna(subset=["close"])[COLS].copy()
+    out.attrs["other_series"] = other
+    return out
 
 
 # Funds that trade like shares: ETFs, liquid/cash funds, gold/silver, index and international trackers.
@@ -411,6 +426,7 @@ def parse_old_bhav(content: bytes, d: dt.date) -> pd.DataFrame | None:
     df.columns = [c.strip() for c in df.columns]
     if "SERIES" not in df.columns:
         return None
+    other = _other_series(df, "SYMBOL", "SERIES")
     df = df[df["SERIES"].astype(str).str.strip() == "EQ"]
     out = pd.DataFrame({
         "date": pd.Timestamp(d),
@@ -423,7 +439,9 @@ def parse_old_bhav(content: bytes, d: dt.date) -> pd.DataFrame | None:
         "volume": pd.to_numeric(df["TOTTRDQTY"], errors="coerce"),
         "turnover_cr": pd.to_numeric(df["TOTTRDVAL"], errors="coerce") / 1e7,
     })
-    return out.dropna(subset=["close"])[COLS]
+    out = out.dropna(subset=["close"])[COLS].copy()
+    out.attrs["other_series"] = other
+    return out
 
 
 def _collect_symbols(obj) -> set[str]:

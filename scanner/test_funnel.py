@@ -669,6 +669,102 @@ def test_data_audit_stock_closes_against_yahoo():
     assert clean["status"] == "ok" and clean["mismatches"] == []
 
 
+def test_parsers_record_symbols_traded_outside_the_eq_series():
+    """The scan stores EQ only. A stock moved to the trade-for-trade BE/BZ series (BGRENERGY, ZEEMEDIA, PKTEA,
+    UYFINCORP in Dec 2026) vanishes from the store, so each parser also records who traded in another series."""
+    from nse import parse_old_bhav, parse_udiff
+    import io
+    import zipfile
+    csv = (b"SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE,"
+           b" AVG_PRICE, TTL_TRD_QNTY, TURNOVER_LACS, NO_OF_TRADES, DELIV_QTY, DELIV_PER\n"
+           b"RELIANCE, EQ, 13-Nov-2026, 1400, 1401, 1420, 1395, 1410, 1412, 1408, 1000000, 14080.5, 50000, 500000, 50\n"
+           b"ZEEMEDIA, BE, 13-Nov-2026, 6, 6, 6, 6, 6, 6, 6, 100, 0.01, 1, 10, 100\n"
+           b"DUAL, EQ, 13-Nov-2026, 10, 10, 10, 10, 10, 10, 10, 100, 0.01, 1, 10, 100\n"
+           b"DUAL, BL, 13-Nov-2026, 10, 10, 10, 10, 10, 10, 10, 100, 0.01, 1, 10, 100\n")
+    df = parse_sec_bhavdata(csv, dt.date(2026, 11, 13))
+    assert sorted(df["symbol"]) == ["DUAL", "RELIANCE"]
+    assert df.attrs["other_series"] == {"ZEEMEDIA": "BE"}          # DUAL also traded EQ: stored, not listed
+    ud = (b"TradDt,SctySrs,TckrSymb,OpnPric,HghPric,LwPric,ClsPric,PrvsClsgPric,TtlTradgVol,TtlTrfVal\n"
+          b"2026-11-23,EQ,RELIANCE,1401,1420,1395,1412,1400,1000000,1408000000\n"
+          b"2026-11-23,BZ,LAL,9,9,9,9,9,100,900\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("x.csv", ud)
+    assert parse_udiff(buf.getvalue(), dt.date(2026, 11, 23)).attrs["other_series"] == {"LAL": "BZ"}
+    old = (b"SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP\n"
+           b"RELIANCE,EQ,1,1,1,1,1,1,10,10,03-JAN-2023\nPKTEA,BE,7,7,7,7,7,7,10,70,03-JAN-2023\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("y.csv", old)
+    assert parse_old_bhav(buf.getvalue(), dt.date(2023, 1, 3)).attrs["other_series"] == {"PKTEA": "BE"}
+
+
+def test_history_keeps_the_other_series_record_beside_the_eq_store():
+    """update_history writes who traded outside EQ per day (cache series.csv.gz, last 60 sessions), backfilling the
+    audit's 20-session window once when the record is new; the EQ price store itself is unchanged."""
+    import tempfile
+    import run
+
+    class FakeNSE:
+        asked = []
+
+        def bhavcopy(self, d):
+            self.asked.append(d)
+            df = pd.DataFrame({"date": pd.Timestamp(d), "symbol": ["AAA"], "open": [10.0], "high": [11.0],
+                               "low": [9.0], "close": [10.5], "prev_close": [10.0], "volume": [100]})
+            df.attrs["other_series"] = {"ZEEMEDIA": "BE"}
+            return df
+
+        def nifty_close(self, d):
+            return 25800.0
+
+    days = pd.bdate_range("2026-11-02", "2026-12-14")
+    old = run.CACHE, run.HIST, run.NIFTY
+    with tempfile.TemporaryDirectory() as tmp:
+        run.CACHE = Path(tmp); run.HIST = run.CACHE / "h.csv.gz"; run.NIFTY = run.CACHE / "n.csv"
+        try:
+            pd.DataFrame({"date": days.strftime("%Y-%m-%d"), "symbol": "AAA", "open": 10.0, "high": 10.2, "low": 9.8,
+                          "close": 10.0, "prev_close": 10.0, "volume": 90}).to_csv(run.HIST, index=False,
+                                                                                    compression="gzip")
+            pd.DataFrame({"date": days.strftime("%Y-%m-%d"), "close": 25900.0}).to_csv(run.NIFTY, index=False)
+            cfg = {"history_trading_days": 300, "backfill_calendar_days": 430}
+            nse = FakeNSE()
+            hist, _ = run.update_history(nse, cfg, dt.date(2026, 12, 15))
+            assert set(hist["symbol"]) == {"AAA"}                       # BE rows never enter the price store
+            s = run.load_other_series()
+            assert set(s["symbol"]) == {"ZEEMEDIA"} and set(s["series"]) == {"BE"}
+            got = sorted(pd.to_datetime(s["date"]).dt.date.unique())
+            assert len(got) == 20 and got[-1] == dt.date(2026, 12, 15)   # 19 backfilled + the new day
+            nse.asked.clear()
+            run.update_history(nse, cfg, dt.date(2026, 12, 16))
+            assert nse.asked == [dt.date(2026, 12, 16)]                 # record exists: no second backfill
+            assert len(pd.to_datetime(run.load_other_series()["date"]).dt.date.unique()) == 21
+        finally:
+            run.CACHE, run.HIST, run.NIFTY = old
+
+
+def test_data_audit_notes_days_traded_outside_eq_instead_of_flagging_them():
+    """A day Yahoo has but the store lacks is a mismatch, unless NSE's own file shows the stock traded in another
+    series that day (BE/BZ trade-for-trade): then it is noted, because the scan keeps EQ only by design."""
+    from data_audit import audit_stock_closes
+    days = pd.bdate_range("2026-12-01", periods=25)
+    hist = pd.DataFrame([{"date": d.strftime("%Y-%m-%d"), "symbol": s, "close": 10.0, "prev_close": 10.0}
+                         for d in days for s in ("AAA", "MOVED")
+                         if not (s == "MOVED" and d >= days[-6])])       # MOVED left EQ for the last 6 sessions
+    hist = hist[~((hist["symbol"] == "AAA") & (hist["date"] == days[-3].strftime("%Y-%m-%d")))]
+    y = {s: pd.DataFrame({"Close": 10.0, "Volume": 100}, index=days) for s in ("AAA", "MOVED")}
+    series = pd.DataFrame([{"date": d.strftime("%Y-%m-%d"), "symbol": "MOVED", "series": "BE"} for d in days[-6:-1]])
+    c = audit_stock_closes(hist, y, series=series)
+    got = [(m["symbol"], m["date"]) for m in c["mismatches"]]
+    # AAA's hole has no other-series record; MOVED's last day has none either (record missing): both stay mismatches
+    assert got == [("AAA", days[-3].date().isoformat()), ("MOVED", days[-1].date().isoformat())], got
+    note = next(n for n in c["notes"] if n.startswith("MOVED"))
+    assert "BE series on 5 session(s)" in note and "EQ only" in note
+    assert c["other_series_days"] == 5
+    without = audit_stock_closes(hist, y)                              # no record at all: every hole is a mismatch
+    assert len(without["mismatches"]) == 7
+
+
 def test_data_audit_run_includes_stock_closes():
     import tempfile
     import data_audit
